@@ -29,7 +29,7 @@ th,td{border:1px solid var(--line);padding:12px 14px;text-align:left;vertical-al
 th{background:var(--card)}
 caption{text-align:left;color:var(--muted);font-size:14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-bottom:0;font-weight:600}
 blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:var(--muted);font-size:21px}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 24px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 24px}
 .flow div{border:1px solid var(--line);background:var(--card);padding:14px 10px;border-radius:9px;text-align:center;font-weight:650;font-size:15px}
 .card{background:#ffffff;color:#1f2328;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:24px 0}
 .gh-chart-header h3{margin:0 0 6px;font-size:20px;line-height:1.3;color:#1f2328}
@@ -79,7 +79,7 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 .eff-box{background:#ffffff;border:1px solid #d0d7de;border-top:3px solid #1a7f37;border-radius:10px;padding:15px 17px}
 .eff-box h4{margin:0 0 6px;font-size:15.5px;color:#1f2328}
 .eff-box p{margin:0;font-size:13.8px;line-height:1.5;color:#59636e}
-.wf-banner{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 28px}
+.wf-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 28px}
 .wf-step-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit;display:block}
 .wf-step-card:hover{border-color:var(--blue)}
 .wf-step-card.overnight{border-top-color:#1a7f37}
@@ -139,46 +139,43 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 <article>
 <div class="eyebrow">GitHub Copilot</div>
 <h1>How to tackle complex, long-running tasks with GitHub Copilot</h1>
-<p class="dek">A simple four-step workflow: use a strong reasoning model to design a clear plan during the day, then switch to a faster, cheaper model to write the code overnight.</p>
+<p class="dek">A practical three-step workflow: propose 2 to 3 design options first, run isolated experiments before committing to one, and then update your production design doc and code.</p>
 
 <p>Have you ever given GitHub Copilot a big, multi-hour task, only to come back later and find it stuck in a loop, burning through tokens, or claiming &ldquo;done!&rdquo; while quietly breaking existing behavior?</p>
-<p>For small, self-contained edits, a single prompt works great. For hard tasks (such as making a system 5&times; faster without hurting quality, or changing core logic with tricky edge cases), asking one model to figure out the design, weigh trade-offs, edit dozens of files, and test everything in a single open-ended prompt rarely works. One bad early guess snowballs into hours of wasted work.</p>
+<p>For small, self-contained edits, a single prompt works great. For hard tasks (such as making a system 5&times; faster without hurting accuracy, or changing core logic with tricky edge cases), asking one agent to figure out the design, edit dozens of files, and test everything in a single open-ended run rarely works. Copilot locks onto the first idea it thinks of, and one bad early guess snowballs into hours of wasted work.</p>
 
-<h3>The 4-step workflow</h3>
-<p>Instead of pasting one giant prompt and hoping for the best, split <strong>daytime design</strong> from <strong>overnight coding</strong> in four steps:</p>
+<h3>The 3-step workflow</h3>
+<p>Instead of betting hours of compute on the first idea an agent comes up with, let <strong>Copilot Fusion</strong> handle model selection for you and focus on three engineering practices:</p>
 
 <div class="wf-banner">
   <a class="wf-step-card" href="#step-1">
-    <div class="wf-phase">Step 1 &middot; Foundation</div>
-    <strong>1. Understand the models</strong>
-    <span>See how Copilot models trade off accuracy, cost, and speed as you raise thinking effort.</span>
+    <div class="wf-phase">Step 1 &middot; Design</div>
+    <strong>1. Propose 2&ndash;3 designs</strong>
+    <span>Use <code>Copilot Fusion (Max)</code> with human review to find root causes and map out 2 to 3 options.</span>
   </a>
   <a class="wf-step-card" href="#step-2">
-    <div class="wf-phase">Step 2 &middot; Daytime Design</div>
-    <strong>2. Pick a design model</strong>
-    <span>Choose a top model for your task type. If two models are close, pick the faster or cheaper one.</span>
+    <div class="wf-phase">Step 2 &middot; Experiment</div>
+    <strong>2. Test options first</strong>
+    <span>Run candidates in isolated Git worktrees on <code>Copilot Fusion (High)</code>, watched by a central session.</span>
   </a>
-  <a class="wf-step-card" href="#step-3">
-    <div class="wf-phase">Step 3 &middot; Daytime Design</div>
-    <strong>3. Write a clear plan</strong>
-    <span>Compare 2&ndash;3 options first, then write down the exact files, guardrails, and tests in a <code>plan.md</code> file.</span>
-  </a>
-  <a class="wf-step-card overnight" href="#step-4">
-    <div class="wf-phase">Step 4 &middot; Overnight Code</div>
-    <strong>4. Code with a fast model</strong>
-    <span>Run plans in parallel sub-sessions with a fast model, supervised by a central monitor.</span>
+  <a class="wf-step-card overnight" href="#step-3">
+    <div class="wf-phase">Step 3 &middot; Production</div>
+    <strong>3. Ship the winner</strong>
+    <span>Pick the winning design from the data, update your production <code>design.md</code>, and land clean code.</span>
   </a>
 </div>
 
 <!-- ==================== STEP 1 ==================== -->
-<h2 id="step-1">Step 1: Understand how models trade off accuracy, cost, and speed</h2>
-<p>Before choosing a model, look at how the models in <strong>GitHub Copilot</strong> actually perform on real coding tasks (<a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a>). In the charts below, each line tracks one model as you turn up its thinking effort from <strong>Low (1)</strong> to <strong>Max (5)</strong> (or <strong>Standard / High / Max</strong> for <strong>Copilot Fusion</strong>). <strong>Higher means more tasks solved; further left means lower cost and faster completion.</strong></p>
+<h2 id="step-1">Step 1: Design first, and propose 2&ndash;3 options</h2>
+<p>When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. Even the best model routing cannot rescue a vague one-shot prompt without clear boundaries, so start with an interactive design session and keep <strong>yourself in the loop</strong>.</p>
+<p>You don&rsquo;t need to guess which standalone model family to pick here: select <strong>Copilot Fusion (Max)</strong> so Copilot handles routing automatically while giving you peak reasoning depth. On official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>), <strong>Copilot Fusion (Max)</strong> ranks <strong>#1 overall at 68.5% ($7.27/task)</strong>:</p>
+<ul>
+  <li><strong>Beats Claude Opus 5.5 (Max) and costs 1.8&times; less:</strong> 68.5% vs. 60.6% accuracy, at $7.27 vs. $13.40/task.</li>
+  <li><strong>Beats Claude Fable 5.2 (Max) and costs 4.5&times; less:</strong> 68.5% vs. 55.5% accuracy, at $7.27 vs. $32.67/task.</li>
+  <li><strong>Beats Claude Sonnet 5.5 (Max) and Opus 5.5 (xHigh) at a lower price:</strong> 68.5% vs. 62.1% accuracy, at $7.27 vs. $8.94 and $7.64/task.</li>
+</ul>
 
 <div class="card" style="margin: 22px 0;">
-  <div class="task-tabs" role="tablist" aria-label="Terminal-Bench 4.0 cost and latency metrics" style="margin-top:0;">
-    <button type="button" id="eff-tab-cost" role="tab" aria-selected="true" aria-controls="eff-panel-cost" tabindex="0">Accuracy vs. Cost ($ / task)</button>
-    <button type="button" id="eff-tab-speed" role="tab" aria-selected="false" aria-controls="eff-panel-speed" tabindex="-1">Accuracy vs. Speed (time / task)</button>
-  </div>
   <div class="blog-chart-controls" role="region" aria-label="Interactive chart controls">
     <div class="ctrl-group">
       <label for="model">Highlight model:</label>
@@ -199,7 +196,7 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
     </div>
   </div>
 
-  <div id="eff-panel-cost" role="tabpanel" aria-labelledby="eff-tab-cost" tabindex="0">
+  <div id="eff-panel-cost">
     <div class="gh-chart-header">
       <h3>Terminal-Bench 4.0: task accuracy vs. average cost</h3>
       <p class="muted">66 real terminal &amp; systems coding tasks in GitHub Copilot (5 runs per setting). Up and to the left = higher accuracy for less money.</p>
@@ -245,9 +242,8 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 <text x="1121.51" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$20.00</text>
 <text x="665.00" y="934" font-size="18" style="fill:#56647a" font-weight="400" text-anchor="middle">Average Cost per Task ($ USD, log scale)</text>
 <g class="series-callout" aria-hidden="true">
-  <line x1="694.73" y1="473.82" x2="883.94" y2="442.79" stroke="#0969da" stroke-width="2" stroke-dasharray="6,4"/>
-  <circle cx="679.93" cy="476.25" r="15" fill="none" stroke="#0969da" stroke-width="2.2" stroke-dasharray="3,2"/>
-  <circle cx="898.75" cy="440.36" r="15" fill="none" stroke="#a34415" stroke-width="2.2" stroke-dasharray="3,2"/>
+  <circle cx="982.03" cy="328.71" r="15.5" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-dasharray="3,2"/>
+  <circle cx="787.18" cy="440.36" r="15.5" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-dasharray="3,2"/>
 </g>
 <g class="series" data-model="0">
 <polyline points="522.45,741.82 787.18,440.36 982.03,328.71" fill="none" stroke="#1a7f37" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="6,3"/>
@@ -383,852 +379,115 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
         </div>
       </aside>
     </div>
-    <div style="margin-top: 12px; padding: 10px 14px; background: #f6f8fa; border-left: 3px solid #0969da; border-radius: 0 6px 6px 0; font-size: 0.92rem; line-height: 1.55; color: #24292f;">
-      <strong>How to read this:</strong> At <strong>High (3)</strong> effort (circled), <strong>GPT-6.1 Sol</strong> solves 50.0% of tasks vs. 54.5% for <strong>Claude Opus 5.5</strong>, delivering almost the same accuracy for <strong>nearly 5&times; less money</strong> ($0.86 vs. $3.97 per task). Meanwhile, pushing Opus from <strong>xHigh (4)</strong> to <strong>Max (5)</strong> nearly doubles the cost ($7.64 &rarr; $13.40) while accuracy actually dips (62.1% &rarr; 60.6%).
+    <div style="margin-top: 12px; padding: 10px 14px; background: #f6f8fa; border-left: 3px solid #1a7f37; border-radius: 0 6px 6px 0; font-size: 0.92rem; line-height: 1.55; color: #24292f;">
+      <strong>How this guides our workflow:</strong> You don&rsquo;t have to shop between individual models. Use <strong>Copilot Fusion (Max)</strong> (circled <strong>M</strong>, 68.5% at $7.27/task) for <strong>Step 1 design</strong>, where it beats standalone <code>Max</code> models at <strong>1.8&times; to 4.5&times; lower cost</strong> (while avoiding the sharp drop of <code>Fusion Standard</code> at 16.7%). Once your plan files are written, switch to <strong>Copilot Fusion (High)</strong> (circled <strong>H</strong>, 54.5% at $1.77/task, <strong>4&times; cheaper</strong> than <code>Fusion Max</code> and <strong>2.2&times; cheaper</strong> than <strong>Opus 5.5 High</strong> at the same accuracy) for <strong>Steps 2 and 3</strong>.
     </div>
     <p class="gh-bench-footnote">Benchmark source: <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks &middot; Terminal-Bench 4.0 (benchmarks.github.com) &nearr;</a></p>
   </div>
-
-  <div id="eff-panel-speed" role="tabpanel" aria-labelledby="eff-tab-speed" tabindex="0" hidden>
-    <div class="gh-chart-header">
-      <h3>Terminal-Bench 4.0: task accuracy vs. median completion time</h3>
-      <p class="muted">Same 66 tasks plotted against median time per task. Up and to the left = higher accuracy in less time.</p>
-    </div>
-    <div class="gh-chart-grid">
-      <div class="gh-plot-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="48 197 1185 752" role="img" aria-labelledby="tb4-speed-title tb4-speed-desc">
-<title id="tb4-speed-title">Terminal-Bench 4.0 (GitHub Copilot): Resolution Rate vs. Agent Time P50</title>
-<desc id="tb4-speed-desc">Horizontal axis: median Agent Time P50 in minutes on a logarithmic scale (1.3m to 72m). Vertical axis: Terminal-Bench 4.0 resolution rate (0% to 80%) in GitHub Copilot. Circles 1 to 5 indicate reasoning effort (Low to Max); S, H, M indicate Copilot Fusion tiers. Upper-left is better.</desc>
-<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#192740}</style>
-<rect x="48" y="197" width="1185" height="752" rx="10" fill="#ffffff"/>
-<text x="77" y="225" font-size="17" style="fill:#56647a" font-weight="400" text-anchor="start">Resolution Rate (%) / Terminal-Bench 4.0 (GitHub Copilot)</text>
-<line x1="120" y1="875.00" x2="1210" y2="875.00" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="880.00" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">0%</text>
-<line x1="120" y1="795.25" x2="1210" y2="795.25" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="800.25" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">10%</text>
-<line x1="120" y1="715.50" x2="1210" y2="715.50" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="720.50" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">20%</text>
-<line x1="120" y1="635.75" x2="1210" y2="635.75" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="640.75" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">30%</text>
-<line x1="120" y1="556.00" x2="1210" y2="556.00" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="561.00" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">40%</text>
-<line x1="120" y1="476.25" x2="1210" y2="476.25" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="481.25" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">50%</text>
-<line x1="120" y1="396.50" x2="1210" y2="396.50" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="401.50" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">60%</text>
-<line x1="120" y1="316.75" x2="1210" y2="316.75" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="321.75" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">70%</text>
-<line x1="120" y1="237.00" x2="1210" y2="237.00" stroke="#e4e9f1" stroke-width="1"/>
-<text x="103" y="242.00" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">80%</text>
-<line x1="158.86" y1="237" x2="158.86" y2="875" stroke="#eff2f7" stroke-width="1"/>
-<text x="158.86" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">1.5m</text>
-<line x1="347.07" y1="237" x2="347.07" y2="875" stroke="#eff2f7" stroke-width="1"/>
-<text x="347.07" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">3m</text>
-<line x1="535.28" y1="237" x2="535.28" y2="875" stroke="#eff2f7" stroke-width="1"/>
-<text x="535.28" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">6m</text>
-<line x1="723.49" y1="237" x2="723.49" y2="875" stroke="#eff2f7" stroke-width="1"/>
-<text x="723.49" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">12m</text>
-<line x1="922.78" y1="237" x2="922.78" y2="875" stroke="#eff2f7" stroke-width="1"/>
-<text x="922.78" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">25m</text>
-<line x1="1110.99" y1="237" x2="1110.99" y2="875" stroke="#eff2f7" stroke-width="1"/>
-<text x="1110.99" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">50m</text>
-<text x="665.00" y="934" font-size="18" style="fill:#56647a" font-weight="400" text-anchor="middle">Median Execution Time per Task (Agent Time P50, log scale)</text>
-<g class="series-callout" aria-hidden="true">
-  <line x1="757.10" y1="435.92" x2="924.10" y2="384.19" stroke="#0969da" stroke-width="2" stroke-dasharray="6,4"/>
-  <circle cx="742.77" cy="440.36" r="15" fill="none" stroke="#a34415" stroke-width="2.2" stroke-dasharray="3,2"/>
-  <circle cx="938.43" cy="379.75" r="15" fill="none" stroke="#a34415" stroke-width="2.2" stroke-dasharray="3,2"/>
-</g>
-<g class="speed-series" data-model="0">
-<polyline points="612.26,741.82 781.95,440.36 956.44,328.71" fill="none" stroke="#1a7f37" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="6,3"/>
-<g><title>Copilot Fusion (Tier Standard): 16.7% resolution, Agent Time P50 7m 58s ($0.26/task)</title><circle cx="612.26" cy="741.82" r="10.5" fill="#1a7f37" stroke="white" stroke-width="1.5"/>
-<text x="612.26" y="745.82" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">S</text></g>
-<g><title>Copilot Fusion (Tier High): 54.5% resolution, Agent Time P50 14m 53s ($1.77/task)</title><circle cx="781.95" cy="440.36" r="10.5" fill="#1a7f37" stroke="white" stroke-width="1.5"/>
-<text x="781.95" y="444.36" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">H</text></g>
-<g><title>Copilot Fusion (Tier Max): 68.5% resolution, Agent Time P50 28m 18s ($7.27/task)</title><circle cx="956.44" cy="328.71" r="10.5" fill="#1a7f37" stroke="white" stroke-width="1.5"/>
-<text x="956.44" y="332.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">M</text></g>
-</g>
-<g class="speed-series" data-model="1">
-<polyline points="501.59,584.71 649.36,485.82 742.77,440.36 938.43,379.75 1116.54,391.71" fill="none" stroke="#a34415" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>Claude Opus 5.5 (Low): 36.4% resolution, Agent Time P50 5m 18s ($1.90/task)</title><circle cx="501.59" cy="584.71" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
-<text x="501.59" y="588.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>Claude Opus 5.5 (Medium): 48.8% resolution, Agent Time P50 9m 08s ($3.51/task)</title><circle cx="649.36" cy="485.82" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
-<text x="649.36" y="489.82" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>Claude Opus 5.5 (High): 54.5% resolution, Agent Time P50 12m 53s ($3.97/task)</title><circle cx="742.77" cy="440.36" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
-<text x="742.77" y="444.36" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>Claude Opus 5.5 (xHigh): 62.1% resolution, Agent Time P50 26m 29s ($7.64/task)</title><circle cx="938.43" cy="379.75" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
-<text x="938.43" y="383.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>Claude Opus 5.5 (Max): 60.6% resolution, Agent Time P50 51m 02s ($13.40/task)</title><circle cx="1116.54" cy="391.71" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
-<text x="1116.54" y="395.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-<g class="speed-series" data-model="2">
-<polyline points="333.14,701.14 426.31,647.71 628.78,575.14 856.24,432.39 1170.05,379.75" fill="none" stroke="#d17908" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>Claude Sonnet 5.5 (Low): 21.8% resolution, Agent Time P50 2m 51s ($0.69/task)</title><circle cx="333.14" cy="701.14" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
-<text x="333.14" y="705.14" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>Claude Sonnet 5.5 (Medium): 28.5% resolution, Agent Time P50 4m 01s ($0.87/task)</title><circle cx="426.31" cy="647.71" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
-<text x="426.31" y="651.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>Claude Sonnet 5.5 (High): 37.6% resolution, Agent Time P50 8m 28s ($1.53/task)</title><circle cx="628.78" cy="575.14" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
-<text x="628.78" y="579.14" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>Claude Sonnet 5.5 (xHigh): 55.5% resolution, Agent Time P50 19m 34s ($3.06/task)</title><circle cx="856.24" cy="432.39" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
-<text x="856.24" y="436.39" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>Claude Sonnet 5.5 (Max): 62.1% resolution, Agent Time P50 1h 02m ($8.94/task)</title><circle cx="1170.05" cy="379.75" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
-<text x="1170.05" y="383.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-<g class="speed-series" data-model="3">
-<polyline points="611.12,418.03 681.13,437.97 930.63,449.93 1054.78,454.72 1185.34,432.39" fill="none" stroke="#be3042" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>Claude Fable 5.2 (Low): 57.3% resolution, Agent Time P50 7m 56s ($4.43/task)</title><circle cx="611.12" cy="418.03" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
-<text x="611.12" y="422.03" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>Claude Fable 5.2 (Medium): 54.8% resolution, Agent Time P50 10m 16s ($5.96/task)</title><circle cx="681.13" cy="437.97" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
-<text x="681.13" y="441.97" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>Claude Fable 5.2 (High): 53.3% resolution, Agent Time P50 25m 44s ($13.14/task)</title><circle cx="930.63" cy="449.93" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
-<text x="930.63" y="453.93" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>Claude Fable 5.2 (xHigh): 52.7% resolution, Agent Time P50 40m 39s ($19.10/task)</title><circle cx="1054.78" cy="454.72" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
-<text x="1054.78" y="458.72" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>Claude Fable 5.2 (Max): 55.5% resolution, Agent Time P50 1h 06m ($32.67/task)</title><circle cx="1185.34" cy="432.39" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
-<text x="1185.34" y="436.39" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-<g class="speed-series" data-model="4">
-<polyline points="508.34,493.00 618.99,478.64 691.03,466.68 714.36,473.86 824.38,445.15" fill="none" stroke="#5144c7" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>GPT-6 Astra (Low): 47.9% resolution, Agent Time P50 5m 26s ($2.78/task)</title><circle cx="508.34" cy="493.00" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
-<text x="508.34" y="497.00" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>GPT-6 Astra (Medium): 49.7% resolution, Agent Time P50 8m 10s ($3.65/task)</title><circle cx="618.99" cy="478.64" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
-<text x="618.99" y="482.64" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>GPT-6 Astra (High): 51.2% resolution, Agent Time P50 10m 58s ($4.75/task)</title><circle cx="691.03" cy="466.68" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
-<text x="691.03" y="470.68" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>GPT-6 Astra (xHigh): 50.3% resolution, Agent Time P50 11m 16s ($4.71/task)</title><circle cx="714.36" cy="473.86" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
-<text x="714.36" y="477.86" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>GPT-6 Astra (Max): 53.9% resolution, Agent Time P50 17m 24s ($6.99/task)</title><circle cx="824.38" cy="445.15" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
-<text x="824.38" y="449.15" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-<g class="speed-series" data-model="5">
-<polyline points="471.84,534.47 555.61,497.78 657.37,476.25 684.02,478.64 797.61,442.75" fill="none" stroke="#0969da" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>GPT-6.1 Sol (Low): 42.7% resolution, Agent Time P50 4m 45s ($0.48/task)</title><circle cx="471.84" cy="534.47" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
-<text x="471.84" y="538.47" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>GPT-6.1 Sol (Medium): 47.3% resolution, Agent Time P50 6m 28s ($0.63/task)</title><circle cx="555.61" cy="497.78" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
-<text x="555.61" y="501.78" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>GPT-6.1 Sol (High): 50.0% resolution, Agent Time P50 9m 37s ($0.86/task)</title><circle cx="657.37" cy="476.25" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
-<text x="657.37" y="480.25" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>GPT-6.1 Sol (xHigh): 49.7% resolution, Agent Time P50 10m 09s ($0.90/task)</title><circle cx="684.02" cy="478.64" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
-<text x="684.02" y="482.64" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>GPT-6.1 Sol (Max): 54.2% resolution, Agent Time P50 15m 46s ($1.39/task)</title><circle cx="797.61" cy="442.75" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
-<text x="797.61" y="446.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-<g class="speed-series" data-model="6">
-<polyline points="348.57,691.58 518.96,570.36 635.65,558.39 732.75,539.25 873.27,469.07" fill="none" stroke="#0e7490" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>GPT-6.1 Terra (Low): 23.0% resolution, Agent Time P50 3m 01s ($0.18/task)</title><circle cx="348.57" cy="691.58" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
-<text x="348.57" y="695.58" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>GPT-6.1 Terra (Medium): 38.2% resolution, Agent Time P50 5m 39s ($0.33/task)</title><circle cx="518.96" cy="570.36" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
-<text x="518.96" y="574.36" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>GPT-6.1 Terra (High): 39.7% resolution, Agent Time P50 8m 41s ($0.48/task)</title><circle cx="635.65" cy="558.39" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
-<text x="635.65" y="562.39" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>GPT-6.1 Terra (xHigh): 42.1% resolution, Agent Time P50 12m 25s ($0.68/task)</title><circle cx="732.75" cy="539.25" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
-<text x="732.75" y="543.25" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>GPT-6.1 Terra (Max): 50.9% resolution, Agent Time P50 20m 50s ($1.13/task)</title><circle cx="873.27" cy="469.07" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
-<text x="873.27" y="473.07" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-<g class="speed-series" data-model="7">
-<polyline points="152.75,870.22 623.39,826.35 738.61,807.21 761.45,800.03 826.96,761.75" fill="none" stroke="#57606a" stroke-width="3.2" stroke-linejoin="round"/>
-<g><title>GPT-6 Luna (Low): 0.6% resolution, Agent Time P50 1m 28s ($0.018/task)</title><circle cx="152.75" cy="870.22" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
-<text x="152.75" y="874.22" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
-<g><title>GPT-6 Luna (Medium): 6.1% resolution, Agent Time P50 8m 18s ($0.086/task)</title><circle cx="623.39" cy="826.35" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
-<text x="623.39" y="830.35" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
-<g><title>GPT-6 Luna (High): 8.5% resolution, Agent Time P50 13m 04s ($0.11/task)</title><circle cx="738.61" cy="807.21" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
-<text x="738.61" y="811.21" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
-<g><title>GPT-6 Luna (xHigh): 9.4% resolution, Agent Time P50 13m 24s ($0.14/task)</title><circle cx="761.45" cy="800.03" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
-<text x="761.45" y="804.03" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
-<g><title>GPT-6 Luna (Max): 14.2% resolution, Agent Time P50 17m 34s ($0.18/task)</title><circle cx="826.96" cy="761.75" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
-<text x="826.96" y="765.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
-</g>
-</svg></div>
-      <aside class="gh-chart-legend" aria-label="Model color and reasoning effort legend">
-        <div>
-          <div class="gh-legend-Title">MODEL COLOR</div>
-          <ul class="gh-legend-list">
-            <li class="gh-legend-item task-series" data-model="0"><span class="gh-legend-swatch" style="background:#1a7f37"></span><span class="gh-legend-name" style="color:#1a7f37">Copilot Fusion</span></li>
-            <li class="gh-legend-item task-series" data-model="1"><span class="gh-legend-swatch" style="background:#a34415"></span><span class="gh-legend-name" style="color:#a34415">Claude Opus 5.5</span></li>
-            <li class="gh-legend-item task-series" data-model="2"><span class="gh-legend-swatch" style="background:#d17908"></span><span class="gh-legend-name" style="color:#d17908">Claude Sonnet 5.5</span></li>
-            <li class="gh-legend-item task-series" data-model="3"><span class="gh-legend-swatch" style="background:#be3042"></span><span class="gh-legend-name" style="color:#be3042">Claude Fable 5.2</span></li>
-            <li class="gh-legend-item task-series" data-model="4"><span class="gh-legend-swatch" style="background:#5144c7"></span><span class="gh-legend-name" style="color:#5144c7">GPT-6 Astra</span></li>
-            <li class="gh-legend-item task-series" data-model="5"><span class="gh-legend-swatch" style="background:#0969da"></span><span class="gh-legend-name" style="color:#0969da">GPT-6.1 Sol</span></li>
-            <li class="gh-legend-item task-series" data-model="6"><span class="gh-legend-swatch" style="background:#0e7490"></span><span class="gh-legend-name" style="color:#0e7490">GPT-6.1 Terra</span></li>
-            <li class="gh-legend-item task-series" data-model="7"><span class="gh-legend-swatch" style="background:#57606a"></span><span class="gh-legend-name" style="color:#57606a">GPT-6 Luna</span></li>
-          </ul>
-        </div>
-        <div>
-          <div class="gh-legend-Title" style="margin-top:10px;">REASONING EFFORT</div>
-          <ol class="gh-effort-list">
-            <li><span class="gh-effort-badge">1</span> Low</li>
-            <li><span class="gh-effort-badge">2</span> Medium</li>
-            <li><span class="gh-effort-badge">3</span> High</li>
-            <li><span class="gh-effort-badge">4</span> xHigh</li>
-            <li><span class="gh-effort-badge">5</span> Max</li>
-          </ol>
-          <div class="gh-legend-Title" style="margin-top:8px;">FUSION TIER</div>
-          <ol class="gh-effort-list">
-            <li><span class="gh-effort-badge" style="background:#1a7f37">S</span> Std</li>
-            <li><span class="gh-effort-badge" style="background:#1a7f37">H</span> High</li>
-            <li><span class="gh-effort-badge" style="background:#1a7f37">M</span> Max</li>
-          </ol>
-          <p class="gh-legend-note" style="margin-top:6px;">Hover points for exact values. Click any model above to highlight.</p>
-        </div>
-      </aside>
-    </div>
-    <div style="margin-top: 12px; padding: 10px 14px; background: #f6f8fa; border-left: 3px solid #0969da; border-radius: 0 6px 6px 0; font-size: 0.92rem; line-height: 1.55; color: #24292f;">
-      <strong>How to read this:</strong> Turning <strong>Claude Opus 5.5</strong> up from <strong>High (3)</strong> to <strong>xHigh (4)</strong> (circled) boosts accuracy from 54.5% to 62.1%, but more than doubles median wait time per task (12m 53s &rarr; 26m 29s), and <strong>Max (5)</strong> takes 51 minutes. By contrast, <strong>GPT-6.1 Sol</strong> at <strong>High (3)</strong> finishes in under 10 minutes.
-    </div>
-    <p class="gh-bench-footnote">Benchmark source: <a href="https://msbenchapp.azurewebsites.net/reports/compete?bin=2026-11-16&amp;benchmark=terminalbench4&amp;view=chart&amp;agent=Copilot+CLI&amp;x=timeP50&amp;chart=expanded" target="_blank" rel="noopener">MSBench Reports &middot; Terminal-Bench 4.0 Agent Time P50 (Copilot CLI, 2026-11-16) &nearr;</a></p>
-  </div>
 </div>
 
-<p>Two practical takeaways jump out from these curves:</p>
-<div class="family-grid">
-  <div class="family-card claude">
-    <div class="fc-tag">Pattern 1 &middot; Model Tiers</div>
-    <h4>Heavyweights vs. fast value models</h4>
-    <ul>
-      <li><strong>Heavyweights</strong> (<strong>Copilot Fusion Max</strong>, <strong>Claude Opus 5.5</strong>, <strong>Claude Sonnet 5.5</strong> at high effort, <strong>Claude Fable 5.2</strong>) solve the hardest problems (57%&ndash;68.5%), but cost $4&ndash;$33/task and run longer. Save them for <strong>design</strong>.</li>
-      <li><strong>Fast value models</strong> (<strong>GPT-6.1 Sol</strong>, <strong>Copilot Fusion High</strong>, <strong>GPT-6.1 Terra</strong>) still solve 38%&ndash;54.5% of tasks for just $0.33&ndash;$1.77 in 6&ndash;15 minutes, making them ideal for <strong>coding</strong>.</li>
-      <li><strong>Lightweight models</strong> (<strong>GPT-6 Luna</strong>) cost pennies, but struggle on complex multi-step tasks (&lt;15%).</li>
-    </ul>
-  </div>
-  <div class="family-card gpt">
-    <div class="fc-tag">Pattern 2 &middot; Thinking Effort</div>
-    <h4>Turn up effort to High or xHigh, rarely Max</h4>
-    <ul>
-      <li>Raising effort from <strong>Low (1)</strong> to <strong>High (3)</strong> or <strong>xHigh (4)</strong> gives a big accuracy jump on most models (for example, <strong>Claude Opus 5.5</strong> climbs from 36.4% to 62.1%, and <strong>Claude Sonnet 5.5</strong> jumps from 21.8% to 55.5%).</li>
-      <li>Going all the way to <strong>Max (5)</strong> rarely pays off: cost and wait time roughly <strong>double</strong>, while accuracy plateaus or even dips slightly (<strong>Opus 5.5</strong> and <strong>Fable 5.2</strong>).</li>
-    </ul>
-  </div>
-</div>
+<h3>1.1 Ask for 2&ndash;3 distinct options and their trade-offs</h3>
+<p>Before touching any code, ask Copilot to diagnose the root cause, list the existing behavior that must not break, and propose 2 to 3 genuinely different approaches. Reviewing three options side by side lets <strong>you</strong> spot dead ends in minutes instead of discovering them 12 hours later.</p>
 
-<div class="takeaway">Use Step 1 as your reference map: heavyweight models give you peak reasoning for hard design choices, fast value models give you the best speed and cost for coding, and <code>Max</code> effort is rarely worth double the wait and bill.</div>
+<div class="prompt"><strong>Prompt template: Compare 2&ndash;3 design options</strong><pre>Before changing any production code, analyze the root causes of this problem, list the existing behavior and quality bars we must preserve, and propose 2 to 3 different design options.
+
+For each option, explain:
+1. How it works and the expected improvement.
+2. Trade-offs, implementation complexity, and what could break.
+3. How we can test it fairly in a small experiment.
+
+Save the comparison to docs/approaches.md. Do not edit production code yet.</pre></div>
+
+<h3>1.2 Turn each promising option into a clear experiment plan</h3>
+<p>Once you review <code>docs/approaches.md</code> and pick the 2 or 3 options worth testing, ask Copilot to write a short, self-contained plan file (<code>plan-a.md</code>, <code>plan-b.md</code>, etc.) for each one. Think of each plan file as the handoff checklist for Step 2: it spells out <strong>what to build</strong>, <strong>which files are off-limits</strong>, <strong>what must not break</strong>, and <strong>how to measure the result</strong>.</p>
+
+<div class="prompt"><strong>Prompt template: Write standalone experiment plans</strong><pre>For each selected option in docs/approaches.md, write a standalone plan file (plan-a.md, plan-b.md, etc.) covering:
+1. Design: what to change and its input/output boundaries.
+2. Scope: which files may be edited, and which files are off-limits.
+3. Guardrails: existing behavior, quality checks, and edge cases that must hold.
+4. Benchmark: the exact test commands and metrics to record.</pre></div>
+
+<div class="takeaway">Don&rsquo;t let an agent bet a 10-hour run on its first guess. Use <code>Copilot Fusion (Max)</code> with human review to map out 2 to 3 candidate designs and save clear plan files before writing code.</div>
 
 <!-- ==================== STEP 2 ==================== -->
-<h2 id="step-2">Step 2: Pick a strong design model for your task type</h2>
-<p>Step 1 showed how models behave on terminal coding tasks, but no single model wins every kind of work. For example, <strong>GPT-6 Astra</strong> sits mid-pack on CLI tasks, yet ranks <strong>#1 on UI design</strong> and <strong>top-3 on scientific computing</strong>. Because your daytime design chat is short and shapes everything that follows, start by picking a top model for your specific task:</p>
-
-<div class="playbook-grid">
-  <div class="playbook-card">
-    <h4>1. UI Design / Mockup</h4>
-    <p>Designing web pages, visual layouts, and interactive UI prototypes.</p>
-    <div class="pb-models"><strong>Top picks:</strong> <strong>GPT-6 Astra</strong> (1,339 Elo) and <strong>Claude Opus 5.5</strong> (1,325 Elo).</div>
-  </div>
-  <div class="playbook-card">
-    <h4>2. Agentic Coding</h4>
-    <p>Writing application logic, refactoring across files, CLI workflows, and performance tuning.</p>
-    <div class="pb-models"><strong>Top picks:</strong> <strong>Copilot Fusion</strong> (Max: 68.5%, High: 54.5%), <strong>Claude Opus 5.5</strong> (xHigh: 62.1%), <strong>Claude Sonnet 5.5</strong> (Max: 62.1%), and <strong>Claude Fable 5.2</strong> (57.3%).</div>
-  </div>
-  <div class="playbook-card">
-    <h4>3. Data Analysis &amp; Scientific Computing</h4>
-    <p>Analyzing datasets, profiling bottlenecks, and running math, science, or engineering scripts.</p>
-    <div class="pb-models"><strong>Top picks:</strong> <strong>Claude Fable 5.2</strong> (High: 74.3%), <strong>Copilot Fusion</strong> (Max: 68.6%), and <strong>GPT-6 Astra</strong> (Max: 62.0%), or <strong>GPT-6.1 Sol</strong> (54.6% at $2.56) on a budget.</div>
-  </div>
-  <div class="playbook-card">
-    <h4>4. Agent Skills &amp; Workflows</h4>
-    <p>Building and running reusable Copilot skills, custom instructions, and multi-step workflows.</p>
-    <div class="pb-models"><strong>Top picks:</strong> <strong>Claude Opus 5.5</strong> (Medium: 63.8%), <strong>Claude Sonnet 5.5</strong> (xHigh: 60.0%), and <strong>GPT-6 Astra</strong> (xHigh: 55.0%).</div>
-  </div>
-</div>
-
-<section id="tasks" class="card task-section" style="margin-bottom: 20px;">
-  <div class="task-tabs" role="tablist" aria-label="Task-specific benchmark details">
-    <button type="button" id="tab-frontend" role="tab" aria-selected="true" aria-controls="panel-frontend" tabindex="0">1. UI Design / Mockup</button>
-    <button type="button" id="tab-coding" role="tab" aria-selected="false" aria-controls="panel-coding" tabindex="-1">2. Agentic Coding</button>
-    <button type="button" id="tab-documents" role="tab" aria-selected="false" aria-controls="panel-documents" tabindex="-1">3. Data Analysis &amp; Scientific Computing</button>
-    <button type="button" id="tab-skills" role="tab" aria-selected="false" aria-controls="panel-skills" tabindex="-1">4. Agent Skills &amp; Workflows</button>
-  </div>
-
-  <section id="panel-frontend" role="tabpanel" aria-labelledby="tab-frontend" tabindex="0">
-    <div class="task-head-block">
-      <div class="task-head-top"><h3>UI Design &amp; Mockup: DesignArena Website</h3></div>
-      <p class="task-sub">Human blind-test ratings (Elo) comparing website UI designs generated from the same prompt.</p>
-    </div>
-    <svg class="task-plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 306" role="img" aria-label="UI / Frontend benchmark (DesignArena Website)">
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#192740}</style>
-<rect width="1000" height="306" rx="10" fill="#ffffff" stroke="#dce3ee"/>
-<line x1="240.0" y1="36" x2="240.0" y2="226" stroke="#dde4ee"/>
-<text x="240.0" y="254" text-anchor="middle" font-size="13.5">1,280</text>
-<line x1="375.0" y1="36" x2="375.0" y2="226" stroke="#dde4ee"/>
-<text x="375.0" y="254" text-anchor="middle" font-size="13.5">1,300</text>
-<line x1="510.0" y1="36" x2="510.0" y2="226" stroke="#dde4ee"/>
-<text x="510.0" y="254" text-anchor="middle" font-size="13.5">1,320</text>
-<line x1="645.0" y1="36" x2="645.0" y2="226" stroke="#dde4ee"/>
-<text x="645.0" y="254" text-anchor="middle" font-size="13.5">1,340</text>
-<line x1="780.0" y1="36" x2="780.0" y2="226" stroke="#dde4ee"/>
-<text x="780.0" y="254" text-anchor="middle" font-size="13.5">1,360</text>
-<g class="task-series">
-<line x1="240" y1="65" x2="780" y2="65" stroke="#f0f4f8" stroke-width="1"/>
-<text x="20" y="70" font-size="16" font-weight="600">GPT-6 Astra</text>
-<title>GPT-6 Astra (Max): 1,339.00 Elo</title>
-<circle cx="638.25" cy="65" r="7.5" fill="#5144c7"/>
-<text x="805" y="70" font-size="16" font-weight="700">1,339.00</text>
-</g>
-<g class="task-series">
-<line x1="240" y1="109" x2="780" y2="109" stroke="#f0f4f8" stroke-width="1"/>
-<text x="20" y="114" font-size="16" font-weight="600">Claude Opus 5.5</text>
-<title>Claude Opus 5.5 (Default): 1,325.00 Elo</title>
-<circle cx="543.75" cy="109" r="7.5" fill="#a34415"/>
-<text x="805" y="114" font-size="16" font-weight="700">1,325.00</text>
-</g>
-<g class="task-series">
-<line x1="240" y1="153" x2="780" y2="153" stroke="#f0f4f8" stroke-width="1"/>
-<text x="20" y="158" font-size="16" font-weight="600">Claude Sonnet 5.5</text>
-<title>Claude Sonnet 5.5 (Default): 1,322.00 Elo</title>
-<circle cx="523.50" cy="153" r="7.5" fill="#d17908"/>
-<text x="805" y="158" font-size="16" font-weight="700">1,322.00</text>
-</g>
-<g class="task-series">
-<line x1="240" y1="197" x2="780" y2="197" stroke="#f0f4f8" stroke-width="1"/>
-<text x="20" y="202" font-size="16" font-weight="600">GPT-6.1 Sol</text>
-<title>GPT-6.1 Sol (Default): 1,315.00 Elo</title>
-<circle cx="476.25" cy="197" r="7.5" fill="#0969da"/>
-<text x="805" y="202" font-size="16" font-weight="700">1,315.00</text>
-</g>
-<text x="510" y="286" text-anchor="middle" font-size="13.5" fill="#59636e">Elo rating (higher is better &middot; DesignArena Website)</text>
-</svg>
-    <div class="task-foot-source">Benchmark source: <a href="https://www.designarena.ai/leaderboard/website" target="_blank" rel="noopener">DesignArena Website &nearr;</a></div>
-  </section>
-
-  <section id="panel-coding" role="tabpanel" aria-labelledby="tab-coding" tabindex="0" hidden>
-    <div class="task-head-block">
-      <div class="task-head-top"><h3>Agentic Coding: Terminal-Bench 4.0 (GitHub Copilot)</h3></div>
-      <p class="task-sub">Percentage of 66 real CLI and systems coding tasks solved in GitHub Copilot (5 runs per setting).</p>
-    </div>
-      <svg class="task-plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 491" role="img" aria-label="Terminal-Bench 4.0 · GitHub Copilot">
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#192740}</style>
-<rect width="1000" height="491" rx="10" fill="#ffffff" stroke="#dce3ee"/>
-<text x="225" y="25" font-size="12" fill="#59636e" font-weight="600">Bar shows lowest &rarr; best setting for each model; solid dot = best accuracy (hover any dot for exact effort &amp; cost).</text>
-<line x1="225.00" y1="42" x2="225.00" y2="407" stroke="#dde4ee"/>
-<text x="225.00" y="433" text-anchor="middle" font-size="13.5">0%</text>
-<line x1="353.75" y1="42" x2="353.75" y2="407" stroke="#dde4ee"/>
-<text x="353.75" y="433" text-anchor="middle" font-size="13.5">20%</text>
-<line x1="482.50" y1="42" x2="482.50" y2="407" stroke="#dde4ee"/>
-<text x="482.50" y="433" text-anchor="middle" font-size="13.5">40%</text>
-<line x1="611.25" y1="42" x2="611.25" y2="407" stroke="#dde4ee"/>
-<text x="611.25" y="433" text-anchor="middle" font-size="13.5">60%</text>
-<line x1="740.00" y1="42" x2="740.00" y2="407" stroke="#dde4ee"/>
-<text x="740.00" y="433" text-anchor="middle" font-size="13.5">80%</text>
-<g class="task-series">
-<line x1="225" y1="69" x2="740" y2="69" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="74" font-size="15.5" font-weight="600">Copilot Fusion</text>
-<line x1="332.51" y1="69" x2="665.97" y2="69" stroke="#1a7f37" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Copilot Fusion (standard): 16.7% resolution, $0.26/task</title>
-<circle cx="332.51" cy="69" r="4.8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
-<text x="332.51" y="60" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">STD</text>
-</g>
-<g><title>GitHub Copilot &middot; Copilot Fusion (high): 54.5% resolution, $1.77/task</title>
-<circle cx="575.84" cy="69" r="4.8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Copilot Fusion (max): 68.5% resolution, $7.27/task</title>
-<circle cx="665.97" cy="69" r="7.5" fill="#1a7f37"/>
-<text x="665.97" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a7f37">MAX</text>
-</g>
-<text x="756" y="74" font-size="15.5" font-weight="700">68.5%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $7.27)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="113" x2="740" y2="113" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="118" font-size="15.5" font-weight="600">Claude Opus 5.5</text>
-<line x1="459.32" y1="113" x2="624.77" y2="113" stroke="#a34415" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (low): 36.4% resolution, $1.90/task</title>
-<circle cx="459.32" cy="113" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-<text x="459.32" y="104" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (medium): 48.8% resolution, $3.51/task</title>
-<circle cx="539.15" cy="113" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (high): 54.5% resolution, $3.97/task</title>
-<circle cx="575.84" cy="113" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (max): 60.6% resolution, $13.40/task</title>
-<circle cx="615.11" cy="113" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (xhigh): 62.1% resolution, $7.64/task</title>
-<circle cx="624.77" cy="113" r="7.5" fill="#a34415"/>
-<text x="624.77" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a34415">XH</text>
-</g>
-<text x="756" y="118" font-size="15.5" font-weight="700">62.1%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $7.64)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="157" x2="740" y2="157" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="162" font-size="15.5" font-weight="600">Claude Sonnet 5.5</text>
-<line x1="365.34" y1="157" x2="624.77" y2="157" stroke="#d17908" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (low): 21.8% resolution, $0.69/task</title>
-<circle cx="365.34" cy="157" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-<text x="365.34" y="148" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (medium): 28.5% resolution, $0.87/task</title>
-<circle cx="408.47" cy="157" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (high): 37.6% resolution, $1.53/task</title>
-<circle cx="467.05" cy="157" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (xhigh): 55.5% resolution, $3.06/task</title>
-<circle cx="582.28" cy="157" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (max): 62.1% resolution, $8.94/task</title>
-<circle cx="624.77" cy="157" r="7.5" fill="#d17908"/>
-<text x="624.77" y="147" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d17908">MAX</text>
-</g>
-<text x="756" y="162" font-size="15.5" font-weight="700">62.1%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $8.94)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="201" x2="740" y2="201" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="206" font-size="15.5" font-weight="600">Claude Fable 5.2</text>
-<line x1="564.26" y1="201" x2="593.87" y2="201" stroke="#be3042" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (medium): 54.8% resolution, $5.96/task</title>
-<circle cx="577.77" cy="201" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (high): 53.3% resolution, $13.14/task</title>
-<circle cx="568.12" cy="201" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (xhigh): 52.7% resolution, $19.10/task</title>
-<circle cx="564.26" cy="201" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-<text x="564.26" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">XH</text>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (max): 55.5% resolution, $32.67/task</title>
-<circle cx="582.28" cy="201" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (low): 57.3% resolution, $4.43/task</title>
-<circle cx="593.87" cy="201" r="7.5" fill="#be3042"/>
-<text x="593.87" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be3042">L</text>
-</g>
-<text x="756" y="206" font-size="15.5" font-weight="700">57.3%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (low &middot; $4.43)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="245" x2="740" y2="245" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="250" font-size="15.5" font-weight="600">GPT-6.1 Sol</text>
-<line x1="499.88" y1="245" x2="573.91" y2="245" stroke="#0969da" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (low): 42.7% resolution, $0.48/task</title>
-<circle cx="499.88" cy="245" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-<text x="499.88" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (medium): 47.3% resolution, $0.63/task</title>
-<circle cx="529.49" cy="245" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (high): 50.0% resolution, $0.86/task</title>
-<circle cx="546.88" cy="245" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (xhigh): 49.7% resolution, $0.90/task</title>
-<circle cx="544.94" cy="245" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (max): 54.2% resolution, $1.39/task</title>
-<circle cx="573.91" cy="245" r="7.5" fill="#0969da"/>
-<text x="573.91" y="235" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0969da">MAX</text>
-</g>
-<text x="756" y="250" font-size="15.5" font-weight="700">54.2%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $1.39)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="289" x2="740" y2="289" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="294" font-size="15.5" font-weight="600">GPT-6 Astra</text>
-<line x1="533.36" y1="289" x2="571.98" y2="289" stroke="#5144c7" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (low): 47.9% resolution, $2.78/task</title>
-<circle cx="533.36" cy="289" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-<text x="533.36" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (medium): 49.7% resolution, $3.65/task</title>
-<circle cx="544.94" cy="289" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (high): 51.2% resolution, $4.75/task</title>
-<circle cx="554.60" cy="289" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (xhigh): 50.3% resolution, $4.71/task</title>
-<circle cx="548.81" cy="289" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (max): 53.9% resolution, $6.99/task</title>
-<circle cx="571.98" cy="289" r="7.5" fill="#5144c7"/>
-<text x="571.98" y="279" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5144c7">MAX</text>
-</g>
-<text x="756" y="294" font-size="15.5" font-weight="700">53.9%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $6.99)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="333" x2="740" y2="333" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="338" font-size="15.5" font-weight="600">GPT-6.1 Terra</text>
-<line x1="373.06" y1="333" x2="552.67" y2="333" stroke="#0e7490" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (low): 23.0% resolution, $0.18/task</title>
-<circle cx="373.06" cy="333" r="4.8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-<text x="373.06" y="324" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (medium): 38.2% resolution, $0.33/task</title>
-<circle cx="470.91" cy="333" r="4.8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (high): 39.7% resolution, $0.48/task</title>
-<circle cx="480.57" cy="333" r="4.8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (xhigh): 42.1% resolution, $0.68/task</title>
-<circle cx="496.02" cy="333" r="4.8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (max): 50.9% resolution, $1.13/task</title>
-<circle cx="552.67" cy="333" r="7.5" fill="#0e7490"/>
-<text x="552.67" y="323" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e7490">MAX</text>
-</g>
-<text x="756" y="338" font-size="15.5" font-weight="700">50.9%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $1.13)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="377" x2="740" y2="377" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="382" font-size="15.5" font-weight="600">GPT-6 Luna</text>
-<line x1="228.86" y1="377" x2="316.41" y2="377" stroke="#57606a" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (low): 0.6% resolution, $0.018/task</title>
-<circle cx="228.86" cy="377" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-<text x="228.86" y="368" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (medium): 6.1% resolution, $0.086/task</title>
-<circle cx="264.27" cy="377" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (high): 8.5% resolution, $0.11/task</title>
-<circle cx="279.72" cy="377" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (xhigh): 9.4% resolution, $0.14/task</title>
-<circle cx="285.51" cy="377" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (max): 14.2% resolution, $0.18/task</title>
-<circle cx="316.41" cy="377" r="7.5" fill="#57606a"/>
-<text x="316.41" y="367" text-anchor="middle" font-size="10.5" font-weight="700" fill="#57606a">MAX</text>
-</g>
-<text x="756" y="382" font-size="15.5" font-weight="700">14.2%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $0.18)</tspan></text>
-</g>
-<text x="482" y="467" text-anchor="middle" font-size="13.5" fill="#59636e">Resolution Rate (%) in GitHub Copilot &middot; higher is better (Terminal-Bench 4.0 · GitHub Copilot)</text>
-</svg>
-    <div class="task-foot-source">Benchmark source: <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks &middot; Terminal-Bench 4.0 (benchmarks.github.com) &nearr;</a></div>
-  </section>
-
-  <section id="panel-documents" role="tabpanel" aria-labelledby="tab-documents" tabindex="0" hidden>
-    <div class="task-head-block">
-      <div class="task-head-top"><h3>Data Analysis &amp; Scientific Computing: Terminal-Bench-Science 0.1 (GitHub Copilot)</h3></div>
-      <p class="task-sub">Percentage of 70 data analysis and scientific computing tasks solved in GitHub Copilot.</p>
-    </div>
-    <svg class="task-plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 491" role="img" aria-label="Terminal-Bench-Science 0.1 · GitHub Copilot">
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#192740}</style>
-<rect width="1000" height="491" rx="10" fill="#ffffff" stroke="#dce3ee"/>
-<text x="225" y="25" font-size="12" fill="#59636e" font-weight="600">Bar shows lowest &rarr; best setting for each model; solid dot = best accuracy (hover any dot for exact effort &amp; cost).</text>
-<line x1="225.00" y1="42" x2="225.00" y2="407" stroke="#dde4ee"/>
-<text x="225.00" y="433" text-anchor="middle" font-size="13.5">0%</text>
-<line x1="353.75" y1="42" x2="353.75" y2="407" stroke="#dde4ee"/>
-<text x="353.75" y="433" text-anchor="middle" font-size="13.5">20%</text>
-<line x1="482.50" y1="42" x2="482.50" y2="407" stroke="#dde4ee"/>
-<text x="482.50" y="433" text-anchor="middle" font-size="13.5">40%</text>
-<line x1="611.25" y1="42" x2="611.25" y2="407" stroke="#dde4ee"/>
-<text x="611.25" y="433" text-anchor="middle" font-size="13.5">60%</text>
-<line x1="740.00" y1="42" x2="740.00" y2="407" stroke="#dde4ee"/>
-<text x="740.00" y="433" text-anchor="middle" font-size="13.5">80%</text>
-<g class="task-series">
-<line x1="225" y1="69" x2="740" y2="69" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="74" font-size="15.5" font-weight="600">Claude Fable 5.2</text>
-<line x1="594.51" y1="69" x2="703.31" y2="69" stroke="#be3042" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (low): 57.4% resolution, $15.55/task</title>
-<circle cx="594.51" cy="69" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-<text x="594.51" y="60" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (medium): 61.1% resolution, $18.85/task</title>
-<circle cx="618.33" cy="69" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (xhigh): 71.4% resolution, $48.58/task</title>
-<circle cx="684.64" cy="69" r="4.8" fill="#ffffff" stroke="#be3042" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Fable 5.2 (high): 74.3% resolution, $37.08/task</title>
-<circle cx="703.31" cy="69" r="7.5" fill="#be3042"/>
-<text x="703.31" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be3042">H</text>
-</g>
-<text x="756" y="74" font-size="15.5" font-weight="700">74.3%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (high &middot; $37.08)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="113" x2="740" y2="113" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="118" font-size="15.5" font-weight="600">Copilot Fusion</text>
-<line x1="291.31" y1="113" x2="666.61" y2="113" stroke="#1a7f37" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Copilot Fusion (standard): 10.3% resolution, $0.36/task</title>
-<circle cx="291.31" cy="113" r="4.8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
-<text x="291.31" y="104" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">STD</text>
-</g>
-<g><title>GitHub Copilot &middot; Copilot Fusion (high): 52.3% resolution, $3.88/task</title>
-<circle cx="561.68" cy="113" r="4.8" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Copilot Fusion (max): 68.6% resolution, $12.17/task</title>
-<circle cx="666.61" cy="113" r="7.5" fill="#1a7f37"/>
-<text x="666.61" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a7f37">MAX</text>
-</g>
-<text x="756" y="118" font-size="15.5" font-weight="700">68.6%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $12.17)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="157" x2="740" y2="157" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="162" font-size="15.5" font-weight="600">GPT-6 Astra</text>
-<line x1="532.07" y1="157" x2="624.12" y2="157" stroke="#5144c7" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (low): 47.7% resolution, $6.73/task</title>
-<circle cx="532.07" cy="157" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-<text x="532.07" y="148" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (medium): 58.0% resolution, $9.15/task</title>
-<circle cx="598.38" cy="157" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (xhigh): 56.3% resolution, $12.13/task</title>
-<circle cx="587.43" cy="157" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Astra (max): 62.0% resolution, $17.76/task</title>
-<circle cx="624.12" cy="157" r="7.5" fill="#5144c7"/>
-<text x="624.12" y="147" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5144c7">MAX</text>
-</g>
-<text x="756" y="162" font-size="15.5" font-weight="700">62.0%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (max &middot; $17.76)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="201" x2="740" y2="201" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="206" font-size="15.5" font-weight="600">Claude Opus 5.5</text>
-<line x1="372.42" y1="201" x2="588.08" y2="201" stroke="#a34415" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (low): 22.9% resolution, $3.43/task</title>
-<circle cx="372.42" cy="201" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-<text x="372.42" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (medium): 44.6% resolution, $6.64/task</title>
-<circle cx="512.11" cy="201" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Opus 5.5 (xhigh): 56.4% resolution, $11.55/task</title>
-<circle cx="588.08" cy="201" r="7.5" fill="#a34415"/>
-<text x="588.08" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a34415">XH</text>
-</g>
-<text x="756" y="206" font-size="15.5" font-weight="700">56.4%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $11.55)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="245" x2="740" y2="245" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="250" font-size="15.5" font-weight="600">GPT-6.1 Sol</text>
-<line x1="497.31" y1="245" x2="576.49" y2="245" stroke="#0969da" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (low): 42.3% resolution, $1.30/task</title>
-<circle cx="497.31" cy="245" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-<text x="497.31" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (medium): 52.3% resolution, $1.94/task</title>
-<circle cx="561.68" cy="245" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Sol (xhigh): 54.6% resolution, $2.56/task</title>
-<circle cx="576.49" cy="245" r="7.5" fill="#0969da"/>
-<text x="576.49" y="235" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0969da">XH</text>
-</g>
-<text x="756" y="250" font-size="15.5" font-weight="700">54.6%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $2.56)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="289" x2="740" y2="289" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="294" font-size="15.5" font-weight="600">Claude Sonnet 5.5</text>
-<line x1="283.58" y1="289" x2="521.12" y2="289" stroke="#d17908" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (low): 9.1% resolution, $1.06/task</title>
-<circle cx="283.58" cy="289" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-<text x="283.58" y="280" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (medium): 13.7% resolution, $1.50/task</title>
-<circle cx="313.19" cy="289" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; Claude Sonnet 5.5 (xhigh): 46.0% resolution, $6.05/task</title>
-<circle cx="521.12" cy="289" r="7.5" fill="#d17908"/>
-<text x="521.12" y="279" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d17908">XH</text>
-</g>
-<text x="756" y="294" font-size="15.5" font-weight="700">46.0%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $6.05)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="333" x2="740" y2="333" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="338" font-size="15.5" font-weight="600">GPT-6.1 Terra</text>
-<line x1="353.75" y1="333" x2="475.42" y2="333" stroke="#0e7490" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (low): 20.0% resolution, $0.39/task</title>
-<circle cx="353.75" cy="333" r="4.8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-<text x="353.75" y="324" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (medium): 32.9% resolution, $0.86/task</title>
-<circle cx="436.79" cy="333" r="4.8" fill="#ffffff" stroke="#0e7490" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6.1 Terra (xhigh): 38.9% resolution, $1.41/task</title>
-<circle cx="475.42" cy="333" r="7.5" fill="#0e7490"/>
-<text x="475.42" y="323" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0e7490">XH</text>
-</g>
-<text x="756" y="338" font-size="15.5" font-weight="700">38.9%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $1.41)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="377" x2="740" y2="377" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="382" font-size="15.5" font-weight="600">GPT-6 Luna</text>
-<line x1="228.86" y1="377" x2="252.68" y2="377" stroke="#57606a" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (low): 0.6% resolution, $0.022/task</title>
-<circle cx="228.86" cy="377" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (medium): 2.3% resolution, $0.090/task</title>
-<circle cx="239.81" cy="377" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-</g>
-<g><title>GitHub Copilot &middot; GPT-6 Luna (xhigh): 4.3% resolution, $0.13/task</title>
-<circle cx="252.68" cy="377" r="7.5" fill="#57606a"/>
-<text x="252.68" y="367" text-anchor="middle" font-size="10.5" font-weight="700" fill="#57606a">XH</text>
-</g>
-<text x="756" y="382" font-size="15.5" font-weight="700">4.3%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $0.13)</tspan></text>
-</g>
-<text x="482" y="467" text-anchor="middle" font-size="13.5" fill="#59636e">Resolution Rate (%) in GitHub Copilot &middot; higher is better (Terminal-Bench-Science 0.1 · GitHub Copilot)</text>
-</svg>
-    <div class="task-foot-source">Benchmark source: <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks &middot; Terminal-Bench-Science 0.1 (benchmarks.github.com) &nearr;</a></div>
-  </section>
-
-  <section id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" tabindex="0" hidden>
-    <div class="task-head-block">
-      <div class="task-head-top"><h3>Agent Skills &amp; Workflows: SkillsBench (Copilot CLI)</h3></div>
-      <p class="task-sub">Percentage of 80 containerized Agent Skill tasks solved in GitHub Copilot CLI.</p>
-    </div>
-    <svg class="task-plot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 364" role="img" aria-label="SkillsBench · Copilot CLI">
-<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#192740}</style>
-<rect width="1000" height="364" rx="10" fill="#ffffff" stroke="#dce3ee"/>
-<text x="225" y="25" font-size="12" fill="#59636e" font-weight="600">Bar shows lowest &rarr; best setting for each model; solid dot = best accuracy (hover any dot for exact effort &amp; cost).</text>
-<line x1="225.0" y1="42" x2="225.0" y2="280" stroke="#dde4ee"/>
-<text x="225.0" y="306" text-anchor="middle" font-size="13.5">0%</text>
-<line x1="353.75" y1="42" x2="353.75" y2="280" stroke="#dde4ee"/>
-<text x="353.75" y="306" text-anchor="middle" font-size="13.5">20%</text>
-<line x1="482.5" y1="42" x2="482.5" y2="280" stroke="#dde4ee"/>
-<text x="482.5" y="306" text-anchor="middle" font-size="13.5">40%</text>
-<line x1="611.25" y1="42" x2="611.25" y2="280" stroke="#dde4ee"/>
-<text x="611.25" y="306" text-anchor="middle" font-size="13.5">60%</text>
-<line x1="740.0" y1="42" x2="740.0" y2="280" stroke="#dde4ee"/>
-<text x="740.0" y="306" text-anchor="middle" font-size="13.5">80%</text>
-<g class="task-series">
-<line x1="225" y1="69" x2="740" y2="69" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="74" font-size="15.5" font-weight="600">Claude Opus 5.5</text>
-<line x1="595.16" y1="69" x2="635.71" y2="69" stroke="#a34415" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>Copilot CLI &middot; Claude Opus 5.5 (low): 57.5% resolution, $0.16/task</title>
-<circle cx="595.16" cy="69" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-<text x="595.16" y="60" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>Copilot CLI &middot; Claude Opus 5.5 (xhigh): 60.0% resolution, $0.44/task</title>
-<circle cx="611.25" cy="69" r="4.8" fill="#ffffff" stroke="#a34415" stroke-width="2"/>
-<text x="611.25" y="60" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">XH</text>
-</g>
-<g><title>Copilot CLI &middot; Claude Opus 5.5 (medium): 63.8% resolution, $0.23/task</title>
-<circle cx="635.71" cy="69" r="7.5" fill="#a34415"/>
-<text x="635.71" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a34415">M</text>
-</g>
-<text x="756" y="74" font-size="15.5" font-weight="700">63.8%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (medium &middot; $0.23)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="113" x2="740" y2="113" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="118" font-size="15.5" font-weight="600">Claude Sonnet 5.5</text>
-<line x1="514.69" y1="113" x2="611.25" y2="113" stroke="#d17908" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>Copilot CLI &middot; Claude Sonnet 5.5 (medium): 45.0% resolution, $0.09/task</title>
-<circle cx="514.69" cy="113" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-<text x="514.69" y="104" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">M</text>
-</g>
-<g><title>Copilot CLI &middot; Claude Sonnet 5.5 (low): 46.3% resolution, $0.08/task</title>
-<circle cx="523.06" cy="113" r="4.8" fill="#ffffff" stroke="#d17908" stroke-width="2"/>
-<text x="523.06" y="128" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>Copilot CLI &middot; Claude Sonnet 5.5 (xhigh): 60.0% resolution, $0.27/task</title>
-<circle cx="611.25" cy="113" r="7.5" fill="#d17908"/>
-<text x="611.25" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d17908">XH</text>
-</g>
-<text x="756" y="118" font-size="15.5" font-weight="700">60.0%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $0.27)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="157" x2="740" y2="157" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="162" font-size="15.5" font-weight="600">GPT-6 Astra</text>
-<line x1="555.24" y1="157" x2="579.06" y2="157" stroke="#5144c7" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>Copilot CLI &middot; GPT-6 Astra (low): 51.3% resolution, $0.67/task</title>
-<circle cx="555.24" cy="157" r="4.8" fill="#ffffff" stroke="#5144c7" stroke-width="2"/>
-<text x="555.24" y="148" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L / M</text>
-</g>
-<g><title>Copilot CLI &middot; GPT-6 Astra (xhigh): 55.0% resolution, $0.89/task</title>
-<circle cx="579.06" cy="157" r="7.5" fill="#5144c7"/>
-<text x="579.06" y="147" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5144c7">XH</text>
-</g>
-<text x="756" y="162" font-size="15.5" font-weight="700">55.0%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $0.89)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="201" x2="740" y2="201" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="206" font-size="15.5" font-weight="600">GPT-6.1 Sol</text>
-<line x1="546.88" y1="201" x2="571.34" y2="201" stroke="#0969da" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>Copilot CLI &middot; GPT-6.1 Sol (medium): 50.0% resolution, $0.15/task</title>
-<circle cx="546.88" cy="201" r="4.8" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
-<text x="546.88" y="192" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">M</text>
-</g>
-<g><title>Copilot CLI &middot; GPT-6.1 Sol (xhigh): 53.8% resolution, $0.18/task (low: 53.8%, $0.12/task)</title>
-<circle cx="571.34" cy="201" r="7.5" fill="#0969da"/>
-<text x="571.34" y="191" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0969da">L / XH</text>
-</g>
-<text x="756" y="206" font-size="15.5" font-weight="700">53.8%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (xhigh &middot; $0.18)</tspan></text>
-</g>
-<g class="task-series">
-<line x1="225" y1="245" x2="740" y2="245" stroke="#f0f4f8" stroke-width="1"/>
-<text x="18" y="250" font-size="15.5" font-weight="600">GPT-6 Luna</text>
-<line x1="506.96" y1="245" x2="539.15" y2="245" stroke="#57606a" stroke-width="4.5" stroke-opacity="0.25" stroke-linecap="round"/>
-<g><title>Copilot CLI &middot; GPT-6 Luna (low): 43.8% resolution, $0.007/task</title>
-<circle cx="506.96" cy="245" r="4.8" fill="#ffffff" stroke="#57606a" stroke-width="2"/>
-<text x="506.96" y="236" text-anchor="middle" font-size="10" font-weight="600" fill="#59636e">L</text>
-</g>
-<g><title>Copilot CLI &middot; GPT-6 Luna (medium): 48.8% resolution, $0.012/task (xhigh: 48.8%, $0.017/task)</title>
-<circle cx="539.15" cy="245" r="7.5" fill="#57606a"/>
-<text x="539.15" y="235" text-anchor="middle" font-size="10.5" font-weight="700" fill="#57606a">M / XH</text>
-</g>
-<text x="756" y="250" font-size="15.5" font-weight="700">48.8%<tspan font-size="12.5" font-weight="500" fill="#59636e"> (medium &middot; $0.012)</tspan></text>
-</g>
-<text x="482" y="340" text-anchor="middle" font-size="13.5" fill="#59636e">Resolution Rate (%) in GitHub Copilot CLI &middot; higher is better (SkillsBench &middot; Copilot CLI)</text>
-</svg>
-    <div class="task-foot-source">Benchmark source: <a href="https://msbenchapp.azurewebsites.net/reports/compete?bin=2026-11-05&amp;benchmark=skillsbench-harbor&amp;view=chart&amp;agent=Copilot+CLI&amp;chart=expanded" target="_blank" rel="noopener">MSBench Reports &middot; SkillsBench (Copilot CLI, 2026-11-05) &nearr;</a></div>
-  </section>
-</section>
-
-<div class="takeaway">Pick a top model for your task type (usually at <code>Medium</code> to <code>xHigh</code> effort, or <code>Copilot Fusion</code> at <code>High</code>/<code>Max</code>) for daytime design. If two models score close to each other, check <a href="#step-1">Step 1</a> and pick the faster or cheaper one.</div>
-
-<!-- ==================== STEP 3 ==================== -->
-<h2 id="step-3">Step 3: Explore options first, then write a clear plan</h2>
-<p>Once you have picked a strong design model, <strong>don&rsquo;t ask it to write code right away.</strong> When Copilot jumps straight into coding, it locks onto the first idea it thinks of, even if that approach is slow, over-complicated, or breaks subtle edge cases. Instead, spend your daytime chat doing two quick steps before any code is touched:</p>
-
-<h3>3.1 Ask for 2&ndash;3 options before picking a direction</h3>
-<p>Ask Copilot to find the root cause of the problem and propose 2 to 3 different ways to solve it, along with the pros, cons, and risks of each. That lets <strong>you</strong> choose the right direction in minutes instead of discovering a dead end hours later.</p>
-
-<div class="prompt"><strong>Prompt template: Compare 2&ndash;3 approaches first</strong><pre>Before changing any code, analyze the root causes of this problem and propose 2 to 3 different approaches to solve it.
-
-For each approach, explain:
-1. How it works and the expected improvement.
-2. Trade-offs and how complex it is to build.
-3. What existing behavior or quality could break.
-
-Save the comparison to docs/approaches.md. Do not write any code yet.</pre></div>
-
-<h3>3.2 Turn your chosen option into a clear plan file</h3>
-<p>Once you pick which approach (or approaches) to try, ask your design model to write a standalone plan file (<code>plan-1.md</code>, <code>plan-2.md</code>, etc.). Think of this file as the handoff checklist for your coding agent: it spells out <strong>what to build</strong>, <strong>which files it may touch</strong>, <strong>what must not break</strong>, and <strong>how to test the result</strong>.</p>
-
-<div class="prompt"><strong>Prompt template: Write a clear implementation plan</strong><pre>For each selected approach in docs/approaches.md, write a standalone implementation plan (plan-1.md, plan-2.md, etc.) that clearly lists:
-1. Design: what each part does and its inputs/outputs.
-2. Scope: which files to edit, and which files are off-limits.
-3. Guardrails: existing behavior, quality bars, and edge cases that must not break.
-4. Verification: exact test commands to run and what "passing" looks like.</pre></div>
-
-<div class="takeaway">Save your chosen approach and implementation checklist into Markdown files (such as <code>design.md</code> or <code>plan-1.md</code>) before writing code. A written plan gives the coding agent in Step 4 clear instructions instead of forcing it to guess.</div>
-
-<!-- ==================== STEP 4 ==================== -->
-<h2 id="step-4">Step 4: Switch to a faster, cheaper model to write the code</h2>
-<p>Once <code>plan-1.md</code> is written, the hard design decisions are already made. Writing the code is mostly execution: editing files, running tests, and fixing errors over many turns. At this stage, <strong>speed and cost</strong> matter much more than maximum reasoning:</p>
+<h2 id="step-2">Step 2: Experiment on different designs before committing to one</h2>
+<p>Even a great-sounding design is still an educated guess until it meets real inputs. An idea that looks promising on paper might save only 10% latency while adding tangled code, whereas a much simpler change cuts runtime by 80%. Instead of betting everything on one big rewrite, test your candidate plans first:</p>
 
 <div class="eff-summary-grid">
   <div class="eff-box">
-    <h4>1. Pick a fast, low-cost model</h4>
-    <p>Models in the upper-left of <a href="#step-1">Step 1</a> (such as <strong>GPT-6.1 Sol</strong> at $0.63&ndash;$0.86/task, <strong>GPT-6.1 Terra</strong> at $0.33&ndash;$0.48/task, or <strong>Copilot Fusion High</strong> at $1.77/task) cut cost by <strong>75% to 90%</strong> vs. heavyweight <code>xHigh</code>/<code>Max</code> models and finish in <strong>6 to 15 minutes</strong>.</p>
+    <h4>1. Isolate each option in its own Git worktree</h4>
+    <p>Finish Step 1 in your design chat, then launch each candidate plan (<code>plan-a.md</code>, <code>plan-b.md</code>) in a <strong>fresh sub-session</strong> with its own Git worktree. Separate worktrees keep experiments from colliding and preserve <a href="https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/" target="_blank" rel="noopener">Copilot&rsquo;s prompt caching</a>.</p>
   </div>
   <div class="eff-box">
-    <h4>2. Medium effort is enough (at most High)</h4>
-    <p>Because your plan file already specifies which files to edit and how to verify them, <strong><code>Medium</code> effort is usually enough (at most <code>High</code>)</strong>, saving the extra wait time and cost of <code>xHigh</code> or <code>Max</code>.</p>
+    <h4>2. Measure every option against the same baseline</h4>
+    <p>Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.</p>
   </div>
   <div class="eff-box">
-    <h4>3. Start a fresh sub-session per plan</h4>
-    <p>Switching models mid-conversation breaks <a href="https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/" target="_blank" rel="noopener">Copilot&rsquo;s prompt caching</a>. Finish your design in one chat, save each plan to a file, and open a <strong>fresh sub-session</strong> in its own Git worktree to write the code.</p>
+    <h4>3. Switch Fusion tier from Max to High</h4>
+    <p>Because each plan file already defines the file scope and test commands, you don&rsquo;t need <code>Max</code>-tier reasoning here. Switching to <strong>Copilot Fusion (High)</strong> ($1.77 vs. $7.27/task) cuts per-task cost by <strong>4&times;</strong> while matching <strong>Opus 5.5 High</strong> accuracy at <strong>2.2&times; lower cost</strong>.</p>
   </div>
   <div class="eff-box">
     <h4>4. Monitor sub-sessions to stop dead-end loops</h4>
-    <p>When running multiple sub-sessions in parallel, use one <strong>central session</strong> to periodically check their progress. If a sub-session gets stuck repeating errors without making progress, stop it early to cut losses and prevent wasted tokens.</p>
+    <p>When running multiple experiments in parallel, use one <strong>central session</strong> to check their progress periodically. If a sub-session gets stuck repeating errors without making progress, stop it early instead of burning tokens all night.</p>
   </div>
 </div>
 
-<div class="takeaway">Run each saved <code>plan.md</code> in a fresh sub-session with a fast, lower-cost model at <code>Medium</code> (at most <code>High</code>) effort, and use a central session to monitor progress and stop any stalled run early.</div>
+<div class="prompt"><strong>Prompt template: Run an isolated design experiment</strong><pre>Implement the experiment described in plan-a.md inside this worktree.
+
+Follow the file scope and quality guardrails in plan-a.md strictly:
+1. Run the baseline and post-change benchmark on the same test cases.
+2. Record runtime, token/compute cost, quality check results, and any blockers in experiment-results.md.
+3. If the approach hits a blocker or fails quality checks, report why rather than weakening the checks. Do not modify docs/design.md or merge to main.</pre></div>
+
+<div class="takeaway">Test candidate designs in isolated Git worktrees using <code>Copilot Fusion (High)</code>, supervise them with a central session to stop stalled runs early, and let measured numbers pick the winner.</div>
+
+<!-- ==================== STEP 3 ==================== -->
+<h2 id="step-3">Step 3: Choose the winner, then update your production design doc and code</h2>
+<p>Once your experiments finish, choosing a direction is straightforward because you have real numbers side by side: speed, token cost, code complexity, and quality pass rates. (If none of the candidates hits the bar, use what you learned to refine Step 1 rather than forcing a flawed change into <code>main</code>.) Staying on <strong>Copilot Fusion (High)</strong>, bring the winning design into production in two deliberate steps:</p>
+
+<div class="family-grid">
+  <div class="family-card claude">
+    <div class="fc-tag">Step 3.1 &middot; Production Design Doc</div>
+    <h4>Update <code>docs/design.md</code> first</h4>
+    <ul>
+      <li>Record the winning architecture, the guardrails that must hold, and brief benchmark numbers showing why this option beat the alternatives.</li>
+      <li>Keeping <code>docs/design.md</code> current gives both teammates and future Copilot sessions durable context so nobody re-introduces a rejected approach later.</li>
+    </ul>
+  </div>
+  <div class="family-card gpt">
+    <div class="fc-tag">Step 3.2 &middot; Production Code</div>
+    <h4>Harden and re-verify the code</h4>
+    <ul>
+      <li>Prototypes often take small shortcuts to test an idea quickly. Cleanly apply the winning design to production code, remove temporary experiment scaffolding, and cover edge cases.</li>
+      <li>Re-run the full test and regression benchmark suite end to end to confirm both the target improvement and existing behavior hold up.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="prompt"><strong>Prompt template: Update design.md and ship to production</strong><pre>Based on the experiment results, we are adopting Plan B for production:
+1. Update docs/design.md first with the chosen architecture, quality guardrails, and benchmark evidence showing why Plan B won.
+2. Cleanly implement Plan B in the production codebase and remove any temporary experiment scaffolding.
+3. Run the full test and regression benchmark suite, and report final metrics and pass rates.</pre></div>
+
+<div class="takeaway">Experiments find what works; Step 3 makes it production-ready. Update <code>docs/design.md</code> first so the architecture and evidence stay documented, then land clean, fully verified production code.</div>
 
 <!-- ==================== REAL EXAMPLE ==================== -->
 <h2 id="results">A real example: Speeding up a 22-minute skill without losing quality</h2>
-<p>Here is how these four steps worked on a real task: <strong>speeding up an agent skill from 22 minutes to under 5 minutes</strong>, while <strong>keeping report quality intact across all 12 benchmark cases</strong>.</p>
+<p>Here is how these three steps worked on a real task: <strong>speeding up an API assessment skill from 22 minutes to under 5 minutes</strong> across a 40,000-line codebase, while <strong>keeping report quality intact across all 12 benchmark cases</strong>.</p>
 
 <div class="case-box warn-box">
   <div class="cb-label">Before &middot; One Open-Ended Prompt Overnight</div>
   <p>At first, I gave <strong>GPT-6 Astra</strong> a single open-ended prompt and let it run overnight:</p>
   <p><code>"Help me improve the performance to meet 5 mins target, at the same time avoid reports quality regression by running benchmark."</code></p>
-  <p><strong>What happened:</strong> It ran for <strong>12 hours</strong> and burned <strong>160.5M tokens (1,583 calls)</strong>, yet <strong>0 out of 12 cases</strong> hit the 5-minute target and <strong>0 out of 12 reports</strong> met our quality bar because the agent cut corners to save time. I spent 2.5 hours the next morning reviewing the mess only to <code>git revert</code> the entire branch.</p>
+  <p><strong>What happened:</strong> It ran for <strong>12 hours</strong> and burned <strong>160.5M tokens (1,583 calls)</strong>, yet <strong>0 out of 12 cases</strong> hit the 5-minute target and <strong>0 out of 12 reports</strong> met our quality bar because the agent cut corners on evidence checks to save time. I spent 2.5 hours the next morning reviewing the mess only to <code>git revert</code> the entire branch.</p>
 </div>
 
 <div class="case-box night">
-  <div class="cb-label">After &middot; Following the 4-Step Workflow</div>
+  <div class="cb-label">After &middot; Following the 3-Step Workflow</div>
   <ul>
-    <li><strong>Steps 1 &amp; 2 (Pick a strong design model):</strong> Finding why the skill was slow needed both <strong>Agentic Coding</strong> and <strong>Data Analysis</strong> (profiling latency and token usage), so I picked <strong>GPT-6 Astra at <code>High</code> effort</strong> for an afternoon design chat.</li>
-    <li><strong>Step 3 (Explore options &amp; write clear plans):</strong> In <strong>2.5 hours</strong> (35.7M tokens), we identified the bottlenecks (<code>docs/approaches.md</code>), set strict quality guardrails, and wrote three standalone candidate plans: <strong>Plan A</strong> (add caching to the preparation phase), <strong>Plan B</strong> (minimize model input size), and <strong>Plan C</strong> (run tasks in parallel using subagents).</li>
-    <li><strong>Step 4 (Run sub-sessions in parallel with a central monitor):</strong> Before logging off, I launched three isolated sub-sessions in clean Git worktrees, handing <code>Plan A</code>, <code>Plan B</code>, and <code>Plan C</code> to <strong>Copilot Fusion (High)</strong>, with a central session monitoring progress so any run stuck in a loop could be stopped early instead of burning tokens all night.</li>
-    <li><strong>Outcome:</strong> <strong>Plan B</strong> delivered the best results, saving both tokens and compute effort while achieving the target performance improvement (12/12 reports passing quality checks).</li>
+    <li><strong>Step 1 (Design &amp; propose 3 options):</strong> Using a strong reasoning model with human review, we spent <strong>2.5 hours</strong> (35.7M tokens) profiling the real bottlenecks, setting strict report-quality guardrails, and writing three candidate plans: <strong>Plan A</strong> (add caching to the preparation phase), <strong>Plan B</strong> (minimize model input size from ~1.6 MB to ~300 KB and assemble final reports deterministically), and <strong>Plan C</strong> (run tasks in parallel using subagents).</li>
+    <li><strong>Step 2 (Experiment before committing):</strong> Before logging off, I launched three isolated sub-sessions in clean Git worktrees using <strong>Copilot Fusion (High)</strong>, supervised by a central session to stop any stalled loops early. Testing all three candidates on the same 12 benchmark PRs made the winner clear: <strong>Plan B</strong> delivered the best results, saving both tokens and compute effort while hitting the &lt;5-minute goal with <strong>12/12 reports passing quality checks</strong>.</li>
+    <li><strong>Step 3 (Update production <code>design.md</code> and code):</strong> With clear benchmark proof in hand, we updated the production <code>docs/design.md</code> to document the compact-input architecture and coverage guardrails, landed the cleaned-up Plan B implementation in production, and verified all 12 benchmark cases end to end.</li>
   </ul>
 </div>
 
@@ -1250,55 +509,21 @@ Save the comparison to docs/approaches.md. Do not write any code yet.</pre></div
 </div>
 
 <h2>Putting it into practice</h2>
-<div class="flow"><div>1. Understand the models</div><div>2. Pick a design model</div><div>3. Write a clear plan</div><div>4. Code with a fast model</div></div>
-<p>Next time you face a complex, multi-hour task, resist the urge to paste one big prompt and walk away. Check how models trade off accuracy, cost, and speed (Step 1), use a top model for your task type during the day (Step 2) to compare options and write a clear <code>plan.md</code> (Step 3), and then launch fast, cost-efficient sub-sessions with a central monitor to build and test overnight without spinning in loops (Step 4).</p>
-<blockquote>The secret isn&rsquo;t writing one magic prompt and walking away. It&rsquo;s giving Copilot clear plans, clear guardrails, and the right model for each phase of the work.</blockquote>
+<div class="flow"><div>1. Propose 2&ndash;3 designs</div><div>2. Experiment in parallel</div><div>3. Update design.md &amp; ship</div></div>
+<p>Next time you face a complex, multi-hour task, you don&rsquo;t need to agonize over which model family to pick: let <strong>Copilot Fusion</strong> handle the routing (<code>Max</code> for design, <code>High</code> for execution) and focus on how you structure the work. Propose 2 to 3 design options with you in the loop (Step 1), test those candidates in isolated worktrees with a central session watching for loops (Step 2), and lock the proven winner into <code>docs/design.md</code> and clean production code (Step 3).</p>
+<blockquote>The secret to long-running tasks isn&rsquo;t finding one magic prompt. It&rsquo;s exploring options, testing them with real experiments before you commit, and turning the proven winner into documented production code.</blockquote>
 </article>
 </main>
 <script>
-document.querySelectorAll('[role="tablist"]').forEach(tablist=>{
-  const tabs=[...tablist.querySelectorAll(':scope > [role="tab"]')];
-  function selectTab(tab){
-    tabs.forEach(item=>{
-      const selected=item===tab;
-      item.setAttribute('aria-selected',String(selected));
-      item.tabIndex=selected?0:-1;
-      const panel=document.getElementById(item.getAttribute('aria-controls'));
-      if(panel)panel.hidden=!selected;
-    });
-  }
-  tabs.forEach((tab,index)=>{
-    tab.addEventListener('click',()=>selectTab(tab));
-    tab.addEventListener('keydown',event=>{
-      let next;
-      if(event.key==='ArrowRight') next=tabs[(index+1)%tabs.length];
-      else if(event.key==='ArrowLeft') next=tabs[(index+tabs.length-1)%tabs.length];
-      else if(event.key==='Home') next=tabs[0];
-      else if(event.key==='End') next=tabs[tabs.length-1];
-      else return;
-      event.preventDefault();
-      selectTab(next);
-      next.focus();
-    });
-  });
-});
-[['document-metric','data-document-metric','documentMetric'],['engineering-metric','data-engineering-metric','engineeringMetric'],['coding-metric','data-coding-metric','codingMetric']].forEach(([id,attr,prop])=>{
-  const el=document.getElementById(id);
-  if(el)el.addEventListener('change',event=>{
-    document.querySelectorAll('['+attr+']').forEach(view=>{
-      view.hidden=view.dataset[prop]!==event.target.value;
-    });
-  });
-});
 const modelSelector=document.getElementById('model');
 function updateModel(){
   if(!modelSelector)return;
   const val=modelSelector.value;
-  document.querySelectorAll('.series,.speed-series,.gh-legend-item.task-series').forEach(group=>{
+  document.querySelectorAll('.series,.gh-legend-item.task-series').forEach(group=>{
     group.style.opacity=(val==='all'||group.dataset.model===val)?'1':'0.15';
   });
   const callouts=document.querySelectorAll('.series-callout');
-  callouts.forEach(c=>{c.style.opacity=val==='all'?'1':'0.1';});
+  callouts.forEach(c=>{c.style.opacity=(val==='all'||val==='0')?'1':'0.1';});
 }
 if(modelSelector){
   modelSelector.addEventListener('change',updateModel);
