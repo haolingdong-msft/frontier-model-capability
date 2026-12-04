@@ -423,11 +423,7 @@ Save the comparison to docs/approaches.md. Do not edit production code yet.</pre
     <p>Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.</p>
   </div>
   <div class="eff-box">
-    <h4>3. Keep the experiments scoped</h4>
-    <p>Give each session a plan file with the files it can change and the tests it must run. A well-scoped experiment can start on Fusion Standard; use High if it needs more reasoning.</p>
-  </div>
-  <div class="eff-box">
-    <h4>4. Monitor sub-sessions to stop dead-end loops</h4>
+    <h4>3. Monitor sub-sessions to stop dead-end loops</h4>
     <p>When running multiple experiments in parallel, use one <strong>central session</strong> to check their progress periodically. If a sub-session gets stuck repeating errors without making progress, stop it early instead of burning tokens all night.</p>
   </div>
 </div>
