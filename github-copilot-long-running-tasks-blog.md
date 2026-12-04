@@ -67,9 +67,17 @@ For each selected option in docs/approaches.md, write a standalone plan file (pl
 
 Even a great-sounding design is still an educated guess until it meets real inputs. An idea that looks promising on paper might save only 10% latency while adding tangled code, whereas a much simpler change cuts runtime by 80%. Instead of betting everything on one big rewrite, test your candidate plans first:
 
-1. **Isolate each option in its own Git worktree:** Finish Step 1 in your design chat, then launch each candidate plan (`plan-a.md`, `plan-b.md`) in a **fresh sub-session** with its own Git worktree. Separate worktrees keep experiments from colliding and preserve [Copilot's prompt caching](https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/).
-2. **Measure every option against the same baseline:** Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.
-3. **Monitor sub-sessions to stop dead-end loops:** When running multiple experiments in parallel, use one **central session** to check their progress periodically. If a sub-session gets stuck repeating errors without making progress, stop it early instead of burning tokens all night.
+### 2.1 Isolate each option in its own Git worktree
+
+Finish Step 1 in your design chat, then launch each candidate plan (`plan-a.md`, `plan-b.md`) in a **fresh sub-session** with its own Git worktree. Separate worktrees keep experiments from colliding and preserve [Copilot's prompt caching](https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/).
+
+### 2.2 Measure every option against the same baseline
+
+Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.
+
+### 2.3 Monitor sub-sessions to stop dead-end loops
+
+When running multiple experiments in parallel, use one **central session** to check their progress periodically. If a sub-session gets stuck repeating errors without making progress, stop it early instead of burning tokens all night.
 
 ```text
 Implement the experiment described in plan-a.md inside this worktree.
