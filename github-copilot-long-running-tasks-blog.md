@@ -28,7 +28,7 @@ You don't need to guess which standalone model family to pick here: select **Cop
 - **Beats Claude Fable 5.2 (Max) and costs 4.5× less:** 68.5% vs. 55.5% accuracy, at $7.27 vs. $32.67/task.
 - **Beats Claude Sonnet 5.5 (Max) and Opus 5.5 (xHigh) at a lower price:** 68.5% vs. 62.1% accuracy, at $7.27 vs. $8.94 and $7.64/task.
 
-![Terminal-Bench 4.0: task accuracy vs. average cost](terminal-bench-4-cost.svg)
+![Terminal-Bench 4.0: task accuracy vs. average cost](https://haolingdong-msft.github.io/frontier-model-capability/terminal-bench-4-cost.svg)
 
 *Benchmark source: [GitHub Copilot Benchmarks · Terminal-Bench 4.0 (benchmarks.github.com)](https://benchmarks.github.com/). **How this guides our workflow:** You don't have to shop between individual models. Use **Copilot Fusion (Max)** (circled **M**, 68.5% at $7.27/task) for **Step 1 design**, where it beats standalone `Max` models at **1.8× to 4.5× lower cost** (while avoiding the sharp drop of `Fusion Standard` at 16.7%). Once your plan files are written, switch to **Copilot Fusion (High)** (circled **H**, 54.5% at $1.77/task, **4× cheaper** than `Fusion Max` and **2.2× cheaper** than **Opus 5.5 High** at the same accuracy) for **Steps 2 and 3**.*
 
