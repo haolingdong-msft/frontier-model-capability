@@ -164,11 +164,11 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 <!-- ==================== STEP 1 ==================== -->
 <h2 id="step-1">Step 1: Design first, and propose 2&ndash;3 options</h2>
 <p>When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. Even the best model routing cannot rescue a vague one-shot prompt without clear boundaries, so start with an interactive design session and keep <strong>yourself in the loop</strong>.</p>
-<p><strong>Start with Copilot Fusion High for design.</strong> Let Copilot handle model selection while you focus on the constraints and review the proposed designs. The official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>) show why High is a practical starting point:</p>
+<p><strong>Start with Copilot Fusion High for design.</strong> Let Copilot handle model selection while you focus on the constraints and review the proposed designs. The official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>) show why High is a practical starting point, with Max available when you need peak accuracy:</p>
 <ul>
-  <li><strong>Matches Claude Opus 5.5 (High) at less than half the cost:</strong> Both resolved 54.5% of tasks, at $1.77 vs. $3.97 per task.</li>
-  <li><strong>Resolves more tasks than Claude Sonnet 5.5 (High):</strong> 54.5% vs. 37.6%, a 16.9 percentage-point lead.</li>
-  <li><strong>Fusion Max scored highest among the configurations shown:</strong> 68.5% vs. High&rsquo;s 54.5%, at $7.27 vs. $1.77 per task.</li>
+  <li><strong>Fusion High matches Claude Opus 5.5 (High) at less than half the cost:</strong> Both resolved 54.5% of tasks, at $1.77 vs. $3.97 per task.</li>
+  <li><strong>Fusion High resolves more tasks than Claude Sonnet 5.5 (High):</strong> 54.5% vs. 37.6%, a 16.9 percentage-point lead.</li>
+  <li><strong>Fusion Max outperforms every other model&rsquo;s Max setting:</strong> It resolved 68.5% of tasks at $7.27 per task, while costing less than Claude Sonnet 5.5 Max ($8.94), Claude Opus 5.5 Max ($13.40), and Claude Fable 5.2 Max ($32.67).</li>
 </ul>
 
 <div class="card" style="margin: 22px 0;">
