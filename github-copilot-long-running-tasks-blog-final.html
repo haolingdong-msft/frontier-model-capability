@@ -151,12 +151,12 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
   <a class="wf-step-card" href="#step-1">
     <div class="wf-phase">Step 1 &middot; Design</div>
     <strong>1. Propose 2&ndash;3 designs</strong>
-    <span>Use <code>Copilot Fusion (Max)</code> with human review to find root causes and map out 2 to 3 options.</span>
+    <span>Start with Copilot Fusion High and review 2 to 3 options before writing code.</span>
   </a>
   <a class="wf-step-card" href="#step-2">
     <div class="wf-phase">Step 2 &middot; Experiment</div>
     <strong>2. Experiment in parallel</strong>
-    <span>Run candidates in isolated Git worktrees on <code>Copilot Fusion (High)</code>, watched by a central session.</span>
+    <span>Run candidates in isolated Git worktrees, watched by a central session.</span>
   </a>
   <a class="wf-step-card overnight" href="#step-3">
     <div class="wf-phase">Step 3 &middot; Production</div>
@@ -168,11 +168,11 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 <!-- ==================== STEP 1 ==================== -->
 <h2 id="step-1">Step 1: Design first, and propose 2&ndash;3 options</h2>
 <p>When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. Even the best model routing cannot rescue a vague one-shot prompt without clear boundaries, so start with an interactive design session and keep <strong>yourself in the loop</strong>.</p>
-<p>You don&rsquo;t need to guess which standalone model family to pick here: select <strong>Copilot Fusion (Max)</strong> so Copilot handles routing automatically while giving you peak reasoning depth. On official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>), <strong>Copilot Fusion (Max)</strong> ranks <strong>#1 overall at 68.5% ($7.27/task)</strong>:</p>
+<p><strong>Start with Copilot Fusion High for design.</strong> Let Copilot handle model selection while you focus on the constraints and review the proposed designs. The official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>) show why High is a practical starting point:</p>
 <ul>
-  <li><strong>Beats Claude Opus 5.5 (Max) and costs 1.8&times; less:</strong> 68.5% vs. 60.6% accuracy, at $7.27 vs. $13.40/task.</li>
-  <li><strong>Beats Claude Fable 5.2 (Max) and costs 4.5&times; less:</strong> 68.5% vs. 55.5% accuracy, at $7.27 vs. $32.67/task.</li>
-  <li><strong>Beats Claude Sonnet 5.5 (Max) and Opus 5.5 (xHigh) at a lower price:</strong> 68.5% vs. 62.1% accuracy, at $7.27 vs. $8.94 and $7.64/task.</li>
+  <li><strong>Matches Claude Opus 5.5 (High) at less than half the cost:</strong> Both resolved 54.5% of tasks, at $1.77 vs. $3.97 per task.</li>
+  <li><strong>Resolves more tasks than Claude Sonnet 5.5 (High):</strong> 54.5% vs. 37.6%, a 16.9 percentage-point lead.</li>
+  <li><strong>Fusion Max scored highest among the configurations shown:</strong> 68.5% vs. High&rsquo;s 54.5%, at $7.27 vs. $1.77 per task.</li>
 </ul>
 
 <div class="card" style="margin: 22px 0;">
@@ -380,7 +380,7 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
       </aside>
     </div>
     <div style="margin-top: 12px; padding: 10px 14px; background: #f6f8fa; border-left: 3px solid #1a7f37; border-radius: 0 6px 6px 0; font-size: 0.92rem; line-height: 1.55; color: #24292f;">
-      <strong>How this guides our workflow:</strong> You don&rsquo;t have to shop between individual models. Use <strong>Copilot Fusion (Max)</strong> (circled <strong>M</strong>, 68.5% at $7.27/task) for <strong>Step 1 design</strong>, where it beats standalone <code>Max</code> models at <strong>1.8&times; to 4.5&times; lower cost</strong> (while avoiding the sharp drop of <code>Fusion Standard</code> at 16.7%). Once your plan files are written, switch to <strong>Copilot Fusion (High)</strong> (circled <strong>H</strong>, 54.5% at $1.77/task, <strong>4&times; cheaper</strong> than <code>Fusion Max</code> and <strong>2.2&times; cheaper</strong> than <strong>Opus 5.5 High</strong> at the same accuracy) for <strong>Steps 2 and 3</strong>.
+      <strong>How I use this:</strong> Terminal-Bench measures task resolution, not design quality. I start with High for most design work and consider Max when an especially complex problem calls for deeper reasoning and the budget allows.
     </div>
     <p class="gh-bench-footnote">Benchmark source: <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks &middot; Terminal-Bench 4.0 (benchmarks.github.com) &nearr;</a></p>
   </div>
@@ -407,7 +407,7 @@ Save the comparison to docs/approaches.md. Do not edit production code yet.</pre
 3. Guardrails: existing behavior, quality checks, and edge cases that must hold.
 4. Benchmark: the exact test commands and metrics to record.</pre></div>
 
-<div class="takeaway">Don&rsquo;t let an agent bet a 10-hour run on its first guess. Use <code>Copilot Fusion (Max)</code> with human review to map out 2 to 3 candidate designs and save clear plan files before writing code.</div>
+<div class="takeaway">Don&rsquo;t let an agent bet a 10-hour run on its first guess. Review 2 to 3 candidate designs and save clear plan files before writing code.</div>
 
 <!-- ==================== STEP 2 ==================== -->
 <h2 id="step-2">Step 2: Experiment on different designs before committing to one</h2>
@@ -423,8 +423,8 @@ Save the comparison to docs/approaches.md. Do not edit production code yet.</pre
     <p>Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.</p>
   </div>
   <div class="eff-box">
-    <h4>3. Switch Fusion tier from Max to High</h4>
-    <p>Because each plan file already defines the file scope and test commands, you don&rsquo;t need <code>Max</code>-tier reasoning here. Switching to <strong>Copilot Fusion (High)</strong> ($1.77 vs. $7.27/task) cuts per-task cost by <strong>4&times;</strong> while matching <strong>Opus 5.5 High</strong> accuracy at <strong>2.2&times; lower cost</strong>.</p>
+    <h4>3. Keep the experiments scoped</h4>
+    <p>Give each session a plan file with the files it can change and the tests it must run. A well-scoped experiment can start on Fusion Standard; use High if it needs more reasoning.</p>
   </div>
   <div class="eff-box">
     <h4>4. Monitor sub-sessions to stop dead-end loops</h4>
@@ -439,11 +439,11 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
 2. Record runtime, token/compute cost, quality check results, and any blockers in experiment-results.md.
 3. If the approach hits a blocker or fails quality checks, report why rather than weakening the checks. Do not modify docs/design.md or merge to main.</pre></div>
 
-<div class="takeaway">Test candidate designs in isolated Git worktrees using <code>Copilot Fusion (High)</code>, supervise them with a central session to stop stalled runs early, and let measured numbers pick the winner.</div>
+<div class="takeaway">Test candidate designs in isolated Git worktrees, supervise them with a central session to stop stalled runs early, and let the results pick the winner.</div>
 
 <!-- ==================== STEP 3 ==================== -->
 <h2 id="step-3">Step 3: Choose the winner, then update your production design doc and code</h2>
-<p>Once your experiments finish, choosing a direction is straightforward because you have real numbers side by side: speed, token cost, code complexity, and quality pass rates. (If none of the candidates hits the bar, use what you learned to refine Step 1 rather than forcing a flawed change into <code>main</code>.) Staying on <strong>Copilot Fusion (High)</strong>, bring the winning design into production in two deliberate steps:</p>
+<p>Once your experiments finish, compare speed, token cost, code complexity, and quality pass rates side by side. If none of the candidates hits the bar, use what you learned to refine Step 1 rather than forcing a flawed change into <code>main</code>. Bring the winning design into production in two steps:</p>
 
 <div class="family-grid">
   <div class="family-card claude">
@@ -486,7 +486,7 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
   <div class="cb-label">After &middot; Following the 3-Step Workflow</div>
   <ul>
     <li><strong>Step 1 (Design &amp; propose 3 options):</strong> Using a strong reasoning model with human review, we spent <strong>2.5 hours</strong> (35.7M tokens) profiling the real bottlenecks, setting strict report-quality guardrails, and writing three candidate plans: <strong>Plan A</strong> (add caching to the preparation phase), <strong>Plan B</strong> (minimize model input size from ~1.6 MB to ~300 KB and assemble final reports deterministically), and <strong>Plan C</strong> (run tasks in parallel using subagents).</li>
-    <li><strong>Step 2 (Experiment before committing):</strong> Before logging off, I launched three isolated sub-sessions in clean Git worktrees using <strong>Copilot Fusion (High)</strong>, supervised by a central session to stop any stalled loops early. Testing all three candidates on the same 12 benchmark PRs made the winner clear: <strong>Plan B</strong> delivered the best results, saving both tokens and compute effort while hitting the &lt;5-minute goal with <strong>12/12 reports passing quality checks</strong>.</li>
+    <li><strong>Step 2 (Experiment before committing):</strong> Before logging off, I launched three isolated sub-sessions in clean Git worktrees using <strong>Copilot Fusion Standard</strong>, supervised by a central session to stop any stalled loops early. Testing all three candidates on the same 12 benchmark PRs made the winner clear: <strong>Plan B</strong> delivered the best results, saving both tokens and compute effort while hitting the &lt;5-minute goal with <strong>12/12 reports passing quality checks</strong>.</li>
     <li><strong>Step 3 (Update production <code>design.md</code> and code):</strong> With clear benchmark proof in hand, we updated the production <code>docs/design.md</code> to document the compact-input architecture and coverage guardrails, landed the cleaned-up Plan B implementation in production, and verified all 12 benchmark cases end to end.</li>
   </ul>
 </div>
@@ -510,7 +510,7 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
 
 <h2>Putting it into practice</h2>
 <div class="flow"><div>1. Propose 2&ndash;3 designs</div><div>2. Experiment in parallel</div><div>3. Update design.md &amp; ship</div></div>
-<p>Next time you face a complex, multi-hour task, you don&rsquo;t need to agonize over which model family to pick: let <strong>Copilot Fusion</strong> handle the routing (<code>Max</code> for design, <code>High</code> for execution) and focus on how you structure the work. Propose 2 to 3 design options with you in the loop (Step 1), test those candidates in isolated worktrees with a central session watching for loops (Step 2), and lock the proven winner into <code>docs/design.md</code> and clean production code (Step 3).</p>
+<p>Next time you face a complex, multi-hour task, let <strong>Copilot Fusion</strong> handle model selection and focus on how you structure the work. Review 2 to 3 design options (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update <code>docs/design.md</code> and the production code with the design that worked (Step 3).</p>
 <blockquote>The secret to long-running tasks isn&rsquo;t finding one magic prompt. It&rsquo;s exploring options, testing them with real experiments before you commit, and turning the proven winner into documented production code.</blockquote>
 </article>
 </main>
