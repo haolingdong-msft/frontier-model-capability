@@ -88,8 +88,13 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
 
 Once your experiments finish, compare speed, token cost, code complexity, and quality pass rates side by side. If none of the candidates hits the bar, use what you learned to refine Step 1 rather than forcing a flawed change into `main`. Bring the winning design into production in two steps:
 
-- **Step 3.1 · Update `docs/design.md` first:** Record the winning architecture, the guardrails that must hold, and brief benchmark numbers showing why this option beat the alternatives. Keeping `docs/design.md` current gives both teammates and future Copilot sessions durable context so nobody re-introduces a rejected approach later.
-- **Step 3.2 · Harden and re-verify the code:** Prototypes often take small shortcuts to test an idea quickly. Cleanly apply the winning design to production code, remove temporary experiment scaffolding, cover edge cases, and re-run the full test and regression benchmark suite end to end.
+### 3.1 Update `docs/design.md` first
+
+Record the winning architecture, the guardrails that must hold, and brief benchmark numbers showing why this option beat the alternatives. Keeping `docs/design.md` current gives both teammates and future Copilot sessions durable context so nobody re-introduces a rejected approach later.
+
+### 3.2 Harden and re-verify the code
+
+Prototypes often take small shortcuts to test an idea quickly. Cleanly apply the winning design to production code, remove temporary experiment scaffolding, and cover edge cases. Re-run the full test and regression benchmark suite end to end to confirm both the target improvement and existing behavior hold up.
 
 ```text
 Based on the experiment results, we are adopting Plan B for production:
