@@ -441,24 +441,11 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
 <h2 id="step-3">Step 3: Choose the winner, then update your production design doc and code</h2>
 <p>Once your experiments finish, compare speed, token cost, code complexity, and quality pass rates side by side. If none of the candidates hits the bar, use what you learned to refine Step 1 rather than forcing a flawed change into <code>main</code>. Bring the winning design into production in two steps:</p>
 
-<div class="family-grid">
-  <div class="family-card claude">
-    <div class="fc-tag">Step 3.1 &middot; Production Design Doc</div>
-    <h4>Update <code>docs/design.md</code> first</h4>
-    <ul>
-      <li>Record the winning architecture, the guardrails that must hold, and brief benchmark numbers showing why this option beat the alternatives.</li>
-      <li>Keeping <code>docs/design.md</code> current gives both teammates and future Copilot sessions durable context so nobody re-introduces a rejected approach later.</li>
-    </ul>
-  </div>
-  <div class="family-card gpt">
-    <div class="fc-tag">Step 3.2 &middot; Production Code</div>
-    <h4>Harden and re-verify the code</h4>
-    <ul>
-      <li>Prototypes often take small shortcuts to test an idea quickly. Cleanly apply the winning design to production code, remove temporary experiment scaffolding, and cover edge cases.</li>
-      <li>Re-run the full test and regression benchmark suite end to end to confirm both the target improvement and existing behavior hold up.</li>
-    </ul>
-  </div>
-</div>
+<h3>3.1 Update <code>docs/design.md</code> first</h3>
+<p>Record the winning architecture, the guardrails that must hold, and brief benchmark numbers showing why this option beat the alternatives. Keeping <code>docs/design.md</code> current gives both teammates and future Copilot sessions durable context so nobody re-introduces a rejected approach later.</p>
+
+<h3>3.2 Harden and re-verify the code</h3>
+<p>Prototypes often take small shortcuts to test an idea quickly. Cleanly apply the winning design to production code, remove temporary experiment scaffolding, and cover edge cases. Re-run the full test and regression benchmark suite end to end to confirm both the target improvement and existing behavior hold up.</p>
 
 <div class="prompt"><strong>Prompt template: Update design.md and ship to production</strong><pre>Based on the experiment results, we are adopting Plan B for production:
 1. Update docs/design.md first with the chosen architecture, quality guardrails, and benchmark evidence showing why Plan B won.
