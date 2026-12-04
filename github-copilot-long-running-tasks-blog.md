@@ -22,11 +22,11 @@ Instead of betting hours of compute on the first idea an agent comes up with, le
 
 When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. Even the best model routing cannot rescue a vague one-shot prompt without clear boundaries, so start with an interactive design session and keep **yourself in the loop**.
 
-**Start with Copilot Fusion High for design.** Let Copilot handle model selection while you focus on the constraints and review the proposed designs. The official [GitHub Copilot Benchmarks · Terminal-Bench 4.0](https://benchmarks.github.com/) show why High is a practical starting point:
+**Start with Copilot Fusion High for design.** Let Copilot handle model selection while you focus on the constraints and review the proposed designs. The official [GitHub Copilot Benchmarks · Terminal-Bench 4.0](https://benchmarks.github.com/) show why High is a practical starting point, with Max available when you need peak accuracy:
 
-- **Matches Claude Opus 5.5 (High) at less than half the cost:** Both resolved 54.5% of tasks, at $1.77 vs. $3.97 per task.
-- **Resolves more tasks than Claude Sonnet 5.5 (High):** 54.5% vs. 37.6%, a 16.9 percentage-point lead.
-- **Fusion Max scored highest among the configurations shown:** 68.5% vs. High's 54.5%, at $7.27 vs. $1.77 per task.
+- **Fusion High matches Claude Opus 5.5 (High) at less than half the cost:** Both resolved 54.5% of tasks, at $1.77 vs. $3.97 per task.
+- **Fusion High resolves more tasks than Claude Sonnet 5.5 (High):** 54.5% vs. 37.6%, a 16.9 percentage-point lead.
+- **Fusion Max outperforms every other model's Max setting:** It resolved 68.5% of tasks at $7.27 per task, while costing less than Claude Sonnet 5.5 Max ($8.94), Claude Opus 5.5 Max ($13.40), and Claude Fable 5.2 Max ($32.67).
 
 ![Terminal-Bench 4.0: task accuracy vs. average cost](https://haolingdong-msft.github.io/frontier-model-capability/terminal-bench-4-cost.svg)
 
