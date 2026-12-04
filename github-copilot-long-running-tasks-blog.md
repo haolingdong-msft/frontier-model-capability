@@ -20,7 +20,7 @@ Instead of betting hours of compute on the first idea an agent comes up with, le
 
 ## Step 1: Design first, and propose 2–3 options
 
-When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. **Design is not a hands-off step.** Even the strongest model does not know your system's real constraints or acceptable trade-offs unless you stay in the loop, so spend dedicated time working back and forth with a high-reasoning agent to diagnose the bottleneck, set clear quality bars, and shape the candidate designs before any code is written.
+When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. **Design is not a hands-off step.** Even the strongest model does not know your system's real constraints or acceptable trade-offs unless you stay in the loop, so spend dedicated time working with Copilot to diagnose the bottleneck, set clear quality bars, and shape the candidate designs before any code is written.
 
 **Start with Copilot Fusion High for this interactive design work.** Let Copilot handle model selection while you focus on steering the architecture, challenging assumptions, and reviewing the proposed options. The official [GitHub Copilot Benchmarks · Terminal-Bench 4.0](https://benchmarks.github.com/) show why High is a practical starting point, with Max available when you need peak accuracy:
 
@@ -59,7 +59,7 @@ For each selected option in docs/approaches.md, write a standalone plan file (pl
 4. Benchmark: the exact test commands and metrics to record.
 ```
 
-> **Takeaway:** Don't hand design off to a one-shot prompt. Spend time iterating with a high-reasoning agent (`Copilot Fusion High` or `Max`) to shape 2 to 3 candidate designs and save clear plan files before writing code.
+> **Takeaway:** Don't hand design off to a one-shot prompt. Spend time working with Copilot (`Copilot Fusion High` or `Max`) to shape 2 to 3 candidate designs and save clear plan files before writing code.
 
 ---
 
@@ -147,6 +147,6 @@ Overall, this workflow cut both **token usage** and **compute effort** by over 7
 
 1. **Propose 2–3 designs** -> 2. **Experiment in parallel** -> 3. **Update design.md & ship**
 
-Next time you face a complex, multi-hour task, let **Copilot Fusion** handle model selection and focus on how you structure the work. Spend time co-designing 2 to 3 options with a high-reasoning agent in the loop (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update `docs/design.md` and the production code with the design that worked (Step 3).
+Next time you face a complex, multi-hour task, let **Copilot Fusion** handle model selection and focus on how you structure the work. Spend time co-designing 2 to 3 options with Copilot while staying in the loop (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update `docs/design.md` and the production code with the design that worked (Step 3).
 
 > The secret to long-running tasks isn't finding one magic prompt. It's exploring options, testing them with real experiments before you commit, and turning the proven winner into documented production code.
