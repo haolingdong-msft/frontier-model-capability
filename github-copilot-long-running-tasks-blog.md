@@ -20,7 +20,7 @@ Instead of betting hours of compute on the first idea an agent comes up with, le
 
 ## Step 1: Design first, and propose 2–3 options
 
-When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. **Design is not a hands-off step.** Even the strongest model does not know your system's real constraints or acceptable trade-offs unless you stay in the loop, so spend dedicated time working with Copilot to diagnose the bottleneck, set clear quality bars, and shape the candidate designs before any code is written.
+When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. **Design requires human judgment.** Even the strongest model does not know your system's real constraints or acceptable trade-offs unless you stay in the loop, so spend dedicated time working with Copilot to diagnose the bottleneck, set clear quality bars, and shape the candidate designs before any code is written.
 
 **Start with Copilot Fusion High for this interactive design work.** Let Copilot handle model selection while you focus on steering the architecture, challenging assumptions, and reviewing the proposed options. The official [GitHub Copilot Benchmarks · Terminal-Bench 4.0](https://benchmarks.github.com/) show why High is a practical starting point, with Max available when you need peak accuracy:
 
