@@ -168,7 +168,12 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 <!-- ==================== STEP 1 ==================== -->
 <h2 id="step-1">Step 1: Design first, and propose 2&ndash;3 options</h2>
 <p>When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. Before touching production code, open an interactive chat with a strong reasoning model and keep <strong>yourself in the loop</strong>.</p>
-<p>Design sessions are short, and every downstream step depends on the choices you make here, so this is the right place to use peak reasoning. On official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>), <strong>Copilot Fusion (Max)</strong> ranks <strong>#1 overall at 68.5% ($7.27/task)</strong>: it outperforms <strong>Claude Opus 5.5 (Max)</strong> (68.5% vs. 60.6%) while costing <strong>1.8&times; less</strong> ($7.27 vs. $13.40/task), beats <strong>Claude Fable 5.2 (Max)</strong> (68.5% vs. 55.5%) while costing <strong>4.5&times; less</strong> ($7.27 vs. $32.67/task), and also tops <strong>Claude Sonnet 5.5 (Max)</strong> and <strong>Opus 5.5 (xHigh)</strong> (both 62.1%) at a lower price:</p>
+<p>Design sessions are short, and every downstream step depends on the choices you make here, so this is the right place to use peak reasoning. On official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>), <strong>Copilot Fusion (Max)</strong> ranks <strong>#1 overall at 68.5% ($7.27/task)</strong>:</p>
+<ul>
+  <li><strong>Beats Claude Opus 5.5 (Max) and costs 1.8&times; less:</strong> 68.5% vs. 60.6% accuracy, at $7.27 vs. $13.40/task.</li>
+  <li><strong>Beats Claude Fable 5.2 (Max) and costs 4.5&times; less:</strong> 68.5% vs. 55.5% accuracy, at $7.27 vs. $32.67/task.</li>
+  <li><strong>Beats Claude Sonnet 5.5 (Max) and Opus 5.5 (xHigh) at a lower price:</strong> 68.5% vs. 62.1% accuracy, at $7.27 vs. $8.94 and $7.64/task.</li>
+</ul>
 
 <div class="card" style="margin: 22px 0;">
   <div class="blog-chart-controls" role="region" aria-label="Interactive chart controls">
