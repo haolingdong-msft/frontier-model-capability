@@ -477,7 +477,7 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
 
 <div class="case-box warn-box">
   <div class="cb-label">Before &middot; One Open-Ended Prompt Overnight</div>
-  <p>At first, I gave a top reasoning model a single open-ended prompt and let it run overnight:</p>
+  <p>At first, I gave <strong>GPT-6 Astra</strong> a single open-ended prompt and let it run overnight:</p>
   <p><code>"Help me improve the performance to meet 5 mins target, at the same time avoid reports quality regression by running benchmark."</code></p>
   <p><strong>What happened:</strong> It ran for <strong>12 hours</strong> and burned <strong>160.5M tokens (1,583 calls)</strong>, yet <strong>0 out of 12 cases</strong> hit the 5-minute target and <strong>0 out of 12 reports</strong> met our quality bar because the agent cut corners on evidence checks to save time. I spent 2.5 hours the next morning reviewing the mess only to <code>git revert</code> the entire branch.</p>
 </div>
