@@ -69,8 +69,7 @@ Even a great-sounding design is still an educated guess until it meets real inpu
 
 1. **Isolate each option in its own Git worktree:** Finish Step 1 in your design chat, then launch each candidate plan (`plan-a.md`, `plan-b.md`) in a **fresh sub-session** with its own Git worktree. Separate worktrees keep experiments from colliding and preserve [Copilot's prompt caching](https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/).
 2. **Measure every option against the same baseline:** Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.
-3. **Keep the experiments scoped:** Give each session a plan file with the files it can change and the tests it must run. A well-scoped experiment can start on Fusion Standard; use High if it needs more reasoning.
-4. **Monitor sub-sessions to stop dead-end loops:** When running multiple experiments in parallel, use one **central session** to check their progress periodically. If a sub-session gets stuck repeating errors without making progress, stop it early instead of burning tokens all night.
+3. **Monitor sub-sessions to stop dead-end loops:** When running multiple experiments in parallel, use one **central session** to check their progress periodically. If a sub-session gets stuck repeating errors without making progress, stop it early instead of burning tokens all night.
 
 ```text
 Implement the experiment described in plan-a.md inside this worktree.
