@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 197 1500 752" role="img" aria-labelledby="tb4-cost-title tb4-cost-desc">
+<title id="tb4-cost-title">Terminal-Bench 4.0 (GitHub Copilot): Resolution Rate vs. Cost per Task</title>
+<desc id="tb4-cost-desc">Horizontal axis: average USD cost per task on a logarithmic scale ($0.014 to $38.00). Vertical axis: Terminal-Bench 4.0 resolution rate (0% to 80%) in GitHub Copilot. Circles 1 to 5 indicate reasoning effort (Low to Max); S, H, M indicate Copilot Fusion tiers (Standard, High, Max). Upper-left is better.</desc>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#192740}</style>
+<rect x="48" y="197" width="1500" height="752" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5"/>
+<text x="77" y="225" font-size="17" style="fill:#56647a" font-weight="400" text-anchor="start">Resolution Rate (%) / Terminal-Bench 4.0 (GitHub Copilot)</text>
+<line x1="120" y1="875.00" x2="1210" y2="875.00" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="880.00" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">0%</text>
+<line x1="120" y1="795.25" x2="1210" y2="795.25" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="800.25" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">10%</text>
+<line x1="120" y1="715.50" x2="1210" y2="715.50" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="720.50" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">20%</text>
+<line x1="120" y1="635.75" x2="1210" y2="635.75" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="640.75" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">30%</text>
+<line x1="120" y1="556.00" x2="1210" y2="556.00" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="561.00" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">40%</text>
+<line x1="120" y1="476.25" x2="1210" y2="476.25" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="481.25" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">50%</text>
+<line x1="120" y1="396.50" x2="1210" y2="396.50" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="401.50" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">60%</text>
+<line x1="120" y1="316.75" x2="1210" y2="316.75" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="321.75" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">70%</text>
+<line x1="120" y1="237.00" x2="1210" y2="237.00" stroke="#e4e9f1" stroke-width="1"/>
+<text x="103" y="242.00" font-size="15" style="fill:#68768b" font-weight="400" text-anchor="end">80%</text>
+<line x1="169.17" y1="237" x2="169.17" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="169.17" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$0.02</text>
+<line x1="320.63" y1="237" x2="320.63" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="320.63" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$0.06</text>
+<line x1="486.62" y1="237" x2="486.62" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="486.62" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$0.20</text>
+<line x1="638.08" y1="237" x2="638.08" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="638.08" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$0.60</text>
+<line x1="804.06" y1="237" x2="804.06" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="804.06" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$2.00</text>
+<line x1="955.53" y1="237" x2="955.53" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="955.53" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$6.00</text>
+<line x1="1121.51" y1="237" x2="1121.51" y2="875" stroke="#eff2f7" stroke-width="1"/>
+<text x="1121.51" y="902" font-size="16" style="fill:#56647a" font-weight="400" text-anchor="middle">$20.00</text>
+<text x="665.00" y="934" font-size="18" style="fill:#56647a" font-weight="400" text-anchor="middle">Average Cost per Task ($ USD, log scale)</text>
+<g class="series-callout" aria-hidden="true">
+  <circle cx="982.03" cy="328.71" r="15.5" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-dasharray="3,2"/>
+  <circle cx="787.18" cy="440.36" r="15.5" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-dasharray="3,2"/>
+</g>
+<g class="series" data-model="0">
+<polyline points="522.45,741.82 787.18,440.36 982.03,328.71" fill="none" stroke="#1a7f37" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="6,3"/>
+<g><title>Copilot Fusion (Tier Standard): 16.7% resolution, $0.26 per task</title><circle cx="522.45" cy="741.82" r="10.5" fill="#1a7f37" stroke="white" stroke-width="1.5"/>
+<text x="522.45" y="745.82" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">S</text></g>
+<g><title>Copilot Fusion (Tier High): 54.5% resolution, $1.77 per task</title><circle cx="787.18" cy="440.36" r="10.5" fill="#1a7f37" stroke="white" stroke-width="1.5"/>
+<text x="787.18" y="444.36" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">H</text></g>
+<g><title>Copilot Fusion (Tier Max): 68.5% resolution, $7.27 per task</title><circle cx="982.03" cy="328.71" r="10.5" fill="#1a7f37" stroke="white" stroke-width="1.5"/>
+<text x="982.03" y="332.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">M</text></g>
+</g>
+<g class="series" data-model="1">
+<polyline points="796.74,584.71 881.69,485.82 898.75,440.36 988.85,379.75 1066.34,391.71" fill="none" stroke="#a34415" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>Claude Opus 5.5 (Low): 36.4% resolution, $1.90 per task</title><circle cx="796.74" cy="584.71" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
+<text x="796.74" y="588.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>Claude Opus 5.5 (Medium): 48.8% resolution, $3.51 per task</title><circle cx="881.69" cy="485.82" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
+<text x="881.69" y="489.82" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>Claude Opus 5.5 (High): 54.5% resolution, $3.97 per task</title><circle cx="898.75" cy="440.36" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
+<text x="898.75" y="444.36" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>Claude Opus 5.5 (xHigh): 62.1% resolution, $7.64 per task</title><circle cx="988.85" cy="379.75" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
+<text x="988.85" y="383.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>Claude Opus 5.5 (Max): 60.6% resolution, $13.40 per task</title><circle cx="1066.34" cy="391.71" r="10.5" fill="#a34415" stroke="white" stroke-width="1.5"/>
+<text x="1066.34" y="395.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+<g class="series" data-model="2">
+<polyline points="658.01,701.14 689.51,647.71 766.75,575.14 862.76,432.39 1010.52,379.75" fill="none" stroke="#d17908" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>Claude Sonnet 5.5 (Low): 21.8% resolution, $0.69 per task</title><circle cx="658.01" cy="701.14" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
+<text x="658.01" y="705.14" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>Claude Sonnet 5.5 (Medium): 28.5% resolution, $0.87 per task</title><circle cx="689.51" cy="647.71" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
+<text x="689.51" y="651.71" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>Claude Sonnet 5.5 (High): 37.6% resolution, $1.53 per task</title><circle cx="766.75" cy="575.14" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
+<text x="766.75" y="579.14" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>Claude Sonnet 5.5 (xHigh): 55.5% resolution, $3.06 per task</title><circle cx="862.76" cy="432.39" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
+<text x="862.76" y="436.39" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>Claude Sonnet 5.5 (Max): 62.1% resolution, $8.94 per task</title><circle cx="1010.52" cy="379.75" r="10.5" fill="#d17908" stroke="white" stroke-width="1.5"/>
+<text x="1010.52" y="383.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+<g class="series" data-model="3">
+<polyline points="913.75,418.03 954.58,437.97 1063.59,449.93 1115.18,454.72 1189.18,432.39" fill="none" stroke="#be3042" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>Claude Fable 5.2 (Low): 57.3% resolution, $4.43 per task</title><circle cx="913.75" cy="418.03" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
+<text x="913.75" y="422.03" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>Claude Fable 5.2 (Medium): 54.8% resolution, $5.96 per task</title><circle cx="954.58" cy="437.97" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
+<text x="954.58" y="441.97" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>Claude Fable 5.2 (High): 53.3% resolution, $13.14 per task</title><circle cx="1063.59" cy="449.93" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
+<text x="1063.59" y="453.93" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>Claude Fable 5.2 (xHigh): 52.7% resolution, $19.10 per task</title><circle cx="1115.18" cy="454.72" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
+<text x="1115.18" y="458.72" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>Claude Fable 5.2 (Max): 55.5% resolution, $32.67 per task</title><circle cx="1189.18" cy="432.39" r="10.5" fill="#be3042" stroke="white" stroke-width="1.5"/>
+<text x="1189.18" y="436.39" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+<g class="series" data-model="4">
+<polyline points="849.63,493.00 886.82,478.64 913.36,466.68 932.24,473.86 976.54,445.15" fill="none" stroke="#5144c7" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>GPT-6 Astra (Low): 47.9% resolution, $2.78 per task</title><circle cx="849.63" cy="493.00" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
+<text x="849.63" y="497.00" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>GPT-6 Astra (Medium): 49.7% resolution, $3.65 per task</title><circle cx="886.82" cy="478.64" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
+<text x="886.82" y="482.64" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>GPT-6 Astra (High): 51.2% resolution, $4.75 per task</title><circle cx="913.36" cy="466.68" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
+<text x="913.36" y="470.68" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>GPT-6 Astra (xHigh): 50.3% resolution, $4.71 per task</title><circle cx="932.24" cy="473.86" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
+<text x="932.24" y="477.86" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>GPT-6 Astra (Max): 53.9% resolution, $6.99 per task</title><circle cx="976.54" cy="445.15" r="10.5" fill="#5144c7" stroke="white" stroke-width="1.5"/>
+<text x="976.54" y="449.15" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+<g class="series" data-model="5">
+<polyline points="606.68,534.47 644.11,497.78 679.93,476.25 702.24,478.64 753.97,442.75" fill="none" stroke="#0969da" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>GPT-6.1 Sol (Low): 42.7% resolution, $0.48 per task</title><circle cx="606.68" cy="534.47" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
+<text x="606.68" y="538.47" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>GPT-6.1 Sol (Medium): 47.3% resolution, $0.63 per task</title><circle cx="644.11" cy="497.78" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
+<text x="644.11" y="501.78" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>GPT-6.1 Sol (High): 50.0% resolution, $0.86 per task</title><circle cx="679.93" cy="476.25" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
+<text x="679.93" y="480.25" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>GPT-6.1 Sol (xHigh): 49.7% resolution, $0.90 per task</title><circle cx="702.24" cy="478.64" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
+<text x="702.24" y="482.64" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>GPT-6.1 Sol (Max): 54.2% resolution, $1.39 per task</title><circle cx="753.97" cy="442.75" r="10.5" fill="#0969da" stroke="white" stroke-width="1.5"/>
+<text x="753.97" y="446.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+<g class="series" data-model="6">
+<polyline points="469.61,691.58 555.22,570.36 607.77,558.39 655.43,539.25 724.82,469.07" fill="none" stroke="#0e7490" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>GPT-6.1 Terra (Low): 23.0% resolution, $0.18 per task</title><circle cx="469.61" cy="691.58" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
+<text x="469.61" y="695.58" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>GPT-6.1 Terra (Medium): 38.2% resolution, $0.33 per task</title><circle cx="555.22" cy="570.36" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
+<text x="555.22" y="574.36" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>GPT-6.1 Terra (High): 39.7% resolution, $0.48 per task</title><circle cx="607.77" cy="558.39" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
+<text x="607.77" y="562.39" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>GPT-6.1 Terra (xHigh): 42.1% resolution, $0.68 per task</title><circle cx="655.43" cy="539.25" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
+<text x="655.43" y="543.25" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>GPT-6.1 Terra (Max): 50.9% resolution, $1.13 per task</title><circle cx="724.82" cy="469.07" r="10.5" fill="#0e7490" stroke="white" stroke-width="1.5"/>
+<text x="724.82" y="473.07" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+<g class="series" data-model="7">
+<polyline points="151.55,870.22 370.36,826.35 409.97,807.21 435.32,800.03 471.00,761.75" fill="none" stroke="#57606a" stroke-width="3.2" stroke-linejoin="round"/>
+<g><title>GPT-6 Luna (Low): 0.6% resolution, $0.018 per task</title><circle cx="151.55" cy="870.22" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
+<text x="151.55" y="874.22" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">1</text></g>
+<g><title>GPT-6 Luna (Medium): 6.1% resolution, $0.086 per task</title><circle cx="370.36" cy="826.35" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
+<text x="370.36" y="830.35" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">2</text></g>
+<g><title>GPT-6 Luna (High): 8.5% resolution, $0.11 per task</title><circle cx="409.97" cy="807.21" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
+<text x="409.97" y="811.21" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">3</text></g>
+<g><title>GPT-6 Luna (xHigh): 9.4% resolution, $0.14 per task</title><circle cx="435.32" cy="800.03" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
+<text x="435.32" y="804.03" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">4</text></g>
+<g><title>GPT-6 Luna (Max): 14.2% resolution, $0.18 per task</title><circle cx="471.00" cy="761.75" r="10.5" fill="#57606a" stroke="white" stroke-width="1.5"/>
+<text x="471.00" y="765.75" font-size="11.5" style="fill:white" font-weight="700" text-anchor="middle">5</text></g>
+</g>
+
+<g transform="translate(1238, 212)">
+  <rect x="0" y="0" width="292" height="716" rx="12" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5"/>
+  <text x="20" y="34" font-size="13.5" font-weight="700" style="fill:#59636e;letter-spacing:0.05em">MODEL COLOR</text>
+
+  <g transform="translate(20, 58)">
+    <line x1="0" y1="-5" x2="22" y2="-5" stroke="#1a7f37" stroke-width="4" stroke-dasharray="5,2.5"/>
+    <text x="32" y="0" font-size="16" font-weight="700" style="fill:#1a7f37">Copilot Fusion</text>
+
+    <line x1="0" y1="33" x2="22" y2="33" stroke="#a34415" stroke-width="4"/>
+    <text x="32" y="38" font-size="16" font-weight="600" style="fill:#a34415">Claude Opus 5.5</text>
+
+    <line x1="0" y1="71" x2="22" y2="71" stroke="#d17908" stroke-width="4"/>
+    <text x="32" y="76" font-size="16" font-weight="600" style="fill:#d17908">Claude Sonnet 5.5</text>
+
+    <line x1="0" y1="109" x2="22" y2="109" stroke="#be3042" stroke-width="4"/>
+    <text x="32" y="114" font-size="16" font-weight="600" style="fill:#be3042">Claude Fable 5.2</text>
+
+    <line x1="0" y1="147" x2="22" y2="147" stroke="#5144c7" stroke-width="4"/>
+    <text x="32" y="152" font-size="16" font-weight="600" style="fill:#5144c7">GPT-6 Astra</text>
+
+    <line x1="0" y1="185" x2="22" y2="185" stroke="#0969da" stroke-width="4"/>
+    <text x="32" y="190" font-size="16" font-weight="600" style="fill:#0969da">GPT-6.1 Sol</text>
+
+    <line x1="0" y1="223" x2="22" y2="223" stroke="#0e7490" stroke-width="4"/>
+    <text x="32" y="228" font-size="16" font-weight="600" style="fill:#0e7490">GPT-6.1 Terra</text>
+
+    <line x1="0" y1="261" x2="22" y2="261" stroke="#57606a" stroke-width="4"/>
+    <text x="32" y="266" font-size="16" font-weight="600" style="fill:#57606a">GPT-6 Luna</text>
+  </g>
+
+  <line x1="20" y1="358" x2="272" y2="358" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="20" y="388" font-size="13.5" font-weight="700" style="fill:#59636e;letter-spacing:0.05em">REASONING EFFORT</text>
+
+  <g transform="translate(20, 416)">
+    <circle cx="11" cy="-5" r="11" fill="#1f2328"/><text x="11" y="-1" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">1</text>
+    <text x="28" y="0" font-size="15" style="fill:#1f2328">Low</text>
+
+    <circle cx="135" cy="-5" r="11" fill="#1f2328"/><text x="135" y="-1" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">2</text>
+    <text x="152" y="0" font-size="15" style="fill:#1f2328">Medium</text>
+
+    <circle cx="11" cy="31" r="11" fill="#1f2328"/><text x="11" y="35" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">3</text>
+    <text x="28" y="36" font-size="15" style="fill:#1f2328">High</text>
+
+    <circle cx="135" cy="31" r="11" fill="#1f2328"/><text x="135" y="35" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">4</text>
+    <text x="152" y="36" font-size="15" style="fill:#1f2328">xHigh</text>
+
+    <circle cx="11" cy="67" r="11" fill="#1f2328"/><text x="11" y="71" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">5</text>
+    <text x="28" y="72" font-size="15" style="fill:#1f2328">Max</text>
+  </g>
+
+  <line x1="20" y1="518" x2="272" y2="518" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="20" y="548" font-size="13.5" font-weight="700" style="fill:#59636e;letter-spacing:0.05em">FUSION TIER</text>
+
+  <g transform="translate(20, 576)">
+    <circle cx="11" cy="-5" r="11" fill="#1a7f37"/><text x="11" y="-1" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">S</text>
+    <text x="28" y="0" font-size="15" style="fill:#1f2328">Standard</text>
+
+    <circle cx="145" cy="-5" r="11" fill="#1a7f37"/><text x="145" y="-1" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">H</text>
+    <text x="162" y="0" font-size="15" style="fill:#1f2328">High</text>
+
+    <circle cx="11" cy="31" r="11" fill="#1a7f37"/><text x="11" y="35" font-size="12" font-weight="700" text-anchor="middle" style="fill:#ffffff">M</text>
+    <text x="28" y="36" font-size="15" style="fill:#1f2328">Max</text>
+  </g>
+
+  <text x="20" y="662" font-size="13" style="fill:#59636e">Upper-left = higher accuracy</text>
+  <text x="20" y="682" font-size="13" style="fill:#59636e">at lower cost per task.</text>
+</g>
+</svg>
