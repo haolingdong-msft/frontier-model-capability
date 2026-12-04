@@ -152,7 +152,7 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
   <a class="wf-step-card" href="#step-2">
     <div class="wf-phase">Step 2 &middot; Experiment</div>
     <strong>2. Experiment in parallel</strong>
-    <span>Run candidates in isolated Git worktrees, watched by a central session.</span>
+    <span>Run candidates in isolated Git worktrees on Copilot Fusion Standard, watched by a central session.</span>
   </a>
   <a class="wf-step-card overnight" href="#step-3">
     <div class="wf-phase">Step 3 &middot; Production</div>
@@ -410,7 +410,7 @@ Save the comparison to docs/approaches.md. Do not edit production code yet.</pre
 <p>Even a great-sounding design is still an educated guess until it meets real inputs. An idea that looks promising on paper might save only 10% latency while adding tangled code, whereas a much simpler change cuts runtime by 80%. Instead of betting everything on one big rewrite, test your candidate plans first:</p>
 
 <h3>2.1 Isolate each option in its own Git worktree</h3>
-<p>Finish Step 1 in your design chat, then launch each candidate plan (<code>plan-a.md</code>, <code>plan-b.md</code>) in a <strong>fresh sub-session</strong> with its own Git worktree. Separate worktrees keep experiments from colliding and preserve <a href="https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/" target="_blank" rel="noopener">Copilot&rsquo;s prompt caching</a>.</p>
+<p>Finish Step 1 in your design chat, then launch each candidate plan (<code>plan-a.md</code>, <code>plan-b.md</code>) in a <strong>fresh sub-session</strong> on <strong>Copilot Fusion Standard</strong> with its own Git worktree. Separate worktrees keep experiments from colliding and preserve <a href="https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/" target="_blank" rel="noopener">Copilot&rsquo;s prompt caching</a>.</p>
 
 <h3>2.2 Measure every option against the same baseline</h3>
 <p>Run every experiment against the exact same benchmark inputs and quality checks, and record speed, token cost, and accuracy side by side. Any shortcut that boosts speed by hurting output quality fails the test.</p>
