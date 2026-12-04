@@ -13,7 +13,7 @@ Instead of betting hours of compute on the first idea an agent comes up with, le
 | Phase | Step | Core practice |
 | --- | --- | --- |
 | **Step 1 · Design** | **1. Propose 2–3 designs** | Start with Copilot Fusion High and review 2 to 3 options before writing code. |
-| **Step 2 · Experiment** | **2. Experiment in parallel** | Run candidates in isolated Git worktrees, watched by a central session. |
+| **Step 2 · Experiment** | **2. Experiment in parallel** | Run candidates in isolated Git worktrees on Copilot Fusion Standard, watched by a central session. |
 | **Step 3 · Production** | **3. Update design.md & ship** | Pick the winning design from the data, update your production `design.md`, and land clean code. |
 
 ---
@@ -69,7 +69,7 @@ Even a great-sounding design is still an educated guess until it meets real inpu
 
 ### 2.1 Isolate each option in its own Git worktree
 
-Finish Step 1 in your design chat, then launch each candidate plan (`plan-a.md`, `plan-b.md`) in a **fresh sub-session** with its own Git worktree. Separate worktrees keep experiments from colliding and preserve [Copilot's prompt caching](https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/).
+Finish Step 1 in your design chat, then launch each candidate plan (`plan-a.md`, `plan-b.md`) in a **fresh sub-session** on **Copilot Fusion Standard** with its own Git worktree. Separate worktrees keep experiments from colliding and preserve [Copilot's prompt caching](https://github.blog/ai-and-ml/github-copilot/getting-more-from-each-token-how-copilot-improves-context-handling-and-model-routing/).
 
 ### 2.2 Measure every option against the same baseline
 
