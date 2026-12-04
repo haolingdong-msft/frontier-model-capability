@@ -163,7 +163,7 @@ blockquote{border-left:4px solid #8250df;margin:30px 0;padding-left:22px;color:v
 
 <!-- ==================== STEP 1 ==================== -->
 <h2 id="step-1">Step 1: Design first, and propose 2&ndash;3 options</h2>
-<p>When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. <strong>Design is not a hands-off step.</strong> Even the strongest model does not know your system&rsquo;s real constraints or acceptable trade-offs unless you stay in the loop, so spend dedicated time working back and forth with a high-reasoning agent to diagnose the bottleneck, set clear quality bars, and shape the candidate designs before any code is written.</p>
+<p>When Copilot jumps straight into coding, it commits immediately to its first guess, even if that approach misses the real bottleneck, adds unnecessary complexity, or breaks subtle edge cases. <strong>Design is not a hands-off step.</strong> Even the strongest model does not know your system&rsquo;s real constraints or acceptable trade-offs unless you stay in the loop, so spend dedicated time working with Copilot to diagnose the bottleneck, set clear quality bars, and shape the candidate designs before any code is written.</p>
 <p><strong>Start with Copilot Fusion High for this interactive design work.</strong> Let Copilot handle model selection while you focus on steering the architecture, challenging assumptions, and reviewing the proposed options. The official <a href="https://benchmarks.github.com/" target="_blank" rel="noopener">GitHub Copilot Benchmarks</a> (<code>Terminal-Bench 4.0</code>) show why High is a practical starting point, with Max available when you need peak accuracy:</p>
 <ul>
   <li><strong>Fusion High matches Claude Opus 5.5 (High) at less than half the cost:</strong> Both resolved 54.5% of tasks, at $1.77 vs. $3.97 per task.</li>
@@ -403,7 +403,7 @@ Save the comparison to docs/approaches.md. Do not edit production code yet.</pre
 3. Guardrails: existing behavior, quality checks, and edge cases that must hold.
 4. Benchmark: the exact test commands and metrics to record.</pre></div>
 
-<div class="takeaway">Don&rsquo;t hand design off to a one-shot prompt. Spend time iterating with a high-reasoning agent (<code>Copilot Fusion High</code> or <code>Max</code>) to shape 2 to 3 candidate designs and save clear plan files before writing code.</div>
+<div class="takeaway">Don&rsquo;t hand design off to a one-shot prompt. Spend time working with Copilot (<code>Copilot Fusion High</code> or <code>Max</code>) to shape 2 to 3 candidate designs and save clear plan files before writing code.</div>
 
 <!-- ==================== STEP 2 ==================== -->
 <h2 id="step-2">Step 2: Experiment on different designs before committing to one</h2>
@@ -483,7 +483,7 @@ Follow the file scope and quality guardrails in plan-a.md strictly:
 
 <h2>Putting it into practice</h2>
 <div class="flow"><div>1. Propose 2&ndash;3 designs</div><div>2. Experiment in parallel</div><div>3. Update design.md &amp; ship</div></div>
-<p>Next time you face a complex, multi-hour task, let <strong>Copilot Fusion</strong> handle model selection and focus on how you structure the work. Spend time co-designing 2 to 3 options with a high-reasoning agent in the loop (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update <code>docs/design.md</code> and the production code with the design that worked (Step 3).</p>
+<p>Next time you face a complex, multi-hour task, let <strong>Copilot Fusion</strong> handle model selection and focus on how you structure the work. Spend time co-designing 2 to 3 options with Copilot while staying in the loop (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update <code>docs/design.md</code> and the production code with the design that worked (Step 3).</p>
 <blockquote>The secret to long-running tasks isn&rsquo;t finding one magic prompt. It&rsquo;s exploring options, testing them with real experiments before you commit, and turning the proven winner into documented production code.</blockquote>
 </article>
 </main>
