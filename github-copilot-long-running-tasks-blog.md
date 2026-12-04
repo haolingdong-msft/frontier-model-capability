@@ -13,8 +13,8 @@ Instead of betting hours of compute on the first idea an agent comes up with, le
 | Phase | Step | Core practice |
 | --- | --- | --- |
 | **Step 1 · Design** | **1. Propose 2–3 designs** | Use `Copilot Fusion (Max)` with human review to find root causes and map out 2 to 3 options. |
-| **Step 2 · Experiment** | **2. Test options first** | Run candidates in isolated Git worktrees on `Copilot Fusion (High)`, watched by a central session. |
-| **Step 3 · Production** | **3. Ship the winner** | Pick the winning design from the data, update your production `design.md`, and land clean code. |
+| **Step 2 · Experiment** | **2. Experiment in parallel** | Run candidates in isolated Git worktrees on `Copilot Fusion (High)`, watched by a central session. |
+| **Step 3 · Production** | **3. Update design.md & ship** | Pick the winning design from the data, update your production `design.md`, and land clean code. |
 
 ---
 
