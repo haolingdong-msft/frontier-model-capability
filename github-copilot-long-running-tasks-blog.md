@@ -28,7 +28,7 @@ When Copilot jumps straight into coding, it commits immediately to its first gue
 - **Fusion High resolves more tasks than Claude Sonnet 5.5 (High):** 54.5% vs. 37.6%, a 16.9 percentage-point lead.
 - **Fusion Max outperforms every other model's Max setting:** It resolved 68.5% of tasks at $7.27 per task, while costing less than Claude Sonnet 5.5 Max ($8.94), Claude Opus 5.5 Max ($13.40), and Claude Fable 5.2 Max ($32.67).
 
-![Terminal-Bench 4.0: task accuracy vs. average cost](https://haolingdong-msft.github.io/frontier-model-capability/terminal-bench-4-cost.svg)
+![GitHub Copilot Benchmarks · Terminal-Bench 4.0: Resolution rate vs. cost](https://haolingdong-msft.github.io/frontier-model-capability/terminal-bench-4-official.png)
 
 **How I use this:** Terminal-Bench measures task resolution, not design quality. I start with High for most design work and consider Max when an especially complex problem calls for deeper reasoning and the budget allows.
 
