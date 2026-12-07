@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 86" width="880" height="86" role="img" aria-label="1. Propose 2–3 designs → 2. Experiment in parallel → 3. Update design.md &amp; ship">
+  <defs>
+    <clipPath id="c1"><rect x="4" y="6" width="256" height="74" rx="12"/></clipPath>
+    <clipPath id="c2"><rect x="312" y="6" width="256" height="74" rx="12"/></clipPath>
+    <clipPath id="c3"><rect x="620" y="6" width="256" height="74" rx="12"/></clipPath>
+  </defs>
+  <style>
+    .tag-blue { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #0969da; letter-spacing: 0.06em; }
+    .tag-green { font: 700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #1a7f37; letter-spacing: 0.06em; }
+    .title { font: 700 15.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #1f2328; }
+  </style>
+
+  <!-- Step 1 Card -->
+  <g clip-path="url(#c1)">
+    <rect x="4" y="6" width="256" height="74" rx="12" fill="#f6f8fa"/>
+    <rect x="4" y="6" width="256" height="4" fill="#0969da"/>
+  </g>
+  <rect x="4" y="6" width="256" height="74" rx="12" fill="none" stroke="#d0d7de" stroke-width="1.2"/>
+  <text x="132" y="34" text-anchor="middle" class="tag-blue">STEP 1 · DESIGN</text>
+  <text x="132" y="59" text-anchor="middle" class="title">1. Propose 2–3 designs</text>
+
+  <!-- Arrow 1 -->
+  <path d="M273 43 H297 M291 37 L298 43 L291 49" fill="none" stroke="#8c959f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 2 Card -->
+  <g clip-path="url(#c2)">
+    <rect x="312" y="6" width="256" height="74" rx="12" fill="#f6f8fa"/>
+    <rect x="312" y="6" width="256" height="4" fill="#0969da"/>
+  </g>
+  <rect x="312" y="6" width="256" height="74" rx="12" fill="none" stroke="#d0d7de" stroke-width="1.2"/>
+  <text x="440" y="34" text-anchor="middle" class="tag-blue">STEP 2 · EXPERIMENT</text>
+  <text x="440" y="59" text-anchor="middle" class="title">2. Experiment in parallel</text>
+
+  <!-- Arrow 2 -->
+  <path d="M581 43 H605 M599 37 L606 43 L599 49" fill="none" stroke="#8c959f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 3 Card -->
+  <g clip-path="url(#c3)">
+    <rect x="620" y="6" width="256" height="74" rx="12" fill="#f6f8fa"/>
+    <rect x="620" y="6" width="256" height="4" fill="#1a7f37"/>
+  </g>
+  <rect x="620" y="6" width="256" height="74" rx="12" fill="none" stroke="#d0d7de" stroke-width="1.2"/>
+  <text x="748" y="34" text-anchor="middle" class="tag-green">STEP 3 · PRODUCTION</text>
+  <text x="748" y="59" text-anchor="middle" class="title">3. Update design.md &amp; ship</text>
+</svg>
