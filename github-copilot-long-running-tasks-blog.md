@@ -155,4 +155,4 @@ Next time you face a complex, multi-hour task, let **Copilot Fusion** handle mod
 
 ## Acknowledgements
 
-Special thanks to **Srikanta Nagaraja**, **Shiwei Zhang**, **Maoquan Wang**, **Nick Zhu**, **Katie Liu**, **Rao Fu**, **Arthur Ma**, and **Janine Zhang** for reviewing and helping improve this blog post.
+Special thanks to **Srikanta Nagaraja**, **Maoquan Wang**, **Shiwei Zhang**, **Katie Liu**, **Nick Zhu**, **Rao Fu**, **Arthur Ma**, and **Janine Zhang** for reviewing and helping improve this blog post.
