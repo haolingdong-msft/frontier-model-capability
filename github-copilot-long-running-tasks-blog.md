@@ -150,3 +150,9 @@ Overall, this workflow cut both **token usage** and **compute effort** by over 7
 Next time you face a complex, multi-hour task, let **Copilot Fusion** handle model selection and focus on how you structure the work. Spend time co-designing 2 to 3 options with Copilot while staying in the loop (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update `docs/design.md` and the production code with the design that worked (Step 3).
 
 > The secret to long-running tasks isn't finding one magic prompt. It's exploring options, testing them with real experiments before you commit, and turning the proven winner into documented production code.
+
+---
+
+## Acknowledgements
+
+Special thanks to **Srikanta Nagaraja**, **Shiwei Zhang**, **Maoquan Wang**, **Rao Fu**, **Arthur Ma**, and **Janine Zhang** for reviewing and helping improve this blog post.
