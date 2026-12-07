@@ -145,9 +145,7 @@ Overall, this workflow cut both **token usage** and **compute effort** by over 7
 
 ## Putting it into practice
 
-| Step 1 · Design | | Step 2 · Experiment | | Step 3 · Production |
-| :---: | :---: | :---: | :---: | :---: |
-| **1. Propose 2–3 designs** | **→** | **2. Experiment in parallel** | **→** | **3. Update `design.md` & ship** |
+![1. Propose 2–3 designs → 2. Experiment in parallel → 3. Update design.md & ship](https://haolingdong-msft.github.io/frontier-model-capability/workflow-3-steps.svg)
 
 Next time you face a complex, multi-hour task, let **Copilot Fusion** handle model selection and focus on how you structure the work. Spend time co-designing 2 to 3 options with Copilot while staying in the loop (Step 1), test them in isolated worktrees with a central session watching for stalled runs (Step 2), and update `docs/design.md` and the production code with the design that worked (Step 3).
 
