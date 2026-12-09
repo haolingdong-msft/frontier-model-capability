@@ -1,1959 +1,2216 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>自主任务实现 Agent 深度调研报告：LLM 蒸馏小模型、SLM Harness 自进化与 Microsoft Foundry 全景实践</title>
+<html lang="zh-CN" data-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>端到端自治任务构建 Agent：竞品深度调研与 Azure AI Foundry 全景对标报告</title>
   <style>
     :root {
-      --bg: #f6f8fb;
-      --bg-elevated: #ffffff;
-      --bg-subtle: #eef2f8;
-      --bg-code: #0f172a;
-      --text: #0f172a;
-      --text-secondary: #475569;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-header: rgba(255, 255, 255, 0.9);
+      --text-main: #0f172a;
+      --text-secondary: #334155;
       --text-muted: #64748b;
-      --border: #dce3ee;
+      --border: #e2e8f0;
       --border-strong: #cbd5e1;
-      --primary: #0f6cbd;
-      --primary-hover: #115ea3;
-      --primary-soft: #e6f2fb;
-      --accent-purple: #6b4eff;
-      --accent-purple-soft: #f1eeff;
-      --accent-teal: #0d9488;
-      --accent-teal-soft: #e6f7f5;
-      --accent-amber: #d97706;
-      --accent-amber-soft: #fef3c7;
-      --accent-rose: #e11d48;
-      --accent-rose-soft: #ffe4e6;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --sidebar-w: 272px;
-      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
-
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-elevated: #111827;
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
       --bg-subtle: #1e293b;
-      --bg-code: #020617;
-      --text: #f1f5f9;
+      --bg-header: rgba(17, 24, 39, 0.9);
+      --text-main: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --border: #1f2937;
       --border-strong: #334155;
-      --primary: #38bdf8;
-      --primary-hover: #7dd3fc;
-      --primary-soft: rgba(56, 189, 248, 0.14);
-      --accent-purple: #a78bfa;
-      --accent-purple-soft: rgba(167, 139, 250, 0.14);
-      --accent-teal: #2dd4bf;
-      --accent-teal-soft: rgba(45, 212, 191, 0.14);
-      --accent-amber: #fbbf24;
-      --accent-amber-soft: rgba(251, 191, 36, 0.14);
-      --accent-rose: #fb7185;
-      --accent-rose-soft: rgba(251, 113, 133, 0.14);
-      --success: #4ade80;
-      --success-soft: rgba(74, 222, 128, 0.14);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --accent: #60a5fa;
+      --accent-soft: rgba(37, 99, 235, 0.18);
+      --emerald: #34d399;
+      --emerald-soft: rgba(5, 150, 105, 0.18);
+      --amber: #fbbf24;
+      --amber-soft: rgba(217, 119, 6, 0.18);
+      --rose: #f87171;
+      --rose-soft: rgba(220, 38, 38, 0.18);
+      --violet: #a78bfa;
+      --violet-soft: rgba(124, 58, 237, 0.2);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      font-size: 15.5px;
-    }
-
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.68;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 15px;
     }
 
-    a {
-      color: var(--primary);
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    /* Top Header Bar */
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.6rem 1rem;
-      padding: 0.72rem 1.35rem;
-      background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
+    .topbar-badge {
+      font-size: 12px;
       font-weight: 700;
-      font-size: 0.92rem;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      flex-shrink: 0;
-      border-radius: 3px;
-      background: linear-gradient(135deg, #0f6cbd, #6b4eff);
-      display: inline-block;
-    }
-
     .topbar-actions {
       display: flex;
-      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
-      gap: 0.45rem;
+      flex-wrap: wrap;
     }
-
-    .btn-ghost {
-      background: var(--bg-subtle);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.34rem 0.7rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.79rem;
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
       font-weight: 600;
-      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
       cursor: pointer;
+      text-decoration: none;
       transition: all 0.15s ease;
     }
-
-    .btn-ghost:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+    .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .action-btn-lang {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .action-btn-lang:hover {
+      opacity: 0.92;
+      color: #ffffff;
     }
 
-    /* Layout Shell */
+    /* Layout */
     .layout {
-      max-width: 1440px;
+      max-width: 1400px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-      gap: 2rem;
-      padding: 1.75rem 1.5rem 4rem;
+      grid-template-columns: 265px minmax(0, 1fr);
+      gap: 28px;
+      padding: 28px 24px 64px;
+    }
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: static !important; }
     }
 
-    /* Sidebar TOC */
     .sidebar {
       position: sticky;
-      top: 4.4rem;
+      top: 68px;
       align-self: start;
-      max-height: calc(100vh - 5.5rem);
-      overflow-y: auto;
-      background: var(--bg-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.1rem;
+      border-radius: 12px;
+      padding: 18px 16px;
       box-shadow: var(--shadow-sm);
     }
-
-    .sidebar-title {
-      font-size: 0.75rem;
+    .toc-title {
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
       font-weight: 700;
-      margin-bottom: 0.75rem;
+      margin: 0 0 12px 8px;
     }
-
     .toc-list {
       list-style: none;
+      margin: 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 4px;
     }
-
     .toc-link {
       display: block;
-      padding: 0.44rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.84rem;
+      padding: 7px 10px;
+      border-radius: 8px;
       color: var(--text-secondary);
-      border-left: 2px solid transparent;
-      transition: all 0.15s ease;
       text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.15s;
     }
-
-    .toc-link:hover {
-      background: var(--bg-subtle);
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .toc-link.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-left-color: var(--primary);
+    .toc-link:hover, .toc-link.active {
+      background: var(--accent-soft);
+      color: var(--accent);
       font-weight: 600;
     }
 
-    .sidebar-meta {
-      margin-top: 1.1rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    /* Main Content */
-    main {
-      min-width: 0;
+    /* Hero & Sections */
+    .main-col {
       display: flex;
       flex-direction: column;
-      gap: 2.2rem;
+      gap: 32px;
+      min-width: 0;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--accent-soft) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+    .hero-title {
+      margin: 0 0 14px;
+      font-size: 27px;
+      line-height: 1.32;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .hero-subtitle {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15.5px;
     }
 
-    /* Hero Banner */
-    .hero {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--primary-soft) 75%, var(--bg-elevated)), color-mix(in srgb, var(--accent-purple-soft) 65%, var(--bg-elevated)));
+    .section-card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 2.1rem 2.25rem;
-      box-shadow: var(--shadow-md);
-      position: relative;
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 74px;
+    }
+    .sec-heading {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 800;
+      border-left: 4px solid var(--accent);
+      padding-left: 12px;
+    }
+    .sec-intro {
+      margin: 0 0 22px;
+      color: var(--text-secondary);
+    }
+
+    /* Thesis & KPIs */
+    .thesis-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--emerald);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+    .thesis-box h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--emerald);
+    }
+    .thesis-box p { margin: 0; color: var(--text-main); font-weight: 500; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-metric {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .kpi-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* SVG Diagrams */
+    .diagram-card {
+      margin: 18px 0 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      min-width: 680px;
+      display: block;
+    }
+    .svg-box { stroke-width: 1.5; }
+    .svg-box-input { fill: var(--bg-subtle); stroke: var(--border-strong); }
+    .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); }
+    .svg-box-amber { fill: var(--amber-soft); stroke: var(--amber); }
+    .svg-box-emerald { fill: var(--emerald-soft); stroke: var(--emerald); }
+    .svg-box-warn { fill: var(--rose-soft); stroke: var(--rose); }
+    .svg-box-card { fill: var(--bg-card); stroke: var(--accent); }
+    .svg-col-hdr { fill: var(--bg-subtle); stroke: var(--border-strong); }
+    .svg-col-title { font-size: 12.5px; font-weight: 700; fill: var(--text-main); }
+    .svg-title { font-size: 14px; font-weight: 700; fill: var(--text-main); }
+    .svg-title-accent { font-size: 14.5px; font-weight: 800; fill: var(--accent); }
+    .svg-title-emerald { font-size: 13.5px; font-weight: 800; fill: var(--emerald); }
+    .svg-card-title { font-size: 12.5px; font-weight: 700; fill: var(--text-main); }
+    .svg-sub { font-size: 12px; fill: var(--text-secondary); }
+    .svg-sub-sm { font-size: 11.2px; fill: var(--text-secondary); }
+    .svg-sub-xs { font-size: 11px; fill: var(--text-secondary); }
+    .svg-feedback-label { font-size: 12px; font-weight: 700; fill: var(--emerald); }
+    .svg-chasm-text { font-size: 12px; font-weight: 600; color: var(--rose); line-height: 1.42; text-align: left; width: 100%; }
+    .fbox-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
       overflow: hidden;
     }
+    .fbox-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); line-height: 1.28; }
+    .fbox-accent { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .fbox-emerald { font-size: 13.2px; font-weight: 800; color: var(--emerald); }
+    .fbox-col-title { font-size: 12.2px; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+    .fbox-card-title { font-size: 12.4px; font-weight: 700; color: var(--text-main); line-height: 1.28; }
+    .fbox-sub { font-size: 11.8px; color: var(--text-secondary); line-height: 1.32; }
+    .fbox-sub-sm { font-size: 11.3px; color: var(--text-secondary); line-height: 1.35; }
+    .fbox-sub-xs { font-size: 10.8px; color: var(--text-secondary); line-height: 1.28; }
+    .svg-q-title { font-size: 12.5px; font-weight: 700; fill: var(--text-muted); }
+    .svg-q-title-highlight { font-size: 13px; font-weight: 800; fill: var(--emerald); }
+    .svg-q-sub { font-size: 11px; fill: var(--text-muted); }
+    .svg-dot-label { font-size: 11.5px; font-weight: 600; fill: var(--text-main); }
+    .svg-dot-star { font-size: 12.5px; font-weight: 800; fill: var(--emerald); }
+    .svg-axis-label { font-size: 12.5px; font-weight: 700; fill: var(--text-secondary); }
 
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.7rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--primary);
-      margin-bottom: 0.9rem;
-    }
-
-    .hero h1 {
-      font-size: 1.82rem;
-      line-height: 1.28;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.85rem;
-    }
-
-    .hero-lead {
-      color: var(--text-secondary);
-      font-size: 0.98rem;
-      max-width: 940px;
-      margin-bottom: 1.35rem;
-    }
-
-    .hero-pillars {
+    /* 6D Rubric Grid */
+    .dim-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.9rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
-
-    .pillar-chip {
-      background: var(--bg-elevated);
+    @media (max-width: 820px) { .dim-grid { grid-template-columns: 1fr; } }
+    .dim-card {
+      display: flex;
+      gap: 14px;
+      padding: 16px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0.95rem 1.05rem;
-      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      background: var(--bg-subtle);
     }
+    .dim-badge {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .dim-title { margin: 0 0 6px; font-size: 15px; }
+    .dim-desc { margin: 0; font-size: 13.5px; color: var(--text-secondary); }
 
-    .pillar-chip-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.3rem;
+    /* Alerts & Foundry Cards */
+    .alert-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) { .alert-grid { grid-template-columns: 1fr; } }
+    .alert-card {
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .alert-tag {
       display: inline-block;
-    }
-
-    .pillar-chip h3 {
-      font-size: 0.96rem;
-      margin-bottom: 0.3rem;
-    }
-
-    .pillar-chip p {
-      font-size: 0.83rem;
-      color: var(--text-secondary);
-      line-height: 1.52;
-    }
-
-    /* Section Card */
-    .section-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.85rem 2rem;
-      box-shadow: var(--shadow-sm);
-      scroll-margin-top: 4.8rem;
-    }
-
-    .section-header {
-      margin-bottom: 1.35rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-eyebrow {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-      margin-bottom: 0.25rem;
-    }
-
-    .section-header h2 {
-      font-size: 1.36rem;
-      letter-spacing: -0.015em;
-      margin-bottom: 0.35rem;
-    }
-
-    .section-header p {
-      color: var(--text-secondary);
-      font-size: 0.92rem;
-    }
-
-    /* Callouts & Alerts */
-    .callout {
-      border-radius: var(--radius-md);
-      padding: 1rem 1.15rem;
-      margin: 1rem 0;
-      border-left: 4px solid var(--primary);
-      background: var(--primary-soft);
-      font-size: 0.89rem;
-    }
-
-    .callout.warn {
-      border-left-color: var(--accent-amber);
-      background: var(--accent-amber-soft);
-    }
-
-    .callout.danger {
-      border-left-color: var(--accent-rose);
-      background: var(--accent-rose-soft);
-    }
-
-    .callout.teal {
-      border-left-color: var(--accent-teal);
-      background: var(--accent-teal-soft);
-    }
-
-    .callout strong {
-      display: block;
-      margin-bottom: 0.22rem;
-      color: var(--text);
-    }
-
-    /* Executive Summary Grid */
-    .exec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
-
-    .exec-item {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.1rem 1.2rem;
-      background: color-mix(in srgb, var(--bg-subtle) 45%, var(--bg-elevated));
-    }
-
-    .exec-item h3 {
-      font-size: 0.98rem;
-      margin-bottom: 0.4rem;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .exec-item p {
-      font-size: 0.87rem;
-      color: var(--text-secondary);
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.14rem 0.52rem;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
+      background: var(--amber);
+      color: #fff;
+      margin-bottom: 8px;
     }
+    .alert-title { margin: 0 0 6px; font-size: 14.5px; }
+    .alert-desc { margin: 0; font-size: 13px; color: var(--text-secondary); }
 
-    .badge-ga {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .badge-preview {
-      background: var(--accent-amber-soft);
-      color: var(--accent-amber);
-    }
-
-    .badge-oss {
-      background: var(--accent-purple-soft);
-      color: var(--accent-purple);
-    }
-
-    .badge-comm {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .badge-retired {
-      background: var(--accent-rose-soft);
-      color: var(--accent-rose);
-    }
-
-    /* SVG Diagram Container */
-    .diagram-wrap {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.15rem;
-      overflow-x: auto;
-      margin: 1rem 0 1.25rem;
-    }
-
-    .diagram-wrap svg {
-      width: 100%;
-      min-width: 820px;
-      height: auto;
-      display: block;
-    }
-
-    /* Tabs for Foundry Deep Dive & Code Blueprints */
-    .tabs-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 1.15rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
-    }
-
-    .tab-btn {
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      padding: 0.48rem 0.9rem;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    [data-theme="dark"] .tab-btn.active {
-      color: #082f49;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-      animation: fadeIn 0.18s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Feature Cards inside Foundry Tabs */
-    .feature-grid {
+    .foundry-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 20px;
     }
-
-    .feature-card {
+    @media (max-width: 900px) { .foundry-grid { grid-template-columns: 1fr; } }
+    .foundry-card {
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.15rem 1.25rem;
-      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 12px;
+      background: var(--bg-card);
     }
-
-    .feature-card.full {
-      grid-column: 1 / -1;
-    }
-
-    .feature-top {
+    .card-header-row {
       display: flex;
+      justify-content: space-between;
       align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.65rem;
+      gap: 10px;
+    }
+    .foundry-name { margin: 0; font-size: 15.5px; }
+    .status-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .status-ga { background: var(--emerald-soft); color: var(--emerald); }
+    .status-preview { background: var(--accent-soft); color: var(--accent); }
+    .status-mixed { background: var(--violet-soft); color: var(--violet); }
+    .status-warn { background: var(--rose-soft); color: var(--rose); }
+
+    .split-box {
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+    }
+    .split-box p { margin: 0; color: var(--text-secondary); }
+    .split-good { background: var(--emerald-soft); border-left: 3px solid var(--emerald); }
+    .split-gap { background: var(--rose-soft); border-left: 3px solid var(--rose); }
+    .split-label {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
     }
 
-    .feature-top h3 {
-      font-size: 1rem;
-      line-height: 1.35;
+    .msr-box {
+      margin-top: 20px;
+      background: var(--violet-soft);
+      border: 1px solid var(--violet);
+      border-radius: 12px;
+      padding: 18px 20px;
     }
+    .msr-box h3 { margin: 0 0 8px; font-size: 15.5px; color: var(--violet); }
+    .msr-box p { margin: 0; font-size: 14px; color: var(--text-secondary); }
 
-    .feature-card p, .feature-card li {
-      font-size: 0.87rem;
-      color: var(--text-secondary);
-    }
-
-    .feature-card ul {
-      padding-left: 1.15rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-
-    .kv-strip {
+    /* Competitor Controls & Cards */
+    .controls-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.25rem;
-    }
-
-    .kv-pill {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 0.14rem 0.48rem;
-      border-radius: 5px;
-      color: var(--text);
-    }
-
-    /* Filterable Matrix Table */
-    .matrix-controls {
-      display: flex;
-      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: 18px;
     }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .filter-chip {
+    .tabs-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-tab, .mfilter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
       background: var(--bg-subtle);
       color: var(--text-secondary);
-      border: 1px solid var(--border);
-      padding: 0.34rem 0.72rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
-
-    .filter-chip.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: var(--primary);
+    .filter-tab.active, .mfilter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
-
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-bottom: 18px;
+    }
     .search-input {
-      background: var(--bg-subtle);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.42rem 0.75rem;
-      font-size: 0.84rem;
+      flex: 1;
       min-width: 240px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
     }
 
+    .comp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .comp-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: var(--bg-card);
+      transition: border-color 0.15s;
+    }
+    .comp-card:hover { border-color: var(--accent); }
+    .cat-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .cat-vision { background: var(--emerald-soft); color: var(--emerald); }
+    .cat-distill { background: var(--accent-soft); color: var(--accent); }
+    .cat-harness { background: var(--violet-soft); color: var(--violet); }
+    .cat-cloud { background: var(--amber-soft); color: var(--amber); }
+
+    .comp-title { margin: 0 0 4px; font-size: 17px; }
+    .comp-org { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .comp-mech { margin: 0 0 14px; font-size: 14px; color: var(--text-main); }
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) { .comp-grid { grid-template-columns: 1fr; } }
+
+    .comp-details {
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+    .comp-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .details-body {
+      margin-top: 8px;
+      color: var(--text-secondary);
+    }
+
+    /* Tables */
+    .matrix-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: 12px;
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
-      text-align: left;
+      font-size: 13.5px;
     }
-
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
     th {
       background: var(--bg-subtle);
-      color: var(--text);
       font-weight: 700;
-      padding: 0.72rem 0.85rem;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+    .score-cell {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .cell-full { color: var(--emerald); }
+    .cell-partial { color: var(--amber); }
+    .cell-none { color: var(--text-muted); opacity: 0.55; }
+    .prod-cell { font-weight: 700; min-width: 190px; }
+    .note-cell { color: var(--text-secondary); min-width: 240px; font-size: 12.8px; }
+    .matrix-row-target { background: var(--emerald-soft); }
+    .matrix-row-foundry { background: var(--accent-soft); }
+    .score-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 105px;
+    }
+    .score-num { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 32px; }
+    .score-bar {
+      flex: 1;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .score-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .matrix-row-target .score-fill { background: var(--emerald); }
+
+    .stage-cell { font-weight: 700; min-width: 165px; }
+    .stage-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+    .target-stage-cell { background: var(--emerald-soft); font-weight: 500; }
+
+    /* Moats & Guardrails */
+    .moat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 860px) { .moat-grid { grid-template-columns: 1fr; } }
+    .moat-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      background: var(--bg-subtle);
+    }
+    .moat-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+    .moat-title { margin: 0 0 8px; font-size: 16px; }
+    .moat-desc { margin: 0; font-size: 13.8px; color: var(--text-secondary); }
+
+    .guard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .guard-grid { grid-template-columns: 1fr; } }
+    .guard-card {
+      border: 1px solid var(--rose);
+      background: var(--rose-soft);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .guard-card h4 { margin: 0 0 8px; font-size: 14px; color: var(--rose); }
+    .guard-card p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+    /* Citations & Footer */
+    .cite-bracket { font-size: 11px; font-weight: 700; margin-left: 2px; }
+    .cite-link { color: var(--accent); text-decoration: none; }
+    .cite-link:hover { text-decoration: underline; }
+    .ref-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 20px;
+      font-size: 12.8px;
+    }
+    @media (max-width: 900px) { .ref-list { grid-template-columns: 1fr; } }
+    .ref-list li {
+      padding: 6px 8px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .ref-list li:target { background: var(--amber-soft); outline: 1px solid var(--amber); }
+    .ref-idx { font-weight: 700; color: var(--accent); margin-right: 4px; }
+    .ref-list a { color: var(--text-main); font-weight: 600; text-decoration: none; }
+    .ref-list a:hover { color: var(--accent); text-decoration: underline; }
+    .ref-url { display: block; font-size: 11.5px; color: var(--text-muted); }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 16px 8px;
     }
 
-    td {
-      padding: 0.75rem 0.85rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+    /* Terminology Section */
+    .term-axis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) { .term-axis-grid { grid-template-columns: 1fr; } }
+    .term-axis-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    .term-axis-weight { border-top: 3px solid var(--accent); }
+    .term-axis-loop { border-top: 3px solid var(--emerald); }
+    .term-axis-harness { border-top: 3px solid var(--violet); }
+    .term-axis-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+    .term-axis-weight .term-axis-tag { color: var(--accent); }
+    .term-axis-loop .term-axis-tag { color: var(--emerald); }
+    .term-axis-harness .term-axis-tag { color: var(--violet); }
+    .term-axis-title { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; }
+    .term-axis-desc { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 880px) { .term-grid { grid-template-columns: 1fr; } }
+    .term-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .term-card-wide { grid-column: 1 / -1; }
+    .term-card:hover { border-color: var(--accent); }
+    .term-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .term-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.35; }
+    .term-en {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .term-summary {
+      margin: 0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .term-points {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.3px;
+      color: var(--text-secondary);
+    }
+    .term-points strong { color: var(--text-main); }
+    .term-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .term-subhead {
+      margin: 22px 0 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Merged Executive Takeaways, Scoped Tabs, Stepper, Code & Roadmap */
+    .exec-takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    @media (max-width: 900px) { .exec-takeaway-grid { grid-template-columns: 1fr; } }
+    .exec-takeaway-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 17px;
+    }
+    .exec-takeaway-card h4 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .exec-takeaway-card p {
+      margin: 0;
+      font-size: 13.2px;
       color: var(--text-secondary);
     }
 
-    tr:last-child td {
-      border-bottom: none;
+    .sub-sec-heading {
+      margin: 26px 0 12px;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    tr:hover td {
-      background: color-mix(in srgb, var(--bg-subtle) 55%, transparent);
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
     }
-
-    .cap-dot {
-      display: inline-block;
-      padding: 0.1rem 0.42rem;
-      border-radius: 4px;
-      font-size: 0.73rem;
-      font-weight: 700;
-    }
-
-    .cap-strong {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .cap-partial {
-      background: var(--accent-amber-soft);
-      color: var(--accent-amber);
-    }
-
-    .cap-none {
+    .tab-btn {
       background: var(--bg-subtle);
-      color: var(--text-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .callout-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 13.8px;
+      color: var(--text-secondary);
+    }
+    .callout-box strong { color: var(--text-main); }
+    .callout-box > strong:first-child { display: block; margin-bottom: 6px; font-size: 14.5px; }
+    .callout-emerald { background: var(--emerald-soft); border-left-color: var(--emerald); }
+    .callout-amber { background: var(--amber-soft); border-left-color: var(--amber); }
+
+    .foundry-card-full { grid-column: 1 / -1; }
+    .foundry-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.4px;
+      color: var(--text-secondary);
+    }
+    .foundry-list strong { color: var(--text-main); }
+    .kv-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .kv-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--text-main);
     }
 
-    /* Pipeline Steps for Apple Quality Case Study */
+    /* Stepper & Code Blueprints */
     .stepper {
       display: flex;
       flex-direction: column;
-      gap: 0.95rem;
-      margin-bottom: 1.4rem;
+      gap: 14px;
+      margin: 14px 0 22px;
     }
-
     .step-box {
       display: grid;
-      grid-template-columns: 44px minmax(0, 1fr);
-      gap: 0.95rem;
-      padding: 1.05rem 1.2rem;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 14px;
+      padding: 16px 18px;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: color-mix(in srgb, var(--bg-subtle) 35%, var(--bg-elevated));
+      border-radius: 12px;
+      background: var(--bg-subtle);
     }
-
     .step-num {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--accent);
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    [data-theme="dark"] .step-num {
-      color: #082f49;
+    .step-body h4 {
+      margin: 0 0 6px;
+      font-size: 15.2px;
+      color: var(--text-main);
     }
-
-    .step-body h3 {
-      font-size: 0.98rem;
-      margin-bottom: 0.3rem;
-      color: var(--text);
-    }
-
     .step-body p {
-      font-size: 0.87rem;
+      margin: 0;
+      font-size: 13.6px;
       color: var(--text-secondary);
-      margin-bottom: 0.45rem;
     }
 
-    /* Code Blocks */
     .code-container {
-      position: relative;
-      background: var(--bg-code);
-      border-radius: var(--radius-md);
+      background: #0f172a;
+      border-radius: 12px;
       border: 1px solid #1e293b;
       overflow: hidden;
-      margin-top: 0.5rem;
+      margin-top: 8px;
     }
-
     .code-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.48rem 0.9rem;
+      gap: 12px;
+      padding: 9px 14px;
       background: #1e293b;
       color: #cbd5e1;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.2px;
     }
-
     .copy-btn {
+      flex-shrink: 0;
       background: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 5px;
-      padding: 0.18rem 0.55rem;
-      font-size: 0.73rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-
-    .copy-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    pre {
-      padding: 1rem 1.1rem;
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .code-container pre {
+      margin: 0;
+      padding: 16px 18px;
       overflow-x: auto;
       color: #e2e8f0;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.8px;
       line-height: 1.58;
     }
 
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.84em;
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
     }
-
-    p code, li code, td code {
+    @media (max-width: 900px) { .roadmap-grid { grid-template-columns: 1fr; } }
+    .roadmap-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 18px;
       background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 0.08rem 0.36rem;
-      border-radius: 4px;
-      color: var(--text);
     }
-
-    /* Guardrails & Roadmap Grid */
-    .guardrail-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.95rem;
+    .roadmap-phase {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
     }
-
-    .guardrail-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1.05rem 1.15rem;
-      background: var(--bg-elevated);
-    }
-
-    .guardrail-card h4 {
-      font-size: 0.92rem;
-      margin-bottom: 0.35rem;
-      color: var(--text);
-    }
-
-    .guardrail-card p {
-      font-size: 0.83rem;
-      color: var(--text-secondary);
-    }
-
-    /* Citations List */
-    .ref-columns {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.1rem;
-    }
-
-    .ref-group h3 {
-      font-size: 0.93rem;
-      margin-bottom: 0.5rem;
-      color: var(--text);
-    }
-
-    .ref-group ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.38rem;
-      font-size: 0.83rem;
-    }
-
-    .ref-group li {
-      color: var(--text-secondary);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      padding-top: 0.5rem;
-    }
-
-    @media (max-width: 1080px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        position: static;
-        max-height: none;
-      }
-      .hero-pillars, .guardrail-grid {
-        grid-template-columns: 1fr;
-      }
-      .exec-grid, .feature-grid, .ref-columns {
-        grid-template-columns: 1fr;
-      }
-    }
+    .roadmap-card h4 { margin: 0 0 8px; font-size: 15px; }
+    .roadmap-card p { margin: 0; font-size: 13.2px; color: var(--text-secondary); }
 
     @media print {
-      .topbar, .sidebar, .matrix-controls, .copy-btn {
-        display: none !important;
-      }
-      .layout {
-        display: block;
-        padding: 0;
-      }
-      .tab-panel {
-        display: block !important;
-        margin-bottom: 1.5rem;
-      }
-      .section-card {
-        box-shadow: none;
-        break-inside: avoid;
-        margin-bottom: 1.25rem;
-      }
+      .topbar, .sidebar, .controls-bar, .search-row, .matrix-toolbar, .copy-btn { display: none !important; }
+      .tab-panel { display: block !important; margin-bottom: 18px; }
+      .layout { grid-template-columns: 1fr; padding: 0; }
+      .section-card, .hero-card { box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Sticky Top Bar -->
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Autonomous Task-to-Service Agent · 技术与产品深度调研（2026 基线）</span>
-    </div>
+    <span class="topbar-badge">产品调研与立项设计报告 · 2026 年 12 月基准</span>
     <div class="topbar-actions">
-      <button class="btn-ghost" id="expandAllBtn" type="button">展开全部选项卡</button>
-      <button class="btn-ghost" id="themeToggleBtn" type="button">切换深色 / 浅色</button>
-      <button class="btn-ghost" onclick="window.print()" type="button">打印 / 导出 PDF</button>
+      <button class="action-btn action-btn-lang" id="toggleAllPanelsBtn" type="button">📂 展开全部详情</button>
+      <button class="action-btn" id="themeToggleBtn" type="button">🌓 切换深浅主题</button>
+      <button class="action-btn" onclick="window.print()" type="button">🖨️ 打印 / 导出 PDF</button>
     </div>
   </header>
 
   <div class="layout">
-    <!-- Left Navigation Sidebar -->
     <aside class="sidebar">
-      <div class="sidebar-title">报告目录</div>
-      <ul class="toc-list" id="tocList">
-        <li><a class="toc-link active" href="#exec-summary">0. 核心结论与项目拆解</a></li>
-        <li><a class="toc-link" href="#architecture">1. 双层自主 Agent 参考架构</a></li>
-        <li><a class="toc-link" href="#foundry-deep-dive">2. Microsoft Foundry 产品全景深潜</a></li>
-        <li><a class="toc-link" href="#ecosystem-matrix">3. 业界与开源产品横向对比矩阵</a></li>
-        <li><a class="toc-link" href="#apple-blueprint">4. 实战蓝图：视频苹果质检自主构建</a></li>
-        <li><a class="toc-link" href="#guardrails">5. 工程红线、已知限制与演进路线</a></li>
-        <li><a class="toc-link" href="#references">6. 官方文档与源码引用索引</a></li>
+      <div class="toc-title">报告目录</div>
+      <ul class="toc-list">
+        <li><a href="#sec-executive" class="toc-link">0. 执行摘要</a></li>
+        <li><a href="#sec-paradigm" class="toc-link">1. 我们想做什么（痛点与目标）</a></li>
+        <li><a href="#sec-foundry" class="toc-link">2. 微软内部现状：Foundry 与 AutoML</a></li>
+        <li><a href="#sec-competitors" class="toc-link">3. 外部核心竞品对标（6 款）</a></li>
+        <li><a href="#sec-our-product" class="toc-link">4. 我们的产品设计与边界思考</a></li>
+        <li><a href="#sec-apple-walkthrough" class="toc-link">5. 实例与算账：视频苹果质检</a></li>
+        <li><a href="#sec-moats" class="toc-link">6. 分阶段演进路线图</a></li>
+        <li><a href="#sec-open-questions" class="toc-link">❓ Open Questions（待讨论）</a></li>
+        <li><a href="#sec-terminology" class="toc-link">7. 附录：AI 业界核心术语</a></li>
+        <li><a href="#sec-references" class="toc-link">8. 参考资料索引</a></li>
       </ul>
-      <div class="sidebar-meta">
-        <strong>调研基准时间：</strong>2026 年 12 月<br />
-        <strong>核心聚焦：</strong>Microsoft Foundry (Agent Service, Agent Optimizer, Managed &amp; Programmed Training, Skills, Content Understanding, Foundry Local) + Azure ML + MSR / 业界自进化框架。
-      </div>
     </aside>
 
-    <main>
-      <!-- Hero Banner -->
-      <section class="hero" id="exec-summary">
-        <div class="hero-kicker">Deep Research Report · Autonomous Task-Realization Agent</div>
-        <h1>面向特定任务交付的自主 Agent：LLM 数据蒸馏、SLM Harness 自进化与代码工作流全景调研</h1>
-        <p class="hero-lead">
-          本项目旨在构建一个<strong>“构建态自主 Agent（Meta-Builder Agent）”</strong>：用户输入自然语言需求与原始业务数据（如<em>“从视频中检测苹果质量”</em>），Agent 自主完成<strong>① 用大模型生成标注数据并蒸馏小模型</strong>、<strong>② 利用评测与合成数据驱动小模型（SLM）外围 Harness 自我进化</strong>、以及<strong>③ 编写并验证确定性工作流控制代码</strong>，最终交付可独立低成本运行的业务服务。
-        </p>
-        <div class="hero-pillars">
-          <div class="pillar-chip">
-            <span class="pillar-chip-tag" style="color: var(--primary);">路径 ① · 模型权重专业化</span>
-            <h3>LLM 合成标注 &amp; 小模型蒸馏</h3>
-            <p>前沿多模态/推理 LLM 充当 Teacher 与质检 Judge，将未标注图像/文本/轨迹转化为高纯净度训练集，蒸馏至生成式 SLM（如 <code>gpt-4.1-nano</code>、<code>Qwen3.8</code>）或判别式视觉小模型（<code>ViT</code> / <code>ResNet</code> / <code>YOLO</code>）。</p>
+    <main class="main-col">
+      <!-- 0. Executive Summary -->
+      <section class="hero-card" id="sec-executive">
+        <h1 class="hero-title">面向特定业务场景的 LLM 能力蒸馏 Agent：内部边界、外部竞品与产品设计报告</h1>
+        <p class="hero-subtitle">用旗舰大模型离线充当“老师”，通过自我迭代闭环将特定业务能力自动蒸馏进轻量小模型——在守住准确率的前提下把企业推理成本压低 90% 以上。</p>
+
+        <div class="thesis-box" style="margin-top:20px;margin-bottom:20px;">
+          <h3>核心立项结论（三句话读懂全文）</h3>
+          <p>
+            <strong>1. 外部已验证商业刚需，微软内部尚无同类产品：</strong>外部已有 <strong>Databricks Agent Bricks</strong>（自动合成评测+微调降本最高 10 倍）与 <strong>Distil Labs</strong>（30 分钟蒸馏并交付私有化小模型）跑通商业验证；微软内部虽有 <strong>Microsoft Foundry</strong> 与 <strong>Azure ML</strong> 的相关模块，但它们原本做的和我们并不是同一件事——我们在局部环节可以重用已有服务，但很多模块并不适配轻量小模型蒸馏与多模型代码串联的需求。<br>
+            <strong>2. 产品分两期收敛推进：</strong><strong>V1 先聚焦自动蒸馏「单个专有小模型」</strong>（1 个千万参数级视觉小模型，或 1 个轻量小语言模型 SLM）；<strong>V2 再扩展至「多模型协同 + 代码级 Harness 串联」</strong>。核心壁垒不是静态串 API，而是构建能自动清洗数据、评测验分并做错题归因的<strong>自我迭代研发闭环（Self-Iterating Development Loop）</strong>。<br>
+            <strong>3. 从计费与运维约束审视交付边界：</strong>若由 Agent 黑盒代管线上部署，势必面临动态算力账单不可控与服务宕机权责不清的难题；面向具备基础工程能力的企业团队，交付<strong>封入专有小模型权重与前后处理代码的自包含 Docker 镜像 + 同源源码仓</strong>是一条权责更清晰的路径。
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-metric">90% – 98%</div>
+            <div class="kpi-label">同等业务效果下的推理成本降幅</div>
+            <div class="kpi-sub">苹果质检月检 200 万颗：从云端视觉微调 ~$6,040/月 压至 $0~$106/月</div>
           </div>
-          <div class="pillar-chip">
-            <span class="pillar-chip-tag" style="color: var(--accent-purple);">路径 ② · 外围脚手架寻优</span>
-            <h3>SLM Harness 自我进化</h3>
-            <p>不改（或少改）模型权重，基于合成基准集与错误聚类反馈，自动进化系统指令、领域操作技能包（<code>SKILL.md</code>）、函数工具描述、输出校验护栏及大小模型路由策略。</p>
+          <div class="kpi-card">
+            <div class="kpi-metric">V1 → V2</div>
+            <div class="kpi-label">先单小模型蒸馏，后多模型串联</div>
+            <div class="kpi-sub">即使只看 V1 单模型自动蒸馏，Foundry 内部仍为空白，外部已有成熟竞品</div>
           </div>
-          <div class="pillar-chip">
-            <span class="pillar-chip-tag" style="color: var(--accent-teal);">路径 ③ · 确定性管线编排</span>
-            <h3>代码生成控制 Workflow</h3>
-            <p>自动编写并沙盒验证数据采集、高清视频抽帧、目标跟踪去重、小模型推理调用与置信度兜底的 Python 代码逻辑，打包部署为生产级容器微服务或流式端点。</p>
+          <div class="kpi-card">
+            <div class="kpi-metric">自迭代闭环</div>
+            <div class="kpi-label">超越简单“工具编排”的技术门槛</div>
+            <div class="kpi-sub">自动打标去噪 → 黄金集防泄漏验分 → 错题逆向归因 → 迭代重训收敛</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-metric">Docker + 源码</div>
+            <div class="kpi-label">不绑部署的清晰交付形态</div>
+            <div class="kpi-sub">内置权重与前后处理代码，支持 GPU/CPU 自动降级与企业源码合规审计</div>
           </div>
         </div>
       </section>
 
-      <!-- Executive Findings -->
-      <section class="section-card">
-        <div class="section-header">
-          <div class="section-eyebrow">Executive Takeaways</div>
-          <h2>0. 四大核心调研结论（2026 年 12 月基线）</h2>
-          <p>没有任何单一现成产品能把“任意原始视频 + 一句话需求”零干预变成高可靠生产服务，但 Microsoft Foundry 已具备拼装这一闭环的绝大多数核心原语。</p>
-        </div>
+      <!-- 1. What We Want to Build -->
+      <section class="section-card" id="sec-paradigm">
+        <h2 class="sec-heading">1. 我们想做什么：核心痛点与分阶段目标</h2>
+        <p class="sec-intro">很多企业团队用 GPT-5、GPT-4.1 这类旗舰大模型跑业务原型时效果很惊艳，但一到规模化上线就卡在成本和延迟上。我们的目标就是帮他们把这个结解开。</p>
 
-        <div class="exec-grid">
-          <div class="exec-item">
-            <h3><span class="badge badge-ga">核心结论 1</span> Foundry 已原生打通“SLM 文本/工具蒸馏 + Harness 自进化”</h3>
-            <p>
-              在文本、结构化决策与工具调用场景，<strong>Foundry Data Generation Jobs</strong> + <strong>Managed Training（SFT 蒸馏至 <code>gpt-4.1-nano</code>）</strong> + <strong>Programmed Training（开源权重 On-Policy KL 蒸馏）</strong>负责“把模型训小”；<strong>Foundry Agent Optimizer</strong>（自动进化 <code>instructions.md</code>、<code>skills/</code>、<code>tools.json</code> 与 <code>model_search_space</code>）则直接对应“SLM Harness 自我进化”。
-            </p>
+        <div class="term-axis-grid" style="margin-bottom:0;">
+          <div class="term-axis-card term-axis-weight">
+            <div class="term-axis-tag">业务痛点 · Why</div>
+            <h3 class="term-axis-title">大模型用不起，小模型自己训不出</h3>
+            <p class="term-axis-desc">旗舰大模型样样精通，但针对某一个具体业务（如视频瑕疵分拣、固定单据抽取）每天跑百万次调用，<strong>账单太贵、响应太慢，或生产数据不准出内网</strong>。想换成便宜的专有小模型，业务研发团队又没有算法专家去标数据、洗脏标签和调参。</p>
           </div>
-          <div class="exec-item">
-            <h3><span class="badge badge-preview">核心结论 2</span> 视觉小模型（ViT / ResNet / YOLO）需采用“Foundry + Azure ML”双引擎</h3>
-            <p>
-              Foundry 原生视觉 SFT 目前仅支持 <code>gpt-4o</code> 与 <code>gpt-4.1</code>（不支持 <code>gpt-4.1-nano</code> 图像微调，也不训练判别式 CV 架构）。针对“视频检测苹果质量”，最佳路径是由 <strong>Foundry 多模态大模型生成并交叉质检伪标签</strong>，再通过 SDK 提交 <strong>Azure Machine Learning AutoML for Images</strong> 训练 <code>ViT</code> / <code>SwinV2</code> / <code>ResNet</code> / <code>YOLO</code> 并导出 ONNX。
-            </p>
+          <div class="term-axis-card term-axis-loop">
+            <div class="term-axis-tag">核心愿景 · Vision</div>
+            <h3 class="term-axis-title">把大模型在该场景的能力“切”出来蒸馏</h3>
+            <p class="term-axis-desc">用户其实不需要大模型的百科全书知识，只需要它在<strong>这一个具体场景下的判别与推理能力</strong>。用户只需提供「一句业务需求 + 一批原始未标注数据」，我们让大模型在后台当老师打标出题、自动训练轻量小模型并反复查错迭代，直到准确率追平大模型。</p>
           </div>
-          <div class="exec-item">
-            <h3><span class="badge badge-retired">关键变更 3</span> 2026 年多项产品代际切换：代码优先全面取代拖拽式工作流</h3>
-            <p>
-              ① <strong>Foundry Visual Workflows 已于 2026-12-01 退役</strong>，官方全面转向代码优先的 <strong>Microsoft Agent Framework 1.0（2026-04 GA）</strong>与 <strong>Hosted Agents（支持 HTTP 与 <code>invocations_ws</code> 实时流）</strong>；② 业界视觉代码 Agent 先驱 <strong>LandingAI VisionAgent 仓库已标记 Deprecated</strong>；③ <strong>OpenPipe 托管训练已于 2026-07 停服并迁入 W&amp;B</strong>。架构选型需避开退役组件。
-            </p>
-          </div>
-          <div class="exec-item">
-            <h3><span class="badge badge-oss">架构范式 4</span> 最佳演进次序：先写代码管线与进化 Harness，再按瓶颈蒸馏小模型</h3>
-            <p>
-              工程实证表明：用确定性代码处理视频抽帧与追踪、用 <strong>Agent Optimizer / DSPy GEPA / MSR Trace</strong> 进化 SLM 的指令与 <code>SKILL.md</code>，往往无需训练就能解决大部分规则遵循问题；随后仅对<strong>高频、高延迟或纯感知分类环节</strong>启动权重蒸馏，并用<strong>跨视频隔离的人工黄金集</strong>做最终把关，ROI 最高且抗幻觉能力最强。
-            </p>
+          <div class="term-axis-card term-axis-harness">
+            <div class="term-axis-tag">分期范围 · V1 → V2 Scope</div>
+            <h3 class="term-axis-title">先做透单小模型，再演进多模型串联</h3>
+            <p class="term-axis-desc">• <strong>V1（MVP 聚焦）：</strong>根据需求自动蒸馏出<strong>单个视觉小模型或小语言模型 SLM</strong>（可附带前后处理 Harness）。<br>• <strong>V2（进阶演进）：</strong>面向复杂场景，自动构建<strong>多个模型并用代码级 Harness 串联</strong>（如苹果质检中先调用分割模型抠出单果，再调用分类模型判别瑕疵等级）。</p>
           </div>
         </div>
       </section>
 
-      <!-- Section 1: Reference Architecture -->
-      <section class="section-card" id="architecture">
-        <div class="section-header">
-          <div class="section-eyebrow">System Architecture</div>
-          <h2>1. 双层自主 Agent 系统参考架构（Meta-Builder vs. Target Runtime）</h2>
-          <p>将“负责造服务的重型自主 Agent”与“最终交付上线的轻量业务工作流”严格解耦，避免在生产推理链路中长期背负前沿大模型的高昂成本与延迟。</p>
-        </div>
+      <!-- 2. Microsoft Internal Landscape -->
+      <section class="section-card" id="sec-foundry">
+        <h2 class="sec-heading">2. 微软内部相关服务盘点：定位不同，局部可重用但多处不适配</h2>
+        <p class="sec-intro">盘点 <strong>Microsoft Foundry</strong> 与 <strong>Azure ML</strong> 可以看到，内部确实已有不少涉及数据生成、模型微调与 Agent 调优的服务，但<strong>它们原本要解决的问题和我们想做的并不是同一件事</strong>（大多围绕“云端大模型应用开发与微调托管”设计）。放到我们“按需求自动蒸馏轻量小模型 + 构建多模型 Harness”的目标下，<strong>我们在合适的地方可以重用已有服务，但很多服务并不适配我们的需求。</strong></p>
 
-        <div class="diagram-wrap">
-          <svg viewBox="0 0 1060 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="双层自主 Agent 参考架构图">
-            <defs>
-              <linearGradient id="metaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#0f6cbd" stop-opacity="0.12" />
-                <stop offset="100%" stop-color="#6b4eff" stop-opacity="0.12" />
-              </linearGradient>
-              <linearGradient id="runtimeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#0d9488" stop-opacity="0.12" />
-                <stop offset="100%" stop-color="#0f6cbd" stop-opacity="0.10" />
-              </linearGradient>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
-              </marker>
-              <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f6cbd" />
-              </marker>
-            </defs>
-
-            <!-- User Input Box -->
-            <rect x="20" y="32" width="195" height="190" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
-            <text x="36" y="60" font-size="13" font-weight="700" fill="#0f6cbd">用户输入层 (Task + Data)</text>
-            <text x="36" y="86" font-size="12" fill="#334155">• 自然语言目标描述：</text>
-            <text x="44" y="105" font-size="11.5" fill="#64748b">“从产线视频检测苹果伤斑等级”</text>
-            <text x="36" y="132" font-size="12" fill="#334155">• 原始未标注业务数据：</text>
-            <text x="44" y="151" font-size="11.5" fill="#64748b">MP4 视频流 / 原始图片 / 日志</text>
-            <text x="36" y="178" font-size="12" fill="#334155">• 少量人工确认黄金样本：</text>
-            <text x="44" y="197" font-size="11.5" fill="#dc2626">冻结为独立 Holdout 测试集</text>
-
-            <!-- Meta-Builder Plane -->
-            <rect x="250" y="18" width="790" height="248" rx="14" fill="url(#metaGrad)" stroke="#0f6cbd" stroke-width="1.6" />
-            <text x="272" y="46" font-size="14" font-weight="700" fill="#0f172a">第一层：构建态自主进化平面 (Meta-Builder Agent Plane)</text>
-            <text x="655" y="46" font-size="11.5" font-weight="600" fill="#0f6cbd">载体：Foundry Managed Harness Agent (Copilot Harness) 或 Hosted Agent</text>
-
-            <!-- Engine 0: Planner & Data -->
-            <rect x="270" y="64" width="235" height="182" rx="10" fill="#ffffff" stroke="#cbd5e1" />
-            <text x="284" y="88" font-size="12.5" font-weight="700" fill="#0f6cbd">① 数据合成与清洗引擎</text>
-            <text x="284" y="110" font-size="11.2" fill="#334155">• OpenCV 高清抽帧 + 清晰度过滤</text>
-            <text x="284" y="130" font-size="11.2" fill="#334155">• Teacher VLM 伪标注 (GPT-4.1/5.x)</text>
-            <text x="284" y="150" font-size="11.2" fill="#334155">• DataGenerationJobs 轨迹/用例生成</text>
-            <text x="284" y="170" font-size="11.2" fill="#334155">• LLM Judge 交叉质检 (score_dataset)</text>
-            <text x="284" y="190" font-size="11.2" fill="#334155">• 按视频源分组切分 Train / Val</text>
-            <rect x="284" y="206" width="206" height="26" rx="5" fill="#e6f2fb" />
-            <text x="294" y="223" font-size="10.8" font-weight="600" fill="#0f6cbd">产物：版本化 JSONL / MLTable 数据集</text>
-
-            <!-- Engine 1: Distillation -->
-            <rect x="526" y="64" width="242" height="182" rx="10" fill="#ffffff" stroke="#cbd5e1" />
-            <text x="540" y="88" font-size="12.5" font-weight="700" fill="#6b4eff">② 双轨小模型蒸馏引擎</text>
-            <text x="540" y="110" font-size="11.2" fill="#334155">• 生成式/工具决策小模型 (Foundry)：</text>
-            <text x="548" y="128" font-size="10.8" fill="#64748b">Managed SFT → gpt-4.1-nano / mini</text>
-            <text x="548" y="145" font-size="10.8" fill="#64748b">Programmed KL 蒸馏 → Qwen3.8 LoRA</text>
-            <text x="540" y="167" font-size="11.2" fill="#334155">• 判别式视觉小模型 (Azure ML)：</text>
-            <text x="548" y="185" font-size="10.8" fill="#64748b">AutoML Images → ViT / SwinV2 / YOLO</text>
-            <rect x="540" y="206" width="214" height="26" rx="5" fill="#f1eeff" />
-            <text x="550" y="223" font-size="10.8" font-weight="600" fill="#6b4eff">产物：Serverless FT 端点 / ONNX 权重</text>
-
-            <!-- Engine 2: Harness & Code -->
-            <rect x="788" y="64" width="234" height="182" rx="10" fill="#ffffff" stroke="#cbd5e1" />
-            <text x="802" y="88" font-size="12.5" font-weight="700" fill="#0d9488">③ Harness 进化 &amp; 代码编排</text>
-            <text x="802" y="110" font-size="11.2" fill="#334155">• Foundry Agent Optimizer 寻优：</text>
-            <text x="810" y="128" font-size="10.8" fill="#64748b">进化 instructions / SKILL.md / tools</text>
-            <text x="810" y="145" font-size="10.8" fill="#64748b">model_search_space 成本-精度寻优</text>
-            <text x="802" y="167" font-size="11.2" fill="#334155">• 编写 Agent Framework 工作流代码</text>
-            <text x="802" y="185" font-size="11.2" fill="#334155">• Code Interpreter 沙盒单测验证</text>
-            <rect x="802" y="206" width="206" height="26" rx="5" fill="#e6f7f5" />
-            <text x="812" y="223" font-size="10.8" font-weight="600" fill="#0d9488">产物：.agent_configs + 容器服务代码</text>
-
-            <!-- Runtime Service Plane -->
-            <rect x="250" y="304" width="790" height="184" rx="14" fill="url(#runtimeGrad)" stroke="#0d9488" stroke-width="1.6" />
-            <text x="272" y="332" font-size="14" font-weight="700" fill="#0f172a">第二层：运行态目标业务服务平面 (Target Deployed Service &amp; Flywheel)</text>
-            <text x="720" y="332" font-size="11.5" font-weight="600" fill="#0d9488">低成本 · 毫秒级感知 · 可持续自进化</text>
-
-            <rect x="270" y="350" width="240" height="120" rx="10" fill="#ffffff" stroke="#cbd5e1" />
-            <text x="284" y="374" font-size="12.2" font-weight="700" fill="#0f172a">流式/批处理接入与代码控制流</text>
-            <text x="284" y="396" font-size="11.2" fill="#334155">• Foundry Hosted Agent (GA)</text>
-            <text x="284" y="415" font-size="11.2" fill="#334155">• WS /invocations_ws 实时视频流</text>
-            <text x="284" y="434" font-size="11.2" fill="#334155">• Microsoft Agent Framework Graph</text>
-            <text x="284" y="453" font-size="11.2" fill="#64748b">帧解码 → ROI 追踪 → 聚合判定规则</text>
-
-            <rect x="532" y="350" width="236" height="120" rx="10" fill="#ffffff" stroke="#cbd5e1" />
-            <text x="546" y="374" font-size="12.2" font-weight="700" fill="#0f172a">蒸馏小模型 + 进化后 SLM Harness</text>
-            <text x="546" y="396" font-size="11.2" fill="#334155">• 视觉分类：ONNX ViT/YOLO (Foundry Local</text>
-            <text x="554" y="413" font-size="11.2" fill="#334155">或 Azure ML Endpoint 推理)</text>
-            <text x="546" y="433" font-size="11.2" fill="#334155">• 复杂异常复核：蒸馏后 gpt-4.1-nano</text>
-            <text x="546" y="452" font-size="11.2" fill="#64748b">+ load_config() 加载最优 SKILL.md</text>
-
-            <rect x="790" y="350" width="232" height="120" rx="10" fill="#ffffff" stroke="#cbd5e1" />
-            <text x="804" y="374" font-size="12.2" font-weight="700" fill="#0f172a">线上监控与自进化回流飞轮</text>
-            <text x="804" y="396" font-size="11.2" fill="#334155">• App Insights OTel 全链路轨迹</text>
-            <text x="804" y="415" font-size="11.2" fill="#334155">• Continuous Eval 持续抽样打分</text>
-            <text x="804" y="434" font-size="11.2" fill="#334155">• Agent Insights 失败模式聚类</text>
-            <text x="804" y="453" font-size="11.2" fill="#0f6cbd">• azd ai routine 定时唤醒重训/重优</text>
-
-            <!-- Connectors -->
-            <line x1="215" y1="126" x2="266" y2="126" stroke="#0f6cbd" stroke-width="2" marker-end="url(#arrowBlue)" />
-            <line x1="505" y1="155" x2="522" y2="155" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-            <line x1="768" y1="155" x2="784" y2="155" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-            <line x1="645" y1="246" x2="645" y2="345" stroke="#0f6cbd" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrowBlue)" />
-            <text x="654" y="290" font-size="11" font-weight="600" fill="#0f6cbd">黄金测试集达标后自动发布 (azd deploy)</text>
-            <line x1="510" y1="410" x2="528" y2="410" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-            <line x1="768" y1="410" x2="786" y2="410" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-
-            <!-- Feedback Loop Arrow -->
-            <path d="M 906 350 L 906 282 L 388 282 L 388 250" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow)" />
-            <text x="435" y="277" font-size="11" font-weight="700" fill="#b45309">低置信度难例 &amp; 生产漂移轨迹回流 → 触发下一轮蒸馏或 Harness 进化</text>
-          </svg>
-        </div>
-      </section>
-
-      <!-- Section 2: Microsoft Foundry Deep Dive -->
-      <section class="section-card" id="foundry-deep-dive">
-        <div class="section-header">
-          <div class="section-eyebrow">Microsoft Foundry Capabilities</div>
-          <h2>2. Microsoft Foundry 及 Azure 关联产品深度拆解</h2>
-          <p>点击下方四个功能域选项卡，查看 Foundry 内置产品如何逐一映射到“数据标注与蒸馏”、“SLM Harness 自我进化”、“代码控制流编排”与“持续闭环监控”。</p>
-        </div>
-
-        <div class="tabs-nav" data-tab-group="foundry">
-          <button class="tab-btn active" data-tab-target="f-harness" type="button">A. SLM Harness 自我进化层</button>
-          <button class="tab-btn" data-tab-target="f-distill" type="button">B. 小模型蒸馏与后训练层</button>
-          <button class="tab-btn" data-tab-target="f-data" type="button">C. 多模态标注与数据合成层</button>
-          <button class="tab-btn" data-tab-target="f-workflow" type="button">D. 工作流代码控制与运行时</button>
-        </div>
-
-        <!-- Tab A: SLM Harness Evolution -->
-        <div class="tab-panel active" id="f-harness" data-tab-group="foundry">
-          <div class="callout">
-            <strong>为什么 Agent Optimizer 是 Foundry 内最核心的“SLM Harness 进化器”？</strong>
-            它不需要重新训练模型权重，而是把 Agent 的外围配置抽离为标准化文件目录（<code>.agent_configs/baseline/</code>），利用前沿推理大模型（如 <code>GPT-5.4</code> / <code>GPT-5.5</code> / <code>DeepSeek-V4-Pro</code>）分析评测失败样本，自动重写提示词、提炼可复用技能文档、优化工具 JSON 描述并跨大小模型比选成本与精度。
-          </div>
-
-          <div class="feature-grid">
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Foundry Agent Optimizer</h3>
-                <span class="badge badge-preview">核心功能可用 · Trace 技能优化为 Preview</span>
-              </div>
-              <p>通过 <code>azure-ai-agentserver-optimization</code> SDK 与 <code>azd ai agent optimize</code> CLI，自动探测并进化 Hosted Python Agent 的四大靶点：</p>
-              <ul>
-                <li><strong>Instructions 进化：</strong>自动改写 <code>instructions.md</code> 系统提示词以消除指令歧义。</li>
-                <li><strong>Skills 技能发现与精炼：</strong>在 <code>skills/&lt;name&gt;/SKILL.md</code> 下沉淀结构化排障或分类 SOP，弥补 SLM 领域推理短板。</li>
-                <li><strong>Function Tool 定义优化：</strong>通过 <code>config.apply_tool_descriptions(tools)</code> 自动重写 OpenAI 函数工具与参数描述，显著提升小模型工具调用准确率。</li>
-                <li><strong>Model Selection 寻优：</strong>在 <code>eval.yaml</code> 的 <code>model_search_space</code> 中同时测试多个模型（含微调后的小模型），按<strong>综合得分 + Token 成本</strong>自动排序推荐。</li>
-              </ul>
-              <div class="kv-strip">
-                <span class="kv-pill">load_config()</span>
-                <span class="kv-pill">azd ai agent optimize</span>
-                <span class="kv-pill">optimization_model: GPT-5.1~5.5 / DeepSeek-V4-Pro</span>
-              </div>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Foundry Skills (版本化技能资产)</h3>
-                <span class="badge badge-preview">Preview · azd ai skill</span>
-              </div>
-              <p>将可复用的操作规程封装为带 YAML Front Matter 的 <code>SKILL.md</code> 资产，上传至 Foundry 项目并实施<strong>不可变版本管理（v1, v2...）</strong>：</p>
-              <ul>
-                <li><strong>零改码热更新：</strong>自主 Agent 可根据线上错题总结新规则，执行 <code>azd ai skill update</code> 生成新版本并设为默认；未锁死版本的 Toolbox 引用即刻生效。</li>
-                <li><strong>渐进式上下文披露：</strong>Agent Framework 根据 <code>description</code> 按需加载技能正文，极大节省 SLM 宝贵的上下文窗口并降低推理噪声。</li>
-                <li><strong>安全回滚：</strong>新进化出的技能若导致回归，一行命令 <code>--set-default-version</code> 秒级回退。</li>
-              </ul>
-              <div class="kv-strip">
-                <span class="kv-pill">azd extension install azure.ai.skills</span>
-                <span class="kv-pill">SKILL.md</span>
-                <span class="kv-pill">SkillsProvider</span>
-              </div>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Managed Harness Agent (托管 Copilot 外壳)</h3>
-                <span class="badge badge-preview">Preview · microsoft_copilot_preview</span>
-              </div>
-              <p>在 <code>azure.yaml</code> 中为 Prompt Agent 声明 <code>harness.type: microsoft_copilot_preview</code>，直接复用微软官方打磨成熟的 Copilot 级执行外壳：</p>
-              <ul>
-                <li>内置 <code>microsoft_copilot_toolset_preview</code>：按开关启用 <code>filesystem_read</code>、<code>filesystem_write</code>、<code>shell</code>、<code>web</code> 与 <code>subagents</code>（子智能体委派）。</li>
-                <li>支持挂载 <code>code_interpreter</code>、Foundry Skills 与版本化 Toolbox MCP 端点。</li>
-                <li><strong>项目价值：</strong>极其适合作为你项目的<strong>顶层 Meta-Builder Agent 外壳</strong>，免去从零手写文件读写、Shell 执行与子任务拆解循环。</li>
-              </ul>
-              <div class="kv-strip">
-                <span class="kv-pill">harness.type: microsoft_copilot_preview</span>
-                <span class="kv-pill">subagents: true</span>
-              </div>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Foundry Model Router (动态大小模型路由)</h3>
-                <span class="badge badge-ga">2025-11-18 GA</span>
-              </div>
-              <p>微软训练的专用路由模型，单次部署即可根据输入复杂度在前沿大模型与轻量 SLM 间自动分流，提供 <code>Balanced</code>、<code>Quality</code>、<code>Cost</code> 三种成本质量权衡模式。</p>
-              <ul>
-                <li><strong>适用位置：</strong>在自进化 Harness 尚未完全覆盖罕见长尾异常时，用作混合推理兜底。</li>
-                <li><strong>关键边界：</strong>支持输入文本与图像，但<strong>路由决策本身仅读取文本 Token</strong>（不看图像内容细节，也不支持直接路由到客户自建的外部 ResNet/YOLO 端点）。</li>
-              </ul>
-              <div class="kv-strip">
-                <span class="kv-pill">model-router (2025-11-18)</span>
-                <span class="kv-pill">Cost / Balanced / Quality</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab B: Model Distillation -->
-        <div class="tab-panel" id="f-distill" data-tab-group="foundry">
-          <div class="callout teal">
-            <strong>Foundry 内部两条微调/蒸馏路线 + 一条跨服务视觉小模型桥接路线</strong>
-            选型的第一原则是看<strong>目标学生模型属于“生成式语言/多模态模型”还是“判别式小尺寸 CV 模型”</strong>。
-          </div>
-
-          <div class="feature-grid">
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>1. Foundry Managed Training (托管微调蒸馏)</h3>
-                <span class="badge badge-ga">GA (部分模型 Preview)</span>
-              </div>
-              <p>提交 JSONL 数据集或评分器，Foundry 全自动完成训练并提供 Serverless 按 Token 计费部署（含 24 小时免托管费的 <code>Developer</code> 评测层及低价可抢占的 <code>Developer</code> 训练层）：</p>
-              <ul>
-                <li><strong>轨迹/合成 SFT 蒸馏至极小模型：</strong>支持 <code>gpt-4.1-nano</code>、<code>gpt-4.1-mini</code>、<code>gpt-4o-mini</code>、<code>Ministral-3B</code>、<code>Qwen3-32B</code>、<code>gpt-oss-20b</code>。官方 Build 2026 <code>AgentTracesDistillation</code> 实测：抽取 <code>gpt-4.1-mini</code>/<code>gpt-5.5</code> 客服 Agent 轨迹微调 <code>gpt-4.1-nano</code>（3 epochs, lr=1.0），工具选择匹配率从 60% 跃升至 <strong>100%</strong>，单 Token 推理成本降低约 <strong>10 倍</strong>。</li>
-                <li><strong>视觉 SFT（Vision Fine-Tuning）：</strong>仅支持 <code>gpt-4o (2024-08-06)</code> 与 <code>gpt-4.1 (2025-04-14)</code>，单文件最多 5 万张图。<strong>注意：训后仍是大模型，不支持 <code>nano</code>/<code>mini</code> 图像微调；含人脸/人物图像会被平台内容安全自动静默剔除。</strong></li>
-                <li><strong>Agentic RFT（强化微调）：</strong>支持 <code>o4-mini</code>、<code>gpt-5</code>（受邀）、<code>MAI-Code-1.1-Flash</code>、<code>Qwen3.8-27B</code>。可在推理链中真实调用外部工具 URL 并用校准后的 Grader 打分，突破单纯模仿教师模型的上限。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>2. Foundry Programmed Training (编程式训练)</h3>
-                <span class="badge badge-preview">Preview · 需申请准入</span>
-              </div>
-              <p>“Serverless GPU 上的 PyTorch 后训练 API”：你的 Python 脚本在普通 CPU 容器中充当控制器，按步遥控云端开源大模型的采样与 LoRA 梯度更新：</p>
-              <ul>
-                <li><strong>核心原语：</strong><code>FineTuningSession.create</code>、<code>sample</code>（采样并拿回 logprobs）、<code>forward_backward</code>（累积梯度）、<code>optim_step</code>、<code>save_weights_for_sampler</code>。</li>
-                <li><strong>真·On-Policy 逐 Token 蒸馏：</strong>官方 <code>recipes/distillation</code> 提供完整实现——学生模型实时生成回答，独立教师会话对学生 Token 打分，最小化逐 Token <code>student_logprob - teacher_logprob</code>（KL 散度）。要求师生分词器（Tokenizer）兼容且同时占用两个模型会话配额。</li>
-                <li><strong>支持模型：</strong><code>Qwen/Qwen3.8-27B</code>、<code>Qwen/Qwen3.6-35B-A3B</code>、<code>Muse-Glimmer-30B</code>、<code>openai/gpt-oss-120b</code>（训练产出部署至 Managed Compute 多 LoRA 或 Fireworks）。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card full">
-              <div class="feature-top">
-                <h3>3. 视觉小模型蒸馏黄金桥接：Foundry VLM Teacher + Azure ML AutoML for Images + Foundry Local</h3>
-                <span class="badge badge-ga">Azure ML SDK v2 GA · Foundry Local Preview</span>
-              </div>
-              <p>当用户的任务是<strong>“从视频检测苹果质量并蒸馏出毫秒级视觉小模型（如 ViT / ResNet / YOLO）”</strong>时，自主 Agent 应跨服务编排以下流水线：</p>
-              <ul>
-                <li><strong>Teacher 标注端（Foundry）：</strong>调用 <code>gpt-4.1</code>（设 <code>detail: "high"</code>）对抽帧裁剪后的苹果图像输出结构化品种/伤斑标签，并由独立 Judge 模型或多次采样一致性过滤噪声。</li>
-                <li><strong>Student 训练端（Azure Machine Learning）：</strong>将清洗后的伪标签写成 JSONL + <code>MLTable</code>，通过 <code>azure-ai-ml</code> SDK v2 提交 <code>automl.image_classification()</code>、<code>image_classification_multilabel()</code>（一果多瑕疵）或 <code>image_object_detection()</code>。原生内置 <strong>ViT</strong>（<code>google/vit-base-patch16-224</code>、<code>vits16r224</code>）、<strong>SwinV2</strong>（<code>microsoft/swinv2-base...</code>）、<strong>DeiT / BEiT</strong>、<strong>ResNet18/34/50</strong>、<strong>MobileNetV2</strong> 以及 <strong>YOLOv5 / Deformable DETR / Sparse R-CNN</strong>，支持 <code>AutoMode</code> 自动超参搜索。</li>
-                <li><strong>边缘/容器部署端（ONNX &amp; Foundry Local）：</strong>导出 ONNX 模型，既可直接嵌入 Foundry Hosted Agent 容器内由 <code>onnxruntime</code> 本地毫秒级调用，也可下发至产线工控机通过基于 ONNX Runtime 的 <strong>Foundry Local</strong>（支持 CPU/GPU/NPU 硬件加速与断网离线推理；需提前验证具体算子兼容性）运行。</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab C: Multimodal & Synthetic Data -->
-        <div class="tab-panel" id="f-data" data-tab-group="foundry">
-          <div class="feature-grid">
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Data Generation Jobs &amp; Eval Suite 生成</h3>
-                <span class="badge badge-preview">REST / MCP · GA + V1Preview</span>
-              </div>
-              <p>Foundry 服务端异步数据与评测生成引擎（<code>DataGenerationJobs</code> API 及 MCP 工具 <code>data_generation_job_create</code> / <code>evaluation_suite_generation_job_create</code>）：</p>
-              <ul>
-                <li>可从历史运行 Trace 重建多轮对话训练样本（<code>foundry-traces</code> 配方），或根据 Agent 定义自动合成测试集与单题评分标准（<code>generate_test_case_rubric: true</code>，需 <code>Foundry-Features: DataGenerationJobs=V1Preview</code> 请求头）。</li>
-                <li>配合 <code>evaluator_generation_job_create</code> 自动生成领域定制 Rubric 评估器，直接喂给 Agent Optimizer 或 RFT 训练闭环。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Azure Content Understanding (多模态分析器)</h3>
-                <span class="badge badge-ga">2025-11-01 GA · 2026-06 Preview</span>
-              </div>
-              <p>Foundry Tools 下的托管多模态结构化抽取与分类服务，支持视频、图像、文档与音频自定义 <code>fieldSchema</code>：</p>
-              <ul>
-                <li><strong>优势：</strong>预置视频分析器可自动切分镜头（Shots）、提取关键帧并按自然语言类别描述做片段级语义分类，适合粗粒度视频场景理解。</li>
-                <li><strong>⚠️ 苹果质检关键技术限制：</strong>官方文档明确说明其视频采样约为 <strong>1 FPS</strong> 且采样帧分辨率为 <strong>512×512</strong>！对于传送带高速滚动苹果上的细小虫眼、轻微压伤，直接喂视频极易漏检。正确做法是由自主 Agent 编写高清抽帧与单果裁剪代码，仅把高清局部图送给 <code>gpt-4.1</code> 或图像分析器。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card full">
-              <div class="feature-top">
-                <h3>Foundry 官方蒸馏合成与 LLM Judge 质检脚本模式</h3>
-                <span class="badge badge-ga">Best Practice Pattern</span>
-              </div>
-              <p>Foundry 官方微调工具包内建了可直接集成进自主 Agent 的两段式数据提纯范式（实验表明 <strong>335 条高纯度清洗样本的综合评测分 9.15 显著优于 1,576 条未清洗宽泛样本的 8.53</strong>）：</p>
-              <ul>
-                <li><code>generate_distillation_data.py</code>：通过“主题 × 输出格式 × 场景上下文”组合轴批量构造多样化输入 → 调用 Teacher 模型生成响应 → 自动切分 Train / Val / Test。</li>
-                <li><code>score_dataset.py</code>：使用低温（<code>temperature=0.0</code>）Judge 模型对每条样本的 <code>correctness</code>、<code>relevance</code>、<code>quality</code> 逐条打 1–10 分，按阈值（如 <code>--min-score 7.5</code>）剔除噪声标签后再启动蒸馏。</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab D: Workflow & Runtime -->
-        <div class="tab-panel" id="f-workflow" data-tab-group="foundry">
-          <div class="callout warn">
-            <strong>2026 年 12 月架构预警：Foundry Visual Workflows 已于 2026-12-01 正式退役</strong>
-            切勿在新项目中依赖旧版门户拖拽式 Visual Workflows。所有需要确定性步骤控制（如视频解码 → 循环调分类器 → 规则聚合 → 异常告警）的工作流，应统一使用代码优先的 <strong>Microsoft Agent Framework 1.0</strong> 部署至 <strong>Foundry Hosted Agents</strong>。
-          </div>
-
-          <div class="feature-grid">
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Microsoft Agent Framework 1.0 (代码工作流)</h3>
-                <span class="badge badge-ga">2026-04 GA (Hosting 适配包 Prerelease)</span>
-              </div>
-              <p>微软正式统一 Semantic Kernel 与 AutoGen 的新一代开源框架（支持 Python 与 .NET）：</p>
-              <ul>
-                <li><strong>显式工作流图（Workflows）：</strong>支持将确定性 Python 函数节点（如 OpenCV 图像预处理、数据库写入）与 SLM/LLM Agent 节点、并发扇出（Fan-out/Fan-in）、状态检查点（Checkpoints）和人工审批门禁编排在同一张有向图中。</li>
-                <li>天然适合由你的构建态 Agent 自动生成类型安全的流水线代码。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Foundry Hosted Agents + invocations_ws</h3>
-                <span class="badge badge-ga">GA · BYO Container</span>
-              </div>
-              <p>支持将任意自定义 Docker 容器（含 FFmpeg、OpenCV、PyTorch/ONNX Runtime）通过 <code>azd ai agent</code> 一键托管到 Foundry：</p>
-              <ul>
-                <li>支持三种协议：OpenAI 兼容 <code>responses</code>、任意二进制/JSON 负载的 HTTP <code>invocations</code>、以及<strong>已正式 GA 的全双工 WebSocket <code>invocations_ws</code></strong>（<code>wss://.../protocols/invocations_ws?api-version=v1</code>）。</li>
-                <li><strong>视频场景利器：</strong>客户端或摄像头网关可通过 <code>invocations_ws</code> 持续推送视频帧字节流，容器内运行蒸馏后的视觉小模型实时回传检测框与质量等级。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Continuous Eval + Agent Insights + Routines</h3>
-                <span class="badge badge-preview">闭环自进化基础设施</span>
-              </div>
-              <p>将一次性交付升级为“无人值守持续进化”的三大平台支柱：</p>
-              <ul>
-                <li><strong>Continuous Evaluation：</strong>对线上运行流量自动按比例抽样评分，监控准确率退化。</li>
-                <li><strong>Agent Insights (<code>agent_insights_get</code>)：</strong>自动聚类线上高频失败根因并附带 Trace 证据与修复建议。</li>
-                <li><strong>Foundry Routines (<code>azd ai routine</code>)：</strong>在 <code>azure.yaml</code> 声明定时（Cron）或事件触发器，定期唤醒 Meta-Builder Agent 拉取难例并触发新一轮优化。</li>
-              </ul>
-            </div>
-
-            <div class="feature-card">
-              <div class="feature-top">
-                <h3>Code Interpreter / 隔离沙盒执行</h3>
-                <span class="badge badge-ga">GA</span>
-              </div>
-              <p>当自主 Agent 编写数据处理脚本或测试候选工作流代码时，务必先在受控沙盒（Foundry Code Interpreter 或隔离容器实例）中执行语法检查、冒烟测试与指标验证，避免模型生成的代码破坏宿主机或污染生产存储。</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 3: Ecosystem Comparison Matrix -->
-      <section class="section-card" id="ecosystem-matrix">
-        <div class="section-header">
-          <div class="section-eyebrow">Competitive &amp; Open-Source Landscape</div>
-          <h2>3. 微软生态与业界相关产品横向对比矩阵</h2>
-          <p>围绕项目三大核心能力——<strong>① LLM 标注与小模型蒸馏</strong>、<strong>② SLM Harness 自我进化</strong>、<strong>③ 工作流代码生成控制</strong>——对 17 款代表性产品与框架进行核验对比（支持按类别筛选与关键词检索）。</p>
-        </div>
-
-        <div class="matrix-controls">
-          <div class="filter-group" id="matrixFilters">
-            <button class="filter-chip active" data-filter="all" type="button">全部 (17)</button>
-            <button class="filter-chip" data-filter="azure" type="button">Microsoft Foundry / Azure</button>
-            <button class="filter-chip" data-filter="msr" type="button">微软研究院 (MSR 开源)</button>
-            <button class="filter-chip" data-filter="cv" type="button">视觉自动蒸馏 &amp; 工作流</button>
-            <button class="filter-chip" data-filter="distill" type="button">SLM 蒸馏平台</button>
-            <button class="filter-chip" data-filter="harness" type="button">Harness / 代码自进化框架</button>
-          </div>
-          <input type="search" id="matrixSearch" class="search-input" placeholder="搜索产品、模型、ViT、GEPA、KL..." aria-label="搜索对比矩阵" />
-        </div>
-
-        <div class="table-wrap">
-          <table id="productMatrix">
+        <h3 class="sub-sec-heading">表 2-1：微软内部已有服务盘点（能做什么、可重用处与不适配边界）</h3>
+        <div class="table-wrap" style="margin-bottom:20px;">
+          <table>
             <thead>
               <tr>
-                <th>产品 / 框架</th>
-                <th>归属与成熟度</th>
-                <th>① 数据标注与蒸馏</th>
-                <th>② Harness 自进化</th>
-                <th>③ 代码控制工作流</th>
-                <th>核心机制与工程边界（2026 核验）</th>
+                <th style="min-width:195px;">内部产品 / 功能模块</th>
+                <th style="min-width:130px;">能解决什么</th>
+                <th>核心能力细节</th>
+                <th>相对我们目标的关键边界</th>
               </tr>
             </thead>
             <tbody>
-              <tr data-cat="azure harness">
-                <td><strong><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview" target="_blank" rel="noopener">Foundry Agent Optimizer</a></strong></td>
-                <td><span class="badge badge-preview">Foundry · 部分 Preview</span></td>
-                <td><span class="cap-dot cap-none">不改权重</span></td>
-                <td><span class="cap-dot cap-strong">原生核心</span></td>
-                <td><span class="cap-dot cap-partial">不改主逻辑代码</span></td>
-                <td>自动进化 Hosted/Prompt Agent 的指令、<code>SKILL.md</code>、函数工具描述及模型选型（按得分与成本排序）；不改写 Python 业务主代码，评测期需隔离真实副作用工具。</td>
+              <tr>
+                <td><strong>Foundry Data Generation</strong><br><span style="font-size:12px;color:var(--text-muted);">微调与评测合成数据 (Preview)</span></td>
+                <td>从文档生成纯文本问答/测试题</td>
+                <td>支持上传 &lt;20MB 的 PDF/MD/TXT 或 OpenAPI JSON，生成最多 1,000 条问答（<code>Simple Q&amp;A</code>）、工具对话或评测模拟种子 <sup class="cite-bracket">[<a class="cite-link" href="#ref-3">3</a>, <a class="cite-link" href="#ref-4">4</a>]</sup>。</td>
+                <td><strong>纯文本限制</strong>：既不能生成带标签的图片，也不能给用户已有的无标图片/视频自动打标。</td>
               </tr>
-              <tr data-cat="azure distill">
-                <td><strong><a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview" target="_blank" rel="noopener">Foundry Managed Training</a></strong></td>
-                <td><span class="badge badge-ga">Foundry · GA</span></td>
-                <td><span class="cap-dot cap-strong">原生核心</span></td>
-                <td><span class="cap-dot cap-partial">配合 RFT Grader</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td>支持 Teacher 轨迹/合成数据 SFT 蒸馏至 <code>gpt-4.1-nano/mini</code>、<code>Ministral-3B</code> 等，及 <code>o4-mini</code>/<code>gpt-5</code> Agentic RFT；视觉 SFT 仅限 <code>gpt-4o</code>/<code>gpt-4.1</code>，不支持判别式 CV 小模型。</td>
+              <tr>
+                <td><strong>Azure Content Understanding</strong><br><span style="font-size:12px;color:var(--text-muted);">多模态结构化抽取 API</span></td>
+                <td>文档与单图的分类/键值字段提取</td>
+                <td>底层连接 Foundry 大模型，支持按 Schema 对文档或已裁好的单张图片提取分类/键值 JSON 及置信度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-7">7</a>]</sup>（此能力可局部重用做粗标）。</td>
+                <td>① 需提前配好 Schema，<strong>不支持输出视觉检测框或分割掩码</strong>；② 视频固定<strong>每秒仅抽 1 帧（1 FPS）并缩成 512×512 小图</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-7">7</a>]</sup>，无法对高速或细小瑕疵视频做精细目标打标。</td>
               </tr>
-              <tr data-cat="azure distill">
-                <td><strong><a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview" target="_blank" rel="noopener">Foundry Programmed Training</a></strong></td>
-                <td><span class="badge badge-preview">Foundry · Preview 需申请</span></td>
-                <td><span class="cap-dot cap-strong">On-Policy KL 蒸馏</span></td>
-                <td><span class="cap-dot cap-partial">自定义环境 Rollout</span></td>
-                <td><span class="cap-dot cap-partial">Python 训练驱动</span></td>
-                <td>Python 遥控 Serverless GPU LoRA 更新（<code>Qwen3.8-27B</code>、<code>gpt-oss-120b</code> 等），支持逐 Token 师生 KL 散度蒸馏与自定义 RL；要求师生分词兼容且占用双倍模型会话配额。</td>
+              <tr id="row-managed-training">
+                <td><strong>Foundry Managed Training</strong><br><span style="font-size:12px;color:var(--text-muted);">托管式微调（“上传数据点按钮，平台代训”）</span></td>
+                <td>不用管 GPU 与训练代码，交数据微调语言模型</td>
+                <td>用户上传标好答案的数据文件（<code>JSONL</code>），在预设的固定套路（SFT / DPO / RFT）里选一种，平台全托管跑完训练；最轻支持到 30 亿参数语言模型（<code>Ministral-3B</code>、<code>gpt-4.1-nano</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-2">2</a>, <a class="cite-link" href="#ref-5">5</a>]</sup>。</td>
+                <td>① 需人工提前备好标注数据与超参；② <strong>训好的模型不能下载带走</strong>（只能花钱挂在 Foundry 云端调）；③ 图像微调仅开放昂贵的 <code>gpt-4o / gpt-4.1</code>，训不了轻量视觉小模型 <sup class="cite-bracket">[<a class="cite-link" href="#ref-6">6</a>]</sup>。</td>
               </tr>
-              <tr data-cat="azure cv distill">
-                <td><strong><a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-image-models" target="_blank" rel="noopener">Azure ML AutoML for Images</a></strong></td>
-                <td><span class="badge badge-ga">Azure ML · SDK v2 GA</span></td>
-                <td><span class="cap-dot cap-strong">CV 小模型训练底座</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td><span class="cap-dot cap-partial">AutoMode 超参寻优</span></td>
-                <td>承接 Foundry 大模型生成的图像伪标签，直接训练 <code>ViT</code>、<code>SwinV2</code>、<code>DeiT</code>、<code>ResNet</code>、<code>MobileNetV2</code>、<code>YOLOv5</code>、<code>Deformable DETR</code> 并导出 ONNX，是苹果视觉分类蒸馏的必选拼图。</td>
+              <tr id="row-programmed-training">
+                <td><strong>Foundry Programmed Training</strong><br><span style="font-size:12px;color:var(--text-muted);">编程式训练（“自己写训练代码，借云端显卡算”）</span></td>
+                <td>让算法专家自定义特殊训练逻辑（无需自买多卡集群）</td>
+                <td>托管微调只能按官方写死的套路训；若算法专家想自己写特殊训练算法（如让大模型实时教小模型的蒸馏代码），可在本地写 Python 循环，每一步遥控借用云端 GPU 算梯度更新参数 <sup class="cite-bracket">[<a class="cite-link" href="#ref-10">10</a>, <a class="cite-link" href="#ref-11">11</a>]</sup>。</td>
+                <td>本质是给<strong>资深算法研究员手写底层训练代码</strong>用的“远程显卡接口”（受邀内测，且目前仅开放 <code>27B / 120B</code> 等中大型开源模型），普通业务研发团队根本无法直接使用。</td>
               </tr>
-              <tr data-cat="azure cv">
-                <td><strong><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview" target="_blank" rel="noopener">Azure Content Understanding</a></strong></td>
-                <td><span class="badge badge-ga">Foundry Tools · GA/Preview</span></td>
-                <td><span class="cap-dot cap-partial">多模态元数据抽取</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td><span class="cap-dot cap-partial">托管分析流水线</span></td>
-                <td>支持视频镜头分割与自定义 <code>fieldSchema</code> 分类；但内置视频采样约 <strong>1 FPS / 512×512</strong> 且不直接产出高精度检测框，精细外观质检需配合自定义高清抽帧代码。</td>
+              <tr>
+                <td><strong>Azure ML AutoML</strong><br><span style="font-size:12px;color:var(--text-muted);">Images / NLP / Tabular (GA)</span></td>
+                <td>在已标注表上搜参训轻量小模型</td>
+                <td>支持分类、检测与表格建模，自动比选 <code>ResNet / ViT / SwinV2 / YOLOv5 / LightGBM</code> 并<strong>原生导出几十 MB 的 <code>.onnx</code> 权重</strong>（旧版 Custom Vision 定于 2028.09 退役）<sup class="cite-bracket">[<a class="cite-link" href="#ref-8">8</a>, <a class="cite-link" href="#ref-9">9</a>]</sup>。</td>
+                <td><strong>强依赖人工预标注 <code>MLTable</code></strong>：听不懂自然语言业务需求，不会调大模型给无标数据做蒸馏打标，且与 Foundry 完全割裂。</td>
               </tr>
-              <tr data-cat="azure harness">
-                <td><strong><a href="https://learn.microsoft.com/en-us/agent-framework/journey/workflows" target="_blank" rel="noopener">Microsoft Agent Framework 1.0 + Hosted Agents</a></strong></td>
-                <td><span class="badge badge-ga">2026-04 GA</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td><span class="cap-dot cap-partial">支持动态加载 Skills</span></td>
-                <td><span class="cap-dot cap-strong">官方标准底座</span></td>
-                <td>接替已于 2026-12-01 退役的 Foundry Visual Workflows；融合 SK 与 AutoGen，支持确定性 Python 节点 + Agent 图编排，Hosted Agent 原生提供 <code>invocations_ws</code> 实时媒体流协议。</td>
+              <tr>
+                <td><strong>Foundry Agent Optimizer</strong><br><span style="font-size:12px;color:var(--text-muted);">配置层自动调优 (Preview)</span></td>
+                <td>根据评测集自动改写提示词配置</td>
+                <td>用 Eval Model 打分 + Optimization Model（如 GPT-5.x）自动优化 <code>instructions.md</code>、<code>SKILL.md</code>、工具描述与模型选型 <sup class="cite-bracket">[<a class="cite-link" href="#ref-12">12</a>]</sup>。</td>
+                <td><strong>不改模型权重、不缩小模型降本</strong>，且绝不编写数据预处理或多模型串联 Python 代码。</td>
               </tr>
-              <tr data-cat="msr distill harness">
-                <td><strong><a href="https://github.com/microsoft/RD-Agent" target="_blank" rel="noopener">Microsoft RD-Agent</a></strong></td>
-                <td><span class="badge badge-oss">MSR 开源研究</span></td>
-                <td><span class="cap-dot cap-partial">自主特征与模型训练</span></td>
-                <td><span class="cap-dot cap-strong">假设-实验闭环进化</span></td>
-                <td><span class="cap-dot cap-strong">原生自动写码调优</span></td>
-                <td>微软亚研院开源的自主数据科学研发 Agent：从任务描述与原始数据出发，自动提出假设、编写特征工程与小模型训练代码、运行评测并迭代进化，极适合作为构建态架构参考。</td>
+              <tr>
+                <td><strong>Hosted Agents / Workflows</strong><br><span style="font-size:12px;color:var(--text-muted);">Agent 运行时与编排框架</span></td>
+                <td>运行开发者写好的容器化 Agent</td>
+                <td>门户拖拽式 Workflows 已于 2026.12 退役，全面转向代码优先的 <code>Agent Framework 1.0</code> 与按会话缩容的 <code>Hosted Agents</code>（<code>0.25~16 vCPU</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-13">13</a>, <a class="cite-link" href="#ref-14">14</a>]</sup>。</td>
+                <td>属于运行基础设施而非自动构建器；且 Hosted Agent 沙箱<strong>纯 CPU 无 GPU</strong>，Foundry 也不支持将自定义 ResNet 等部署为模型端点。</td>
               </tr>
-              <tr data-cat="msr harness">
-                <td><strong><a href="https://github.com/microsoft/Trace" target="_blank" rel="noopener">Microsoft Trace (OptoPrime)</a></strong></td>
-                <td><span class="badge badge-oss">MSR 开源研究</span></td>
-                <td><span class="cap-dot cap-none">不改模型权重</span></td>
-                <td><span class="cap-dot cap-strong">执行图级自进化</span></td>
-                <td><span class="cap-dot cap-strong">可优化指定代码节点</span></td>
-                <td>类似 PyTorch Autograd 的追踪机制，捕获整个 Python 工作流有向执行图，利用 LLM 优化器（OptoPrime）根据终端反馈同时更新标记为可训练的 Prompt、超参乃至代码片段。</td>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box callout-amber" style="margin-bottom:14px;">
+          <strong>常见疑问澄清：旧版 Foundry 里的「一键 Distill（Stored Completions）」在 2026.10 下线，是不是说明蒸馏没价值？</strong>
+          恰恰相反。它下线的原因有两个：① <strong>底层日志架构升级</strong>——旧功能绑死在老版 <code>Chat Completions</code> 的 30 天服务端缓存上，官方已将其迁移至客户自有的 <code>Responses API + Agent Traces</code> <sup class="cite-bracket">[<a class="cite-link" href="#ref-1">1</a>]</sup>，并在 2026 年新推了 <code>Programmed Training KL 蒸馏</code> 与 Build 2026 <code>AgentTracesDistillation</code> 示例 <sup class="cite-bracket">[<a class="cite-link" href="#ref-11">11</a>, <a class="cite-link" href="#ref-15">15</a>]</sup>；② <strong>“脏日志盲训按钮”本身效果差</strong>——旧模式逼用户先花高价把大模型跑上线攒够日志，再把充满幻觉的原始日志不经去噪直接微调一次，既无法冷启动也保不住精度。旧按钮退场，恰恰说明<strong>蒸馏不能靠简单的日志转存，必须靠带去噪、验分与错题归因的自迭代闭环</strong>。
+        </div>
+
+        <div class="msr-box" id="msr-marla-box" style="margin-top:0;">
+          <h3>补充视角：微软研究院（MSRA）的最新研究积累 —— MARLA</h3>
+          <p>微软亚洲研究院（MSRA）近期提出了 <strong><a href="https://www.medrxiv.org/content/10.64898/2026.08.21.26361049v2.full.pdf" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">MARLA</a></strong>（<em>Medical AI Research Loop Agent</em>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-16">16</a>]</sup>：面向缺乏 AI 工程背景的领域专家，只需输入高层研究意图与多模态原始数据，系统即可自动生成结构化技术方案、按有向无环图（DAG）构建层级化子研发闭环，并在调度 Code Agent 训练与评测模型时<strong>自动监督进度、诊断修复异常（包括自动发现并修正数据泄漏）</strong>，最后将轨迹经验沉淀为可复用的 Skills 与代码模板。该工作直接验证了“从业务意图自动构建并监督多模态 AI 研发闭环”的技术可行性，目前尚未在 Foundry 产品化，恰好可作为我们通用蒸馏闭环的内部方法底座。</p>
+        </div>
+      </section>
+
+      <!-- 3. External Competitors -->
+      <section class="section-card" id="sec-competitors">
+        <h2 class="sec-heading">3. 外部核心竞品对标：6 款高相关度代表产品</h2>
+        <p class="sec-intro">聚焦与我们最接近的 6 款外部产品可以得出两个明确结论：<strong>第一，即便只看 V1「根据需求蒸馏单个小模型」，外部商业公司（如 Distil Labs、Databricks、AWS）已充分验证了企业付费意愿；第二，它们分别受限于纯文本数仓锁定、只给裸权重不写前后处理代码、或缺少多模型串联能力，留出了清晰的差异化窗口。</strong></p>
+
+        <div class="controls-bar">
+          <div class="tabs-row" id="compTabs">
+            <button class="filter-tab active" data-cat="all" type="button">全部核心竞品 (6)</button>
+            <button class="filter-tab" data-cat="cloud" type="button">数据与云巨头 (2)</button>
+            <button class="filter-tab" data-cat="distill" type="button">专有小模型蒸馏与打包 (2)</button>
+            <button class="filter-tab" data-cat="vision" type="button">视觉端到端 Agent (1)</button>
+            <button class="filter-tab" data-cat="harness" type="button">开源进化框架 (1)</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="action-btn" id="expandAllBtn">展开场景推演</button>
+            <button type="button" class="action-btn" id="collapseAllBtn">折叠详情</button>
+          </div>
+        </div>
+
+        <div class="comp-list" id="compList">
+          <article class="comp-card" data-cat="cloud">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-cloud">★ 头号商业标杆 · 2026 已 GA</span>
+                <h3 class="comp-title">1. Databricks Agent Bricks</h3>
+                <div class="comp-org">Databricks · 自动合成评测 + 迭代微调与提示优化平台</div>
+              </div>
+            </div>
+            <p class="comp-mech">用户描述任务并连接企业数据后，系统自动生成任务专属评测集与合成训练数据，在提示优化、小模型微调与奖励模型间自动寻优，官方实测在文档解析等任务上<strong>准确率超过旗舰大模型、推理成本降低最高 10 倍</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-17">17</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>直接证明“自动建评测 + 合成数据微调帮企业大幅压低推理成本”是极具爆发力的商业产品方向，而微软 Foundry 目前正好缺少这一层。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>仅支持文档抽取、知识问答等<strong>预设文本模板</strong>，不支持视频/图像与视觉小模型蒸馏；且强绑定 Databricks 数仓运行，无法导出独立 Docker 容器。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">可处理质检文本报表抽取，但无法摄入产线视频抽帧追踪，也无法导出端侧毫秒级视觉 ONNX 容器。</div>
+            </details>
+          </article>
+
+          <article class="comp-card" data-cat="distill">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-distill">★ V1 单模型蒸馏 1:1 直接对标</span>
+                <h3 class="comp-title">2. Distil Labs</h3>
+                <div class="comp-org">Distil Labs · 面向私有化交付的专有小模型蒸馏平台</div>
+              </div>
+            </div>
+            <p class="comp-mech">输入任务描述与少量种子样本/日志，由前沿 Teacher 自动扩增并过滤合成数据，30 分钟内微调出紧凑开源小模型（如 <code>Qwen3-1.7B</code>、<code>Llama3-3B</code> 或轻量视觉模型），在多项基准上追平甚至反超百亿级 Teacher，<strong>直接打包权重交由客户自托管运行</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-18">18</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>精准验证了我们 V1 的定位（按需求蒸馏单个小模型）以及“不绑云部署、直接交付给客户自备算力跑”的商业可行性。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>只交付<strong>孤立的单个模型权重</strong>：不支持原始视频接入与预处理代码自动生成，更不支持 V2 的多模型串联与代码级 Harness 进化。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">客户必须自己先写视频抽帧、苹果检测裁剪与后处理服务代码，把单果图片喂给它训完再自己封装上线。</div>
+            </details>
+          </article>
+
+          <article class="comp-card" data-cat="vision">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-vision">★ 视觉垂直领域头号对标</span>
+                <h3 class="comp-title">3. Roboflow Agent + Workflows (+ Evals)</h3>
+                <div class="comp-org">Roboflow · 视觉自动标注训练与边缘 Docker 部署平台</div>
+              </div>
+            </div>
+            <p class="comp-mech">接收自然语言与图像/视频，可自动发起预标注、训练轻量检测与分类模型、用 Workflow Evals 评估精度与延迟预算，并组装含裁剪（Dynamic Crop）的视觉流水线导出为本地 Docker 容器 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>打通了视觉任务的自然语言建流、模型训练与边缘容器交付，是视觉质检场景最直接的实测对照基线。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>局限于固定视觉算子块，<strong>不支持通用文本/工具 SLM 蒸馏与代码级复核进化</strong>；零样本预标注在细微瑕疵上噪声较大，且离线容器受企业版租约限制。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">可快速搭出检测+裁剪+分类流水线，但在轻微压伤与水滴反光等边界样本上缺异构裁判清洗与本地小语言模型复核。</div>
+            </details>
+          </article>
+
+          <article class="comp-card" data-cat="distill">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-distill">“一句意图直出模型工程包”交互标杆</span>
+                <h3 class="comp-title">4. Plexe AI (原 smolmodels)</h3>
+                <div class="comp-org">plexe-ai · Apache-2.0 开源 + 商业版</div>
+              </div>
+            </div>
+            <p class="comp-mech">输入一句自然语言意图与数据集，多智能体自动循环提出特征与模型假设、训练验证，最终输出包含<strong>权重、预处理管线与 <code>predictor</code> 入口</strong>的自包含可调用包 <sup class="cite-bracket">[<a class="cite-link" href="#ref-20">20</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>“从一句意图直接产出带前后处理代码的可运行工程包”对工程团队体验极佳。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>核心仅面向<strong>已有标签的结构化表格数据</strong>（XGBoost/LightGBM），不具备用多模态大模型给无标视频/文本做知识蒸馏的能力。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">只能处理人工提前提取好的苹果数值特征 CSV 表，无法直接处理原始视频与图像。</div>
+            </details>
+          </article>
+
+          <article class="comp-card" data-cat="cloud">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-cloud">公有云同侪标杆</span>
+                <h3 class="comp-title">5. Amazon Bedrock Model Distillation (+ AgentCore)</h3>
+                <div class="comp-org">AWS · 公有云托管 Teacher→Student 蒸馏服务 (GA)</div>
+              </div>
+            </div>
+            <p class="comp-mech">给定提示词或调用日志，平台自动调大模型生成响应并微调同家族 1B/3B 小模型（官方公布<strong>提速最高 5 倍、降本最高 75%</strong>），近期又支持 Agent 轨迹蒸馏 <sup class="cite-bracket">[<a class="cite-link" href="#ref-21">21</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>AWS 已将托管蒸馏降本作为云平台一级卖点（此外安全厂商 Rubrik 收购 Predibase 同样印证了企业对小模型降本的买单意愿）。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>仅限受限模型对的<strong>单步纯文本蒸馏</strong>，不支持视觉小模型与前后处理代码生成，且蒸馏权重锁死在 AWS 云端无法导出 Docker 容器。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">仅适用于纯文本问答或函数调用降本，无法覆盖视频与边缘视觉场景。</div>
+            </details>
+          </article>
+
+          <article class="comp-card" data-cat="harness">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-harness">开源算法底座标杆</span>
+                <h3 class="comp-title">6. Stanford DSPy (GEPA + BootstrapFinetune) &amp; AlphaEvolve / AFlow</h3>
+                <div class="comp-org">Stanford NLP / Google DeepMind / 开源社区</div>
+              </div>
+            </div>
+            <p class="comp-mech">DSPy 打通了提示词反思进化（<code>GEPA</code>）与大模型成功轨迹蒸馏小模型（<code>BootstrapFinetune</code>）；AlphaEvolve 与 AFlow 则通过进化搜索直接改写可执行 Python 工作流代码 <sup class="cite-bracket">[<a class="cite-link" href="#ref-22">22</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>从算法层面证明了“轨迹蒸馏小模型 + 搜索优化代码级 Harness”可以让廉价小模型追平甚至超越昂贵大模型。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>属于供算法专家写代码的底层框架，需人工预先写好数据管线、模块拓扑和评测函数，不是开箱即用的端到端产品。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">无法直接处理原始视频，但其编译与代码变异机制非常适合内化为我们闭环内部的优化算子。</div>
+            </details>
+          </article>
+        </div>
+
+        <h3 class="sub-sec-heading" id="sec-matrix" style="margin-top:28px;">表 3-1：内外部核心方案能力对比总表</h3>
+        <div class="matrix-toolbar">
+          <div class="tabs-row" id="matrixFilters">
+            <button class="mfilter-btn active" data-mgroup="all" type="button">全部对标 (8)</button>
+            <button class="mfilter-btn" data-mgroup="foundry" type="button">我们 vs 微软内部</button>
+            <button class="mfilter-btn" data-mgroup="cloud" type="button">数据/云巨头</button>
+            <button class="mfilter-btn" data-mgroup="distill" type="button">小模型蒸馏打包</button>
+            <button class="mfilter-btn" data-mgroup="vision" type="button">视觉 Agent</button>
+            <button class="mfilter-btn" data-mgroup="harness" type="button">开源框架</button>
+          </div>
+          <div class="legend-row">
+            <span class="cell-full">● 原生支持</span>
+            <span class="cell-partial">◐ 受限 / 半自动</span>
+            <span class="cell-none">○ 不支持</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>方案名称</th>
+                <th>理解需求定方案</th>
+                <th>无标数据自动打标去噪</th>
+                <th>蒸馏轻量小模型</th>
+                <th>错题归因自迭代</th>
+                <th>合成前后处理/串联代码</th>
+                <th>导出零锁定 Docker 容器</th>
+                <th>一句话边界总结</th>
               </tr>
-              <tr data-cat="msr harness">
-                <td><strong><a href="https://github.com/microsoft/PromptWizard" target="_blank" rel="noopener">Microsoft PromptWizard</a></strong></td>
-                <td><span class="badge badge-oss">MSR 开源研究</span></td>
-                <td><span class="cap-dot cap-partial">合成 Few-shot 示例</span></td>
-                <td><span class="cap-dot cap-strong">指令+示例联合进化</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td>通过自我批评（Critique-and-Refine）迭代演化任务指令与合成思维链 Few-shot 示例，在极少量标注数据下显著拉升 SLM 任务表现。</td>
+            </thead>
+            <tbody id="matrixBody">
+              <tr class="matrix-row matrix-row-target" data-mgroup="target">
+                <td class="prod-cell">★ 我们的产品 (V1→V2)</td>
+                <td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td>
+                <td class="note-cell">V1 单小模型蒸馏 → V2 多模型代码串联，直接交付自包含 Docker 包</td>
               </tr>
-              <tr data-cat="msr distill harness">
-                <td><strong><a href="https://github.com/microsoft/agent-lightning" target="_blank" rel="noopener">Microsoft Agent Lightning (v1.0)</a></strong></td>
-                <td><span class="badge badge-oss">MSR 开源研究</span></td>
-                <td><span class="cap-dot cap-strong">真实 Harness 轨迹 RL</span></td>
-                <td><span class="cap-dot cap-partial">基于网关拦截采样</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td>零侵入拦截任意现有 Agent 框架（Agent Framework / LangGraph）的真实运行轨迹，用强化学习（VERL）直接训练底层 SLM 策略权重以适应当前 Harness。</td>
+              <tr class="matrix-row matrix-row-foundry" data-mgroup="foundry">
+                <td class="prod-cell">微软内部：Foundry + AutoML</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td>
+                <td class="note-cell">与我们做的不是同一件事：局部服务可重用，但多处不适配小模型蒸馏与代码串联</td>
               </tr>
-              <tr data-cat="cv distill">
-                <td><strong><a href="https://github.com/autodistill/autodistill" target="_blank" rel="noopener">Roboflow Autodistill + Workflows</a></strong></td>
-                <td><span class="badge badge-comm">开源 + 商业托管</span></td>
-                <td><span class="cap-dot cap-strong">VLM → 小视觉模型</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td><span class="cap-dot cap-strong">视频流算子编排</span></td>
-                <td>与“苹果视频质检”最接近的行业垂直方案：用基础视觉模型（Florence-2 / Grounding DINO 等）自动打标并训练轻量 YOLO/分类模型，配合 Workflows 处理 RTSP/WebRTC 视频流（注意核查各插件与 YOLO 商业协议）。</td>
+              <tr class="matrix-row" data-mgroup="cloud">
+                <td class="prod-cell">1. Databricks Agent Bricks</td>
+                <td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">文本域自动建评测+微调降本 10x，但仅限预设文本模板且锁死自家数仓</td>
               </tr>
-              <tr data-cat="cv">
-                <td><strong><a href="https://github.com/landing-ai/vision-agent" target="_blank" rel="noopener">LandingAI VisionAgent</a></strong></td>
-                <td><span class="badge badge-retired">开源仓库已 Deprecated</span></td>
-                <td><span class="cap-dot cap-partial">调用基础视觉工具</span></td>
-                <td><span class="cap-dot cap-partial">自动生成单测修 Bug</span></td>
-                <td><span class="cap-dot cap-strong">经典视觉写码范式</span></td>
-                <td>输入“从视频检测某物”即可拆解规划、选择视觉模型、生成 Python 抽帧检测代码并自测修复；<strong>仓库现已标记弃用</strong>，不可直接做生产依赖，但其 Planner-Coder-Tester 设计极值得借鉴。</td>
+              <tr class="matrix-row" data-mgroup="distill">
+                <td class="prod-cell">2. Distil Labs</td>
+                <td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-full">●</td>
+                <td class="note-cell">30 分钟蒸馏并导出单点小模型权重，但不收视频、不写前后处理与多模型代码</td>
               </tr>
-              <tr data-cat="distill harness">
-                <td><strong><a href="https://github.com/stanfordnlp/dspy" target="_blank" rel="noopener">DSPy (GEPA + BootstrapFinetune)</a></strong></td>
-                <td><span class="badge badge-oss">Stanford 开源</span></td>
-                <td><span class="cap-dot cap-strong">BootstrapFinetune</span></td>
-                <td><span class="cap-dot cap-strong">GEPA / MIPROv2</span></td>
-                <td><span class="cap-dot cap-partial">声明式 Python 模块</span></td>
-                <td><strong>双模进化标杆：</strong><code>GEPA</code> 利用轨迹反思进化 SLM Harness 指令；<code>BootstrapFinetune</code> 则直接将多步大模型程序的成功轨迹自动蒸馏微调进学生小模型，完美契合本项目双路径设计。</td>
+              <tr class="matrix-row" data-mgroup="vision">
+                <td class="prod-cell">3. Roboflow Agent + Workflows</td>
+                <td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td>
+                <td class="note-cell">视觉流水线与边缘容器成熟，但受限固定视觉算子块，无通用 SLM 蒸馏与复核</td>
               </tr>
-              <tr data-cat="distill">
-                <td><strong><a href="https://www.distillabs.ai/docs/reference/platform/" target="_blank" rel="noopener">Distil Labs</a></strong></td>
-                <td><span class="badge badge-comm">商业平台</span></td>
-                <td><span class="cap-dot cap-strong">端到端 LLM→SLM</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td>专为“任务描述 + 少量种子数据 → Teacher 合成扩增 → 训练专属 SLM LoRA 适配器 → 师生对比评测”打造的商业平台（主要面向文本与结构化 Agent 任务）。</td>
+              <tr class="matrix-row" data-mgroup="distill">
+                <td class="prod-cell">4. Plexe AI</td>
+                <td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td>
+                <td class="note-cell">一句意图打包预测器体验好，但仅支持已标注表格数据，无多模态大模型蒸馏</td>
               </tr>
-              <tr data-cat="distill">
-                <td><strong><a href="https://github.com/plexe-ai/plexe" target="_blank" rel="noopener">Plexe (原 smolmodels 演进)</a></strong></td>
-                <td><span class="badge badge-oss">开源 + 托管版</span></td>
-                <td><span class="cap-dot cap-partial">支持小模型自动构建</span></td>
-                <td><span class="cap-dot cap-partial">多假设搜索迭代</span></td>
-                <td><span class="cap-dot cap-strong">自动生成推理包</span></td>
-                <td>输入自然语言意图与数据集，由多智能体循环提出特征与模型假设、编写训练与打包代码；当前主线主要针对<strong>结构化表格数据</strong>，原始视频需前置特征/视觉层转换。</td>
+              <tr class="matrix-row" data-mgroup="cloud">
+                <td class="prod-cell">5. AWS Bedrock Distillation</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">纯文本单步托管蒸馏降本 75%，无多模态与代码合成，权重锁死云端</td>
               </tr>
-              <tr data-cat="distill harness">
-                <td><strong><a href="https://github.com/Kiln-AI/Kiln" target="_blank" rel="noopener">Kiln AI</a> / <a href="https://docs.fireworks.ai/fine-tuning/training-api/cookbook/distillation" target="_blank" rel="noopener">Fireworks AI</a></strong></td>
-                <td><span class="badge badge-comm">开源工作台 / 商业云</span></td>
-                <td><span class="cap-dot cap-strong">合成数据 / KL 蒸馏</span></td>
-                <td><span class="cap-dot cap-partial">Kiln 内置提示优化</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td>Kiln 打通合成数据生成、评测与多云微调；Fireworks 提供在线 Logprob KL 蒸馏且是 Foundry Programmed Training 开源模型推理部署生态伙伴（注：旧版 OpenPipe 已于 2026-07 停服迁往 W&amp;B）。</td>
-              </tr>
-              <tr data-cat="harness">
-                <td><strong><a href="https://github.com/google-deepmind/alphaevolve" target="_blank" rel="noopener">AlphaEvolve</a> / <a href="https://github.com/algorithmicsuperintelligence/openevolve" target="_blank" rel="noopener">OpenEvolve</a> / <a href="https://github.com/FoundationAgents/MetaGPT/tree/main/examples/aflow" target="_blank" rel="noopener">AFlow</a></strong></td>
-                <td><span class="badge badge-oss">前沿代码进化开源</span></td>
-                <td><span class="cap-dot cap-none">无</span></td>
-                <td><span class="cap-dot cap-strong">进化搜索 Harness</span></td>
-                <td><span class="cap-dot cap-strong">MCTS / 遗传变异代码</span></td>
-                <td>将整个工作流代码或 Harness 视为可变异基因组，由大模型变异代码 + 确定性评估器打分筛选（MCTS 或进化种群），能自动发现超越人工手写的管线逻辑，但执行生成代码必须强沙盒隔离。</td>
+              <tr class="matrix-row" data-mgroup="harness">
+                <td class="prod-cell">6. DSPy / AlphaEvolve / AFlow</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td>
+                <td class="note-cell">算法层证明轨迹蒸馏与代码搜索有效，但需算法工程师手写管线与评测集</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- Section 4: Worked Apple Video Case Study -->
-      <section class="section-card" id="apple-blueprint">
-        <div class="section-header">
-          <div class="section-eyebrow">End-to-End Worked Blueprint</div>
-          <h2>4. 实战落地蓝图：以“从视频中检测苹果质量”为例</h2>
-          <p>演示你的自主构建 Agent 如何接收用户的原始苹果视频与质检标准描述，在 Azure Foundry + Azure ML 体系内分五步自主构建、蒸馏、进化并交付生产服务。</p>
+      <!-- 4. Our Product Design -->
+      <section class="section-card" id="sec-our-product">
+        <h2 class="sec-heading">4. 我们的产品设计：边界思考、自迭代闭环与内部差异化</h2>
+        <p class="sec-intro">在动手设计系统架构前，不妨先抛出两个决定产品走向的基本问题——把不同选项放在真实业务场景里推演一遍，产品边界会自然浮现出来。</p>
+
+        <h3 class="sub-sec-heading" style="margin-top:6px;">4.1 从“我们的产出是什么”出发：面向谁？怎么交付？</h3>
+        <div class="callout-box" style="margin-bottom:16px;border-left-color:var(--accent);background:var(--accent-soft);">
+          <strong>先看我们的核心产出是什么</strong>
+          围绕用户的具体业务需求，系统在后台蒸馏训练出的核心资产是 <strong>单个视觉小模型或小语言模型 SLM（可附带前后处理 Harness）</strong>，在复杂任务下甚至会扩展为 <strong>多个专有模型以及将它们串联起来的代码级 Harness</strong>——比如在苹果质检的例子里，面对复杂背景视频，往往需要<strong>先调用一个分割模型把单颗苹果精准抠出来，再调用一个分类模型判别瑕疵等级</strong>（边界疑难样本还可继续串联轻量多模态 SLM 复核）。看清这一核心产出后，下面两个问题就变得非常具体：
         </div>
 
-        <div class="stepper">
+        <div class="moat-grid" style="margin-bottom:22px;">
+          <div class="moat-card" style="border-top:3px solid var(--accent);">
+            <div class="moat-num" style="color:var(--accent);">问题 1 · 这样的产出适合面向哪类用户？</div>
+            <h3 class="moat-title">是工程师与企业团队，还是普通 C 端客户？</h3>
+            <p class="moat-desc">顺着上面的产出形态去想两类用户的真实使用场景：<br>• <strong>如果给到普通 C 端客户</strong>：一方面个人日常多是低频零散问答，本来就没有百万次调用的降本痛点；另一方面，<strong>即便把训好的视觉模型、SLM 或“分割+分类”串联代码交到 C 端用户手里，他们也很难在本地跑起来或直接用进日常场景里</strong>；<br>• <strong>如果面向企业与工程师团队</strong>：他们既有高频重复业务（对成本、延迟与数据不出内网高度敏感），团队里又有懂 Docker / API 集成的工程人力——缺的恰恰是把无标数据蒸馏成这套模型与 Harness 的算法能力，拿到标准工程产物就能直接嵌入产线或后台系统。</p>
+          </div>
+
+          <div class="moat-card" id="question-2-card" style="border-top:3px solid var(--rose);">
+            <div class="moat-num" style="color:var(--rose);">问题 2 · 这套模型与 Harness 怎么交付？要不要带线上 Deploy？</div>
+            <h3 class="moat-title">代管部署看似省事，但账单怎么算？非标产物出问题怎么定 Support？</h3>
+            <p class="moat-desc">也许有人会问：“既然直接拿模型有门槛，由 Agent 连线上服务一起帮用户 Deploy 好行不行？”但往深处推演会撞上三个现实难题：<br>• <strong>计费黑盒风险</strong>：用户并不知道 Agent 在后台 deploy 了什么东西——万一拉起无法缩容到 0 的常驻 GPU 节点，空转一个月烧掉数千美金，非预期账单算谁的？<br>• <strong>产物千人千面，无法界定生产 Support</strong>：不同于固定代码的传统云服务，<strong>连我们自己事先也不知道 Agent 针对每个场景最终会生成怎样的模型组合与串联代码</strong>——一旦线上服务出问题，根本没法制定标准化的生产环境技术支持（Support）边界与 SLA；<br>• <strong>故障维护权责模糊</strong>：服务半夜挂了或内存溢出时，用户面对黑盒部署无从下手，平台也难以替成千上万套结构各异的定制服务做 7×24 兜底排障。</p>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:140px;">交付路径权衡</th>
+                <th>路径 A：带线上部署（Managed Deploy）</th>
+                <th style="background:var(--emerald-soft);">路径 B：不带部署，交付自包含工程产物（Artifact-Only）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>计费与生产 Support</strong></td>
+                <td>持续产生在线算力费用；且因每个场景由 Agent 生成的模型与代码各异，难以界定统一的生产 Support 范围与故障归属</td>
+                <td style="background:var(--emerald-soft);"><strong>构建完即交接</strong>：仅消耗一次性可控构建成本；交付白盒源码与标准容器后，企业工程师可审查逻辑并纳入自有监控与运维体系</td>
+              </tr>
+              <tr>
+                <td><strong>硬件与内网适配</strong></td>
+                <td>受限于云端托管形态（如 Foundry Hosted Agent 无 GPU；Azure ML 在线端点不支持缩容到 0）<sup class="cite-bracket">[<a class="cite-link" href="#ref-14">14</a>]</sup></td>
+                <td style="background:var(--emerald-soft);"><strong>运行环境可自由选择</strong>：无论是客户自有的 CPU 机、单张 T4 显卡还是工厂断网边缘机，均可直接运行且生产数据不出内网</td>
+              </tr>
+              <tr>
+                <td><strong>对应的交付形态</strong></td>
+                <td>云端 HTTPS / WebSocket 调用地址</td>
+                <td style="background:var(--emerald-soft);"><strong>预构建自包含 Docker 镜像 + 同源白盒源码目录与验收报告</strong><br><span style="font-size:12.5px;color:var(--text-secondary);">（相比单给裸权重易因前后处理不一致掉点、单给 Python 包易遇环境依赖冲突，容器镜像开箱即跑，附同源源码又兼顾了企业安全审计与二次修改）</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-container" style="margin-bottom:26px;">
+          <div class="code-bar">
+            <span>交付给企业工程师的标准产物结构（V1 装单个小模型，V2 原地扩展多模型串联）</span>
+            <button class="copy-btn" onclick="copyCode(this)" type="button">复制结构</button>
+          </div>
+<pre><code># 主交付物：自包含 Docker 镜像（小模型权重已直接封入镜像内，无需额外部署模型服务）
+docker run --gpus all -p 8000:8000 scenario-distilled:v1       # 有 GPU 自动启用显卡加速
+docker run -p 8000:8000 scenario-distilled:v1                  # 无 GPU 自动降级为 CPU 推理
+docker run --network none --rm scenario-distilled:v1 --self-test  # 离线跑内置黄金集，当场核验准确率与延迟
+
+# 副交付物：生成该镜像的同源白盒工程目录（供安全扫描、ARM64 重编译或 Python 直接 import）
+scenario-distilled-package/
+├── Dockerfile &amp; server.py     # 标准 FastAPI 接口：POST /predict, GET /healthz, GET /openapi.json
+├── predictor.py               # 统一推理入口（配置 ["CUDAExecutionProvider", "CPUExecutionProvider"]）
+├── models/                    # V1：单个小模型权重（如 student.onnx 或量化开源 SLM）；V2：多模型目录
+├── harness/                   # 配套代码（V1：严格对齐的数据前后处理与校验；V2：多模型置信度分流与投票）
+├── eval_bundle/               # 独立留出的黄金测试集与自动化验分脚本
+└── SCORECARD.md               # 验收报告：相对旗舰大模型的准确率、单次成本降幅与推荐 CPU/显存规格</code></pre>
+        </div>
+
+        <h3 class="sub-sec-heading">4.2 项目总体架构：Autonomous Development Loop 与双模工具层</h3>
+        <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">我们要构建的核心是一个自带 <strong>Autonomous Development Loop（自治研发闭环）</strong> 的构建态 Agent——它在执行每一步实验时，<strong>合适的地方直接调用内部现成服务（Leverage），遇到现成服务不适配的环节则自主编写代码造工具（Write Own Tools）</strong>：</p>
+
+        <figure class="diagram-card" id="fig-project-concept">
+          <figcaption class="diagram-caption">图 1：项目总体概念图 —— 内置五步 Autonomous Development Loop 的 Agent（可重用已有工具，也可自主写代码造工具）</figcaption>
+          <svg viewBox="0 0 1120 430" class="diagram-svg" role="img" aria-label="图 1：项目总体概念图">
+            <defs>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
+              </marker>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--emerald)"></path>
+              </marker>
+              <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"></path>
+              </marker>
+              <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--violet)"></path>
+              </marker>
+            </defs>
+
+            <!-- User Input -->
+            <rect x="12" y="76" width="154" height="236" rx="12" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.5"></rect>
+            <text x="24" y="106" font-size="12.5" font-weight="800" fill="var(--accent)">用户输入</text>
+            <text x="24" y="136" font-size="10.9" fill="var(--text-main)">• 业务场景需求描述</text>
+            <text x="24" y="166" font-size="10.9" fill="var(--text-main)">• 原始未标注数据</text>
+            <text x="32" y="185" font-size="10.1" fill="var(--text-secondary)">(视频 / 图片 / 文本)</text>
+            <text x="24" y="216" font-size="10.9" fill="var(--text-main)">• 成本与延迟约束</text>
+            <text x="32" y="235" font-size="10.1" fill="var(--text-secondary)">(如 CPU 或单张 T4)</text>
+
+            <line x1="166" y1="194" x2="192" y2="194" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-blue)"></line>
+
+            <!-- Main Agent Container -->
+            <rect x="196" y="14" width="728" height="398" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>
+            <text x="216" y="40" font-size="13.5" font-weight="800" fill="var(--accent)">🤖 我们要构建的 Agent（Autonomous Task-Distillation Agent）</text>
+
+            <!-- Upper Box: Autonomous Development Loop (5 steps) -->
+            <rect x="212" y="54" width="696" height="162" rx="12" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="1.5"></rect>
+            <text x="226" y="77" font-size="12" font-weight="800" fill="var(--text-main)">↻ Autonomous Development Loop（自治研发闭环）</text>
+
+            <rect x="224" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
+            <text x="233" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">① 需求拆解规划</text>
+            <text x="233" y="128" font-size="9.7" fill="var(--text-secondary)">定打标规则、模型选型</text>
+            <text x="233" y="145" font-size="9.7" fill="var(--text-secondary)">与多模型串联拓扑</text>
+
+            <line x1="344" y1="127" x2="360" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+
+            <rect x="362" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
+            <text x="371" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">② 数据集构建</text>
+            <text x="371" y="128" font-size="9.6" fill="var(--text-secondary)">自动打标签与数据清洗</text>
+            <text x="371" y="145" font-size="9.6" fill="var(--text-secondary)">训练集与测试集切分</text>
+
+            <line x1="482" y1="127" x2="498" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+
+            <rect x="500" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
+            <text x="509" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">③ 蒸馏训练构建</text>
+            <text x="509" y="128" font-size="9.7" fill="var(--text-secondary)">配超参蒸馏小模型</text>
+            <text x="509" y="145" font-size="9.7" fill="var(--text-secondary)">写业务代码与Harness</text>
+
+            <line x1="620" y1="127" x2="636" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+
+            <rect x="638" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
+            <text x="647" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">④ 测试集评测</text>
+            <text x="647" y="128" font-size="9.6" fill="var(--text-secondary)">在独立测试集上实测</text>
+            <text x="647" y="145" font-size="9.6" fill="var(--text-secondary)">准确率、延迟与成本</text>
+
+            <line x1="758" y1="127" x2="774" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+
+            <rect x="776" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
+            <text x="785" y="109" font-size="10.8" font-weight="800" fill="var(--amber)">⑤ 错题诊断迭代</text>
+            <text x="785" y="128" font-size="9.7" fill="var(--text-secondary)">定位根因，回退调整</text>
+            <text x="785" y="145" font-size="9.7" fill="var(--text-secondary)">数据 / 模型 / 代码</text>
+
+            <path d="M 836 166 L 836 200 L 284 200 L 284 170" fill="none" stroke="var(--amber)" stroke-width="1.9" stroke-dasharray="5,4" marker-end="url(#arr-amber)"></path>
+            <text x="560" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--amber)">↻ 未达标则根据反馈回退至对应环节（补洗标注数据 / 换模型调超参 / 改 Harness 代码）</text>
+
+            <!-- Bidirectional Connectors to Tool Layer -->
+            <line x1="348" y1="220" x2="348" y2="254" stroke="var(--emerald)" stroke-width="2" marker-start="url(#arr-green)" marker-end="url(#arr-green)"></line>
+            <text x="360" y="241" font-size="10.3" font-weight="800" fill="var(--emerald)">仅窄场景按需借用 (Leverage)</text>
+
+            <line x1="680" y1="220" x2="680" y2="254" stroke="var(--violet)" stroke-width="2" marker-start="url(#arr-violet)" marker-end="url(#arr-violet)"></line>
+            <text x="692" y="241" font-size="10.3" font-weight="800" fill="var(--violet)">主力靠自主写代码实现 (Write Own)</text>
+
+            <!-- Lower Left: Leverage Existing Tools (with clear limits) -->
+            <rect x="212" y="258" width="334" height="138" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"></rect>
+            <text x="226" y="282" font-size="11.2" font-weight="800" fill="var(--emerald)">🔧 Leverage 已有底座与受限工具（窄场景可选）</text>
+            <text x="226" y="305" font-size="10.1" fill="var(--text-main)">• Foundry 旗舰大模型 API（离线当 Teacher / 裁判）</text>
+            <text x="226" y="327" font-size="10.1" fill="var(--text-main)">• 开源轻量模型基座（YOLO / SAM / ViT / Qwen / Phi）</text>
+            <text x="226" y="349" font-size="10.1" fill="var(--text-secondary)">• Content Understanding（限文档/单图，无框分割）</text>
+            <text x="226" y="371" font-size="10.1" fill="var(--text-secondary)">• AutoML / Evaluators（限简单模板/纯文本，多受限）</text>
+
+            <!-- Lower Right: Write Its Own Tools -->
+            <rect x="572" y="258" width="336" height="138" rx="10" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.5"></rect>
+            <text x="588" y="282" font-size="11.6" font-weight="800" fill="var(--violet)">🛠️ Write Own Tools（Agent 自写工具）</text>
+            <text x="588" y="305" font-size="10.4" fill="var(--text-main)">• 自写视频抽帧追踪、裁剪与框/分割打标工具</text>
+            <text x="588" y="327" font-size="10.4" fill="var(--text-main)">• 自写开源轻量 SLM / 视觉模型蒸馏训练脚本</text>
+            <text x="588" y="349" font-size="10.4" fill="var(--text-main)">• 自写前后处理与多模型串联 Harness 代码</text>
+            <text x="588" y="371" font-size="10.4" fill="var(--text-main)">• 自写防泄漏切分、定制评测与容器打包器</text>
+
+            <line x1="924" y1="194" x2="950" y2="194" stroke="var(--emerald)" stroke-width="2.2" marker-end="url(#arr-green)"></line>
+
+            <!-- Output -->
+            <rect x="954" y="76" width="154" height="236" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.6"></rect>
+            <text x="966" y="106" font-size="12.5" font-weight="800" fill="var(--emerald)">收敛后产出</text>
+            <text x="966" y="136" font-size="10.9" font-weight="700" fill="var(--text-main)">• V1：单个小模型</text>
+            <text x="974" y="154" font-size="9.9" fill="var(--text-secondary)">视觉模型或 SLM (+Harness)</text>
+            <text x="966" y="186" font-size="10.9" font-weight="700" fill="var(--text-main)">• V2：多模型串联</text>
+            <text x="974" y="204" font-size="9.9" fill="var(--text-secondary)">如：分割 + 分类 Harness</text>
+            <text x="966" y="236" font-size="10.9" font-weight="700" fill="var(--text-main)">• 交付封装：</text>
+            <text x="974" y="254" font-size="9.9" fill="var(--text-secondary)">自包含 Docker 镜像</text>
+            <text x="974" y="272" font-size="9.9" fill="var(--text-secondary)">+ 白盒源码与验收单</text>
+          </svg>
+        </figure>
+
+        <div class="term-axis-grid" style="margin-bottom:24px;">
+          <div class="term-axis-card term-axis-weight">
+            <div class="term-axis-tag">难点 1 · 数据集构建（打标去噪与防泄漏切分）</div>
+            <h3 class="term-axis-title">避免“脏标签训歪”与“测试集虚高”</h3>
+            <p class="term-axis-desc">大模型自动打标签后引入低温裁判筛除模糊噪声样本；并在切分训练集与测试集时按视频批次或实体 ID 物理隔离，防止相邻帧混入测试集造成分数虚高。</p>
+          </div>
+          <div class="term-axis-card term-axis-loop">
+            <div class="term-axis-tag">难点 2 · 重用工具与自写工具协同</div>
+            <h3 class="term-axis-title">现成服务不够用时，自主写代码补位</h3>
+            <p class="term-axis-desc">适配场景直接调用内部服务省工时；遇到精细抽帧、开源轻量 SLM 蒸馏或“分割+分类”串联等不适配场景，Agent 在隔离沙箱中自主编写、单测并运行专属工具代码。</p>
+          </div>
+          <div class="term-axis-card term-axis-harness">
+            <div class="term-axis-tag">难点 3 · 错题根因归因与跨层迭代</div>
+            <h3 class="term-axis-title">看懂为什么不准，精准回退修正</h3>
+            <p class="term-axis-desc">测试集评测未达标时，自动区分根因是“预处理把细节裁丢了”“伪标签有噪声”还是“单小模型容量见顶需升级为多模型串联 Harness”，针对病灶开启下一轮实验。</p>
+          </div>
+        </div>
+
+        <h3 class="sub-sec-heading">4.3 逐项审视五步闭环：内部已有服务能不能直接拿来用？</h3>
+        <p style="margin:0 0 12px;color:var(--text-secondary);font-size:14px;">逐一对照图 1 的五个步骤可以得出一个非常明确的结论：<strong>没有任何一步能直接把内部现成功能当成开箱即用的模块顶上去</strong>——第 ①、⑤ 步内部完全空白；第 ②、③、④ 步即使在极窄子场景下能借调个别底层 API，也必须靠 Agent 自主编写外围脚本与主力工具才能跑通：</p>
+        <div class="table-wrap" id="table-internal-relation">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:135px;">闭环步骤（图 1）</th>
+                <th style="min-width:140px;">内部名字相近的功能</th>
+                <th style="min-width:122px;">能否直接用？</th>
+                <th>⚠ 具体局限（为什么不能直接拿来用）</th>
+                <th style="min-width:215px;">🛠️ 我们的实际方案</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>① 需求拆解规划</strong></td>
+                <td><span style="color:var(--text-muted);">无对应功能服务</span></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（完全空白）</span></td>
+                <td>内部没有任何服务能把一句模糊业务需求自动转化为打标规则、小模型选型、超参方案与多模型串联拓扑。</td>
+                <td>由 Agent 自主完成任务拆解、技术路线规划与串联拓扑设计。</td>
+              </tr>
+              <tr>
+                <td><strong>② 数据集构建</strong><br><span style="font-size:12px;color:var(--text-muted);">（打标签 + 训练/测试集切分）</span></td>
+                <td><code>Foundry Data Gen</code><br><code>Content Understanding</code></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅窄场景可局部借调底层 API）</span></td>
+                <td>• <strong>Data Gen</strong>：只能从文本文档凭空生问答，<strong>根本不能给用户手里的真实无标数据打标</strong>；<br>• <strong>Content Understanding</strong>：需手配 Schema、<strong>无检测框/分割掩码</strong>、视频强压 <code>1FPS / 512²</code>，且<strong>完全不做脏标签清洗和训练/测试集防泄漏切分</strong>。</td>
+                <td>主力由 Agent <strong>自写视频抽帧裁剪、框/分割打标、低温裁判去噪与防泄漏切分工具</strong>（仅简单文档/单图提取可按需借调底层接口）。</td>
+              </tr>
+              <tr>
+                <td><strong>③ 蒸馏训练构建</strong></td>
+                <td><code>Foundry 微调 / 编程训练</code><br><code>Azure ML AutoML</code><br><code>Agent Optimizer</code></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（Foundry 锁权重不可用；AutoML 仅限窄模板）</span></td>
+                <td>• <strong>Foundry 微调/编程训练</strong>：主攻 20B–120B 大模型，不支持视觉小模型与极轻 SLM，且<strong>微调权重锁死云端禁止导出</strong>（装不进交付容器）；<br>• <strong>AutoML</strong>：黑盒老模板，<strong>不支持现代开源轻量 SLM（如 Qwen/Phi）蒸馏与软标签蒸馏损失</strong>；<br>• <strong>Agent Optimizer</strong>：<strong>只改静态 Prompt 文本</strong>，不会写前后处理或多模型串联 Python 代码。</td>
+                <td>主力由 Agent <strong>自写开源轻量小模型蒸馏训练脚本、自动调参逻辑、前后处理与多模型串联（如分割+分类）Harness 及 Docker 打包器</strong>。</td>
+              </tr>
+              <tr>
+                <td><strong>④ 测试集评测</strong></td>
+                <td><code>Foundry Evaluators</code></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅限纯文本对话指标）</span></td>
+                <td>仅面向云端大模型对话/RAG 文本打分（如相关性、流畅度），<strong>测不了视觉检测/分割指标（IoU/mAP）、多模型串联精确率、本地容器毫秒级延迟与单次推理成本</strong>。</td>
+                <td>主力由 Agent <strong>自写面向具体业务指标、端到端延迟与推理成本的离线沙箱评测脚本</strong>（仅纯文本问答可参考内置评分器）。</td>
+              </tr>
+              <tr>
+                <td><strong>⑤ 错题诊断迭代</strong></td>
+                <td><span style="color:var(--text-muted);">无对应功能服务</span></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（完全空白）</span></td>
+                <td>内部所有模块均为“单向跑一次即停”，既不会分析测试集错题根因，更无法跨环节自动回退重洗数据、换模型或改代码。</td>
+                <td>完全自建<strong>错题根因归因与多轮迭代调度引擎</strong>，自动闭环推进直至达标。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Apple Quality Case Study & Cost Math -->
+      <section class="section-card" id="sec-apple-walkthrough">
+        <h2 class="sec-heading">5. 实例推演与成本算账：以「视频苹果质量检测」为例</h2>
+        <p class="sec-intro">假设企业工程师输入几段产线苹果视频和一句需求“检测苹果外观质量等级”，以下按第 4 章的<strong>五步自治闭环</strong>展示完整落地过程与月度账单对比：</p>
+
+        <div class="stepper" id="apple-five-steps">
           <div class="step-box">
             <div class="step-num">1</div>
             <div class="step-body">
-              <h3>需求解析与高清视频抽帧/追踪代码自动生成（规避 1 FPS 采样陷阱）</h3>
-              <p>
-                Meta-Builder Agent（运行在 Foundry Managed Harness `microsoft_copilot_preview` 下）读取用户上传的视频样本后，在 Code Interpreter 沙盒中编写 OpenCV 预处理脚本：① 计算拉普拉斯方差剔除运动模糊帧；② 检测前景果体并按追踪 ID（如 ByteTrack / 质心 IoU）为每颗经过镜头的苹果截取多角度高清 ROI 图像；③ <strong>强制按“视频文件 ID”做训练/验证/测试分组隔离</strong>，防止同一颗苹果的相邻帧同时混入训练集与评测集导致虚高。
-              </p>
+              <h4>① 需求拆解规划</h4>
+              <p>识别输入为普通可见光 RGB 视频，自动划定物理边界（仅判别表皮压伤、腐斑、黑星病等可见瑕疵，排除需近红外光谱 NIR 的内部霉心与糖度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>），并规划打标 Schema（<code>Extra / Class_I / Reject</code>）、候选轻量视觉骨干及单模型/多模型串联方案。</p>
             </div>
           </div>
-
           <div class="step-box">
             <div class="step-num">2</div>
             <div class="step-body">
-              <h3>Teacher VLM 结构化伪标注 + LLM Judge 一致性质检 + 少量人工黄金集锚定</h3>
-              <p>
-                ① 先抽取 50–100 颗跨视频代表性苹果图像交由用户快速确认（或导入已有标签），冻结为不可触碰的 <strong>Gold Holdout 测试集</strong>；② 其余数千张未标注果体图由 Agent 并发调用 Foundry <code>gpt-4.1</code>（设 <code>detail: "high"</code>），按严格 JSON Schema 输出外观标签（如 <code>grade: Extra | Class_I | Reject</code>、<code>defects: [bruise, rot, scab, stem_puncture]</code> 及视觉依据描述）；③ 借鉴 <code>score_dataset.py</code>，对边界模糊或多次采样不一致的样本自动降权剔除，沉淀至 <code>.foundry/datasets/</code>。
-              </p>
+              <h4>② 数据集构建（打标签 + 训练/测试集切分）</h4>
+              <p>Agent 自写高清抽帧与单果追踪脚本（避开预置服务 <code>1FPS / 512²</code> 压缩漏检），调 Foundry <code>gpt-4.1 (detail:high)</code> 批量打标并由低温裁判剔除模糊脏样本；同时<strong>严格按“视频批次 + 单果追踪 ID”防泄漏切分训练集与独立测试集</strong>，防止相邻帧混入测试集虚高分数。</p>
             </div>
           </div>
-
           <div class="step-box">
             <div class="step-num">3</div>
             <div class="step-body">
-              <h3>双路小模型蒸馏：Azure ML 视觉分类小模型 + Foundry 决策/报告小模型</h3>
-              <p>
-                自主 Agent 根据任务形态选择单路或双路蒸馏：<br />
-                • <strong>毫秒级视觉分类主干（必选）：</strong>将清洗后的图片与伪标签封装为 <code>MLTable</code>，调用 Azure ML Python SDK v2 <code>automl.image_classification_multilabel()</code> 自动训练并比选 <code>microsoft/swinv2-base</code>、<code>google/vit-base-patch16-224</code> 与 <code>resnet34</code>，挑选在黄金测试集 F1 最高且延迟达标的模型导出为 <strong>ONNX</strong>。<br />
-                • <strong>分级归因与异常处置 SLM（可选）：</strong>若下游还需综合多帧视觉置信度、批次抽检率与冷库出入库规则生成质检报告或调用 ERP 接口，Agent 将 <code>gpt-5.4</code> Teacher 在该决策环节的成功轨迹通过 Foundry Managed SFT 蒸馏至 <strong><code>gpt-4.1-nano</code></strong>。
-              </p>
+              <h4>③ 蒸馏训练构建（训小模型 + 写业务/Harness 代码）</h4>
+              <p><strong>V1 单模型（带预处理 Harness）：</strong>背景干净时，Agent 自动选型配超参，将蒸馏训练出的紧凑 <code>ResNet-34 / ViT</code> 导出为几十 MB 的 <code>.onnx</code> 并生成前后处理代码。<br><strong>V2 多模型串联 Harness：</strong>背景杂乱时，自动生成<strong>“轻量分割模型精准抠出单果 + 蒸馏分类模型判级”</strong>（低置信疑难果再交轻量多模态 SLM 复核）的串联代码并封入 Docker。</p>
             </div>
           </div>
-
           <div class="step-box">
             <div class="step-num">4</div>
             <div class="step-body">
-              <h3>SLM Harness 自我进化：优化分级规则 SKILL.md、工具签名与置信度级联阈值</h3>
-              <p>
-                针对目标运行时服务中的 SLM 决策节点，Meta-Builder 自动脚手架生成 <code>.agent_configs/baseline/</code>（包含质检判定标准 <code>skills/apple-grading-rubric/SKILL.md</code>、工具定义 <code>tools.json</code> 与 <code>instructions.md</code>）及 <code>eval.yaml</code>，调用 <code>azd ai agent optimize --optimize-model gpt-5.4</code>。优化器根据黄金集错题自动修正边界判定措辞（例如区分“果窝自然锈斑”与“病虫害黑星病”的核查规则），并在 <code>model_search_space</code> 中验证蒸馏后 <code>gpt-4.1-nano</code> 能否替代更昂贵的模型。
-              </p>
+              <h4>④ 测试集评测</h4>
+              <p>在离线隔离沙箱中运行构建好的容器，在独立测试集上实测分级准确率、细微压伤召回率、单果毫秒级推理延迟以及目标 CPU / T4 硬件开销。</p>
             </div>
           </div>
-
           <div class="step-box">
             <div class="step-num">5</div>
             <div class="step-body">
-              <h3>工作流服务打包上线与线上持续自进化飞轮</h3>
-              <p>
-                Agent 生成基于 <strong>Microsoft Agent Framework</strong> 的生产容器代码：视频流经 <code>invocations_ws</code>（或批处理 <code>invocations</code>）进入 <strong>Foundry Hosted Agent</strong> → 内存加载 ONNX <code>ViT/SwinV2</code> 对每颗苹果毫秒级打分 → 95% 高置信度样本直接由确定性 Python 代码汇总输出；仅 5% 边缘疑难果自动截取多角度拼图交由进化后 Harness 加持的小模型复核。同时配置 <strong>Continuous Eval + Foundry Routine（<code>azd ai routine</code>）</strong>，每周自动回收低置信度样本触发增量重训。
-              </p>
+              <h4>⑤ 错题诊断迭代</h4>
+              <p>若测试集暴露“水滴反光易误判为轻微压伤”或边缘背景干扰，Agent 自动定位根因并回退至第 ② 或 ③ 步——针对性补洗反光负样本重训，或将单分类模型升级为“分割+分类”串联 Harness 进入下一轮循环，达标后输出 Docker 镜像与验收报告。</p>
             </div>
           </div>
         </div>
 
-        <!-- Switchable Code / Config Blueprints -->
         <div class="tabs-nav" data-tab-group="code">
-          <button class="tab-btn active" data-tab-target="c-azureyaml" type="button">1. azure.yaml (构建态 + 运行态 + 定时进化)</button>
-          <button class="tab-btn" data-tab-target="c-evalyaml" type="button">2. eval.yaml &amp; .agent_configs (Harness 进化)</button>
-          <button class="tab-btn" data-tab-target="c-distillpy" type="button">3. Teacher 伪标注与视觉蒸馏调度代码</button>
-          <button class="tab-btn" data-tab-target="c-runtimepy" type="button">4. 目标服务运行时 (ONNX + load_config 协同)</button>
+          <button class="tab-btn active" data-tab-target="c-distillpy" type="button">构建态：Agent 自写的打标切分与轻量视觉模型蒸馏导出脚本</button>
+          <button class="tab-btn" data-tab-target="c-dockerpy" type="button">交付物：封入自包含 Docker 镜像的推理服务代码（GPU/CPU 自动降级）</button>
         </div>
 
-        <div class="tab-panel active" id="c-azureyaml" data-tab-group="code">
+        <div class="tab-panel active" id="c-distillpy" data-tab-group="code">
           <div class="code-container">
             <div class="code-bar">
-              <span>azure.yaml — 声明 Managed Harness 构建智能体、实时流式质检 Hosted Agent 与定时自进化 Routine</span>
+              <span>build_loop/distill_apple_vision.py — 防泄漏切分、大模型高清打标与可导出 ONNX 小模型蒸馏</span>
               <button class="copy-btn" onclick="copyCode(this)" type="button">复制代码</button>
             </div>
-<pre><code>name: autonomous-apple-inspector
-services:
-  # 1. 构建态 Meta-Builder Agent：使用 Foundry 托管 Copilot Harness 自主写码、清洗数据与编排训练
-  builder-agent:
-    host: azure.ai.agent
-    kind: prompt
-    name: task-builder-agent
-    model: gpt-5.4
-    instructions: &gt;-
-      你是面向特定业务交付的自主工程 Agent。接收用户的视频/图像数据与需求后，
-      依次完成高清抽帧脚本编写、Teacher VLM 伪标签合成与质检、小模型蒸馏作业提交、
-      以及目标 Hosted Agent 代码与 .agent_configs 基线的生成和评测。
-    harness:
-      type: microsoft_copilot_preview
-    tools:
-      - type: code_interpreter
-      - type: microsoft_copilot_toolset_preview
-        defaultConfig:
-          enabled: false
-        configs:
-          - name: filesystem_read
-            enabled: true
-          - name: filesystem_write
-            enabled: true
-          - name: shell
-            enabled: true
-          - name: subagents
-            enabled: true
-
-  # 2. 运行态目标服务：承载生成的视频抽帧逻辑 + ONNX 视觉小模型 + 进化后 SLM Harness
-  apple-quality-service:
-    host: azure.ai.agent
-    kind: hosted
-    name: apple-quality-service
-    project: ./services/apple_inspector
-    protocols:
-      - protocol: invocations
-        version: 1.0.0
-      - protocol: invocations_ws   # GA 全双工 WebSocket，支持实时产线视频帧流输入
-        version: 1.0.0
-    container:
-      resources:
-        cpu: "2"
-        memory: 4Gi
-
-  # 3. 自进化定时触发器 (Preview)：每周自动唤醒构建态 Agent 聚合难例并评估是否重优/重训
-  weekly-evolution-routine:
-    host: azure.ai.routine
-    name: weekly-apple-harness-evolution</code></pre>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="c-evalyaml" data-tab-group="code">
-          <div class="code-container">
-            <div class="code-bar">
-              <span>services/apple_inspector/eval.yaml &amp; .agent_configs/baseline/metadata.yaml — 驱动 SLM Harness 自进化</span>
-              <button class="copy-btn" onclick="copyCode(this)" type="button">复制代码</button>
-            </div>
-<pre><code># --- 文件 1: .agent_configs/baseline/metadata.yaml ---
-model: ft-gpt-4-1-nano-apple-v1       # 已存在或蒸馏部署后的小模型部署名
-temperature: 0.1
-instruction_file: instructions.md     # Agent Optimizer 将自动重写优化此提示词
-skill_dir: skills                     # 自动发现/精炼 skills/apple-grading/SKILL.md
-tool_file: tools.json                 # 自动优化 OpenAI function calling 工具与参数描述
-
-# --- 文件 2: eval.yaml (供 `azd ai agent optimize` 读取) ---
-name: apple-inspector-harness-opt
-agent:
-  name: apple-quality-service
-  kind: hosted
-  version: "1"
-  model: ft-gpt-4-1-nano-apple-v1
-  config: .agent_configs/baseline/metadata.yaml
-dataset:
-  local_uri: .foundry/datasets/apple-quality-service-curated-v1.jsonl
-validation_dataset:
-  name: apple-gold-holdout
-  version: "v1"
-evaluators:
-  - builtin.task_adherence
-  - builtin.tool_call_accuracy
-  - name: apple_grade_exact_match
-    version: "1"
-    local_uri: .foundry/evaluators/apple_grade_exact_match-v1.json
-options:
-  eval_model: gpt-4.1-mini
-  optimization_model: GPT-5.4         # 必须在允许列表：GPT-5~5.5 / DeepSeek-V4-Pro / DeepSeek-V-3.2
-  max_candidates: 4
-  optimization_config:
-    model_search_space:               # 同时评估基线小模型、微调 nano 与 mini 的质量/成本帕累托前沿
-      - gpt-4.1-nano
-      - ft-gpt-4-1-nano-apple-v1
-      - gpt-4.1-mini</code></pre>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="c-distillpy" data-tab-group="code">
-          <div class="code-container">
-            <div class="code-bar">
-              <span>builder_pipelines/auto_label_and_distill_vision.py — Foundry VLM 伪标注 + Azure ML ViT/SwinV2 小模型蒸馏</span>
-              <button class="copy-btn" onclick="copyCode(this)" type="button">复制代码</button>
-            </div>
-<pre><code>"""构建态 Agent 自动生成的跨服务蒸馏脚本示意：Foundry GPT-4.1 打标 -> Azure ML AutoML 训练轻量 ViT/SwinV2"""
-import base64, json
+<pre><code>import base64, json, torch, timm
 from pathlib import Path
-from azure.identity import DefaultAzureCredential
-from azure.ai.ml import MLClient, Input, automl
-from azure.ai.ml.constants import AssetTypes
 
-LABEL_RUBRIC = """你是农产品外观分级专家。请仔细观察高清裁剪后的单颗苹果图像，仅依据可见外观输出 JSON：
-{"grade": "Extra|Class_I|Reject", "defects": ["bruise"|"rot"|"scab"|"puncture"], "confidence": 0.0~1.0, "evidence": "..."}"""
+RUBRIC = """请仅依据单颗苹果高清图像的外观输出 JSON：
+{"grade": "Extra|Class_I|Reject", "defects": ["bruise"|"rot"|"scab"|"puncture"], "confidence": 0.0~1.0}"""
 
-def label_crop_with_teacher(openai_client, img_path: Path, teacher_deployment: str = "gpt-4.1") -&gt; dict:
+def label_with_teacher(openai_client, img_path: Path, model: str = "gpt-4.1") -&gt; dict:
     b64 = base64.b64encode(img_path.read_bytes()).decode("utf-8")
     resp = openai_client.chat.completions.create(
-        model=teacher_deployment,
-        temperature=0.0,
-        response_format={"type": "json_object"},
+        model=model, temperature=0.0, response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": LABEL_RUBRIC},
+            {"role": "system", "content": RUBRIC},
             {"role": "user", "content": [
-                {"type": "text", "text": "请对该苹果样本进行外观质量分级："},
-                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}", "detail": "high"}}
-            ]}
+                {"type": "text", "text": "评估该苹果样本外观等级："},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}", "detail": "high"}},
+            ]},
         ],
     )
     return json.loads(resp.choices[0].message.content)
 
-def submit_compact_vision_distillation(ml_client: MLClient, train_mltable_path: str, val_mltable_path: str):
-    # 使用高置信度伪标签 (confidence >= 0.85) 训练轻量视觉 Transformer / CNN，验证集使用独立视频分组样本
-    job = automl.image_classification_multilabel(
-        compute="gpu-a10-cluster",
-        experiment_name="apple-quality-distilled-cv",
-        training_data=Input(type=AssetTypes.MLTABLE, path=train_mltable_path),
-        validation_data=Input(type=AssetTypes.MLTABLE, path=val_mltable_path),
-        target_column_name="defects",
-        primary_metric="iou",
-    )
-    # 显式限定搜索轻量/中量级视觉骨干（如 ViT-Small / ResNet34 / SwinV2），兼顾精度与毫秒级推理
-    job.set_limits(timeout_minutes=90, max_trials=8, max_concurrent_trials=2)
-    return ml_client.jobs.create_or_update(job)</code></pre>
+def export_distilled_student_onnx(trained_ckpt: str, out_onnx: str = "models/apple_resnet34_distilled.onnx"):
+    # Agent 自写轻量视觉骨干蒸馏后，直接导出零云端锁定的独立 .onnx 权重封入容器
+    model = timm.create_model("resnet34", pretrained=False, num_classes=3)
+    model.load_state_dict(torch.load(trained_ckpt, map_location="cpu"))
+    model.eval()
+    dummy = torch.randn(1, 3, 224, 224)
+    torch.onnx.export(model, dummy, out_onnx, input_names=["pixel_values"], output_names=["logits"], opset_version=17)</code></pre>
           </div>
         </div>
 
-        <div class="tab-panel" id="c-runtimepy" data-tab-group="code">
+        <div class="tab-panel" id="c-dockerpy" data-tab-group="code">
           <div class="code-container">
             <div class="code-bar">
-              <span>services/apple_inspector/main.py — 运行时代码控制流：ONNX 视觉小模型快筛 + 进化后 SLM Harness 边缘复核</span>
+              <span>apple-inspector-package/server.py — 封入交付 Docker 镜像内的自包含服务（零外部模型平台依赖）</span>
               <button class="copy-btn" onclick="copyCode(this)" type="button">复制代码</button>
             </div>
-<pre><code>"""由构建态 Agent 生成并部署在 Foundry Hosted Agent 内的混合推理工作流"""
-from pathlib import Path
+<pre><code>from fastapi import FastAPI, UploadFile
 import onnxruntime as ort
-from azure.identity import DefaultAzureCredential
-from azure.ai.agentserver.invocations import InvocationAgentServerHost
-from azure.ai.agentserver.optimization import load_config, load_skills_from_dir
+from harness.preprocess_tracker import extract_sharp_apple_crops, decode_grade
 
-# 1. 无默认参数加载 Agent Optimizer 进化后的配置 (.agent_configs/baseline 或候选集)
-opt_config = load_config()
-skills = load_skills_from_dir(Path(opt_config.skills_dir)) if opt_config.skills_dir else []
+app = FastAPI(title="Distilled Apple Inspector")
 
-# 2. 进程内加载蒸馏导出的轻量 ONNX 视觉分类模型 (毫秒级处理 95% 常规帧)
-ort_session = ort.InferenceSession("models/apple_vit_distilled.onnx")
-app = InvocationAgentServerHost()
+# 有 NVIDIA GPU 时自动启用 CUDA 加速，无 GPU 机器自动降级到 CPU 运行
+ort_session = ort.InferenceSession(
+    "models/apple_resnet34_distilled.onnx",
+    providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+)
 
-@app.ws_handler   # 暴露 wss://.../protocols/invocations_ws?api-version=v1 接收实时视频帧
-async def inspect_stream(websocket):
-    while True:
-        frame_bytes = await websocket.receive_bytes()
-        crops = extract_sharp_tracked_apples(frame_bytes)  # 生成的确定性 OpenCV 追踪与清晰度筛选函数
-        results = []
-        for track_id, crop_tensor, crop_b64 in crops:
-            probs = ort_session.run(None, {"pixel_values": crop_tensor})[0]
-            top_score = float(probs.max())
-            if top_score &gt;= 0.88:
-                # 快路径：纯蒸馏视觉小模型 + 确定性规则直接产出结果，零 LLM Token 消耗
-                results.append({"apple_id": track_id, "grade": decode_grade(probs), "source": "onnx-slm"})
-            else:
-                # 慢路径兜底：低置信度疑难果交由 Agent Optimizer 进化后的 SLM Harness 复核并记录难例 Trace
-                verdict = await slm_harness_review(
-                    model=opt_config.model,
-                    instructions=opt_config.compose_instructions(),
-                    crop_b64=crop_b64,
-                    onnx_prior=probs.tolist(),
-                )
-                results.append({"apple_id": track_id, **verdict, "source": "slm-harness-fallback"})
-        await websocket.send_json({"items": results})
+@app.post("/predict")
+async def predict_apples(video_or_image: UploadFile):
+    raw_bytes = await video_or_image.read()
+    crops = extract_sharp_apple_crops(raw_bytes)  # 闭环生成的清晰度过滤与单果裁剪代码
+    items = []
+    for apple_id, tensor in crops:
+        probs = ort_session.run(None, {"pixel_values": tensor})[0]
+        items.append({"apple_id": apple_id, "grade": decode_grade(probs), "confidence": float(probs.max())})
+    return {"items": items}</code></pre>
+          </div>
+        </div>
 
-app.run()</code></pre>
+        <h3 class="sub-sec-heading" id="sec-apple-cost" style="margin-top:26px;">表 5-1：月度持续运行成本对比（基准：1 条分拣线 · 月检 200 万颗苹果）</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);">按每秒 3 颗果 × 每天 8 小时 × 每月 25 天 ≈ <strong>200 万颗/月</strong>估算（一次性打标与训练费仅 <code>$20~$80</code>）。由于 Foundry 禁止用图片微调便宜的 <code>gpt-4.1-nano/mini</code>，不同路线的月度账单与效果差异悬殊：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>运行路线（月检 200 万颗果）</th>
+                <th>效果是否达标？</th>
+                <th>月度账单明细（按 Azure 公开单价）</th>
+                <th>每月总成本</th>
+                <th>选型结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="matrix-row-target">
+                <td class="prod-cell">★ 情况 1：蒸馏开源视觉小模型封入 Docker<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（<code>ResNet34 / ViT.onnx</code> + 裁剪代码）</span></td>
+                <td><strong>🟢 效果达标</strong><br><span style="font-size:12px;color:var(--text-secondary);">直接更新视觉权重，细微压伤判准率高</span></td>
+                <td>• <strong>0 Token 费</strong>；产线自有工控机：<strong><code>$0</code></strong><br>• 若租云机每天开 8h：4核 CPU 机 <code>$38</code>；T4 GPU 机 <code>$106</code></td>
+                <td><strong style="font-size:15px;color:var(--emerald);">$0 ～ $106 / 月</strong></td>
+                <td><strong>唯一既达标又便宜的方案</strong>（省 98%+，10~20ms 响应，支持完全断网）</td>
+              </tr>
+              <tr>
+                <td class="prod-cell">情况 2A：调云端闭源视觉微调 API<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（被迫微调大模型 <code>gpt-4.1</code>）</span></td>
+                <td><strong>🟢 效果达标</strong><br><span style="font-size:12px;color:var(--text-secondary);">经图像 SFT 微调</span></td>
+                <td>• 微调模型固定开机托管费：<code>$1.70/h × 730h = $1,241</code><br>• 200 万次视觉 Token 费（<code>$2/$8</code> 每百万）：<code>$4,800</code></td>
+                <td><strong style="font-size:15px;color:var(--rose);">~$6,040 / 月</strong></td>
+                <td><strong>🔴 成本过高淘汰</strong>：贵出 50 倍以上，且公网秒级延迟跟不上产线节拍</td>
+              </tr>
+              <tr>
+                <td class="prod-cell">情况 2B：调云端便宜小模型原版 API<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（不微调权重，仅改 Prompt 调原版 <code>gpt-4.1-nano</code>）</span></td>
+                <td><strong style="color:var(--rose);">🔴 效果不达标（淘汰）</strong><br><span style="font-size:12px;color:var(--text-secondary);">官方禁做图片微调，仅靠文字提示分不清反光与轻微压伤</span></td>
+                <td>• 无托管费；200 万次 <code>nano</code> Token 费 <code>~$240</code> + 轻量容器 <code>$25</code></td>
+                <td><strong style="font-size:15px;color:var(--amber);">~$265 / 月</strong><br><span style="font-size:12px;color:var(--rose);">（精度不过关）</span></td>
+                <td><strong>🔴 效果不达标，不可单独做主干</strong>（仅适合在 V2 给 5% 疑难果做辅助复核，月增 <code>~$12</code>）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Roadmap -->
+      <section class="section-card" id="sec-moats">
+        <h2 class="sec-heading">6. 分阶段演进路线图</h2>
+        <p class="sec-intro">围绕“先做透单小模型自动蒸馏，再扩展多模型代码级串联”的节奏，建议分三阶段推进落地验证：</p>
+
+        <div class="roadmap-grid">
+          <div class="roadmap-card">
+            <div class="roadmap-phase">PHASE 1 · V1 单小模型闭环 MVP（2–3 周）</div>
+            <h4>跑通「需求 → 蒸馏单个小模型 → Docker」</h4>
+            <p>打通大模型打标 + 低温裁判清洗 + 调用 Azure ML 训紧凑视觉 <code>.onnx</code>（或轻量开源 SLM），自动连同前后处理代码封装为带 <code>--self-test</code> 与验收单的 Docker 镜像。</p>
+          </div>
+          <div class="roadmap-card">
+            <div class="roadmap-phase">PHASE 2 · 错题归因与多模型串联（3–5 周）</div>
+            <h4>加入逆向病灶归因与 V2 代码级 Harness</h4>
+            <p>支持评测不达标时自动诊断根因并迭代重训；对单模型容量见顶的复杂任务，自动合成“分割+分类”或“快筛小模型+疑难复核 SLM”多模型串联代码。</p>
+          </div>
+          <div class="roadmap-card">
+            <div class="roadmap-phase">PHASE 3 · 典型场景实测对标（持续）</div>
+            <h4>同硬件横向实测准确率、成本与工时</h4>
+            <p>在视觉质检与单据结构化抽取两类代表场景上，同基准实测对比直接调旗舰大模型、Roboflow / Distil Labs 与我方导出容器的实际效果与成本。</p>
           </div>
         </div>
       </section>
 
-      <!-- Section 5: Engineering Guardrails & Roadmap -->
-      <section class="section-card" id="guardrails">
-        <div class="section-header">
-          <div class="section-eyebrow">Engineering Redlines &amp; Roadmap</div>
-          <h2>5. 六大工程红线与分阶段建设路线图</h2>
-          <p>构建“自己写数据、自己训小模型、自己改代码”的自主系统时，最危险的故障不是报错停止，而是<strong>误差自我放大（Self-Reinforcing Hallucination）</strong>。</p>
-        </div>
+      <!-- Open Questions (Standalone section between 6 and 7) -->
+      <section class="section-card" id="sec-open-questions">
+        <h2 class="sec-heading">Open Questions：待讨论拍板的开放问题</h2>
+        <p class="sec-intro" style="margin-bottom:14px;">以下问题直接决定产品宿主入口与用户原始敏感数据的接触边界，留作立项评审讨论：</p>
 
-        <div class="guardrail-grid">
-          <div class="guardrail-card">
-            <h4>红线 1：严禁 Teacher 既出考题又当唯一终审裁判</h4>
-            <p>如果训练集和评测集都由同一个 LLM 伪标注生成，蒸馏出的小模型只会完美复刻大模型的系统性盲区。必须保留一批<strong>人工核验的独立黄金测试集</strong>，且视频数据必须按<strong>视频源/果园批次分组切分</strong>，杜绝相邻帧泄漏。</p>
-          </div>
-          <div class="guardrail-card">
-            <h4>红线 2：认清 Foundry 视觉微调的模型体积边界</h4>
-            <p>SFT 不会缩小模型参数量。Foundry 视觉 SFT 仅支持 <code>gpt-4o</code> 和 <code>gpt-4.1</code>，且会自动剔除含人脸图像。要获得真正低延迟视觉分类器，应走“Foundry VLM 标数据 + Azure ML 训 ViT/ResNet/YOLO + ONNX”路线。</p>
-          </div>
-          <div class="guardrail-card">
-            <h4>红线 3：工业视频质检切勿直连低频低分采样</h4>
-            <p>托管多模态服务（如 Content Understanding 视频预置分析）默认约 1 FPS、512×512 采样，极易漏掉细微腐斑或滚动背面的瑕疵。必须由 Agent 编写显式高清抽帧、单果裁剪与多帧聚合逻辑。</p>
-          </div>
-          <div class="guardrail-card">
-            <h4>红线 4：生成代码与进化评测必须强制沙盒隔离</h4>
-            <p>无论是借鉴 ADAS / RD-Agent 让模型写训练与抽帧代码，还是运行 Foundry Agent Optimizer 批量跑评测，都必须隔离外部写操作 API 与宿主机文件系统，执行后采用 <code>azd ai agent optimize apply</code> 经变更审查再上线。</p>
-          </div>
-          <div class="guardrail-card">
-            <h4>红线 5：优先进化 Harness 与确定性代码，再做蒸馏</h4>
-            <p>先用确定性代码解决图像裁剪/去重，再用 Agent Optimizer（或 DSPy GEPA）进化 <code>SKILL.md</code> 与工具签名；只有当 SLM 推理精度遇到硬天花板或高频调用延迟成本过高时，才启动权重蒸馏或 RFT。</p>
-          </div>
-          <div class="guardrail-card">
-            <h4>红线 6：明确传感器与物理任务的可观测上限</h4>
-            <p>自主 Agent 在需求拆解阶段就应内置“可行性诊断”：普通可见光视频只能检测苹果果径、色泽与表皮伤斑，无法检测内部霉心病或精确糖度（需提示用户接入近红外光谱或称重传感器数据）。</p>
-          </div>
-        </div>
-
-        <div class="callout" style="margin-top: 1.25rem;">
-          <strong>建议的三阶段研发落地路线（MVP → 自进化闭环）：</strong>
-          1. <strong>Phase 1（MVP 任务打通，2–3 周）：</strong>基于 Foundry Managed Harness Agent 或 Agent Framework 搭建构建态编排器，打通“OpenCV 抽帧代码生成 → <code>gpt-4.1</code> 伪标注 + Judge 清洗 → Azure ML AutoML 训练 <code>ViT/SwinV2</code>（视觉任务）或 Foundry SFT 蒸馏 <code>gpt-4.1-nano</code>（文本/工具任务）→ 部署至 Foundry Hosted Agent”。<br />
-          2. <strong>Phase 2（接入 SLM Harness 自进化，3–5 周）：</strong>为生成的目标服务标准化接入 <code>azure-ai-agentserver-optimization</code>（<code>.agent_configs/baseline/</code> + <code>azd ai skill</code>），打通 <code>eval.yaml</code> 自动生成与 <code>azd ai agent optimize</code> 多候选寻优（含结合 DSPy <code>GEPA</code> / MSR <code>Trace</code> 做代码节点级调参）。<br />
-          3. <strong>Phase 3（线上飞轮自治，持续演进）：</strong>开启 Continuous Evaluation、Agent Insights 与 <code>azd ai routine</code>，自动捕获线上低置信度样本回流至 <code>.foundry/datasets/</code>，实现跨版本回归守护与无人值守增量蒸馏。
+        <div class="callout-box callout-amber" style="margin-bottom:0;">
+          <strong>❓ 当原始图像/视频中含有人脸，或业务文本中含有真实用户数据（PII）时，产品入口该做成「云端 Foundry Agent」还是「本地 Copilot 插件」？</strong>
+          真实业务里，产线或门店视频常拍到人脸，业务文本常带有客户姓名、电话、账号等隐私数据，两种宿主形态在数据可见性上截然不同：<br>
+          • <strong>做成「云端 Foundry Agent」：</strong>用户需将原始数据上传至云端，<strong>Foundry Agent 会直接看到并接触用户敏感数据</strong>，随即带来人脸与用户隐私合规审查、数据驻留限制，以及触发云平台内容安全过滤拦截等风险；<br>
+          • <strong>做成「本地 Copilot 插件 / CLI」：</strong>原始图像、视频与文本<strong>全部留在用户本地机器，插件本身看不到用户数据</strong>。<br>
+          产品最终应采用哪种入口形态，以及面对含人脸或用户隐私数据时如何划定边界，留待团队进一步讨论拍板。
         </div>
       </section>
 
-      <!-- Section 6: Verified Citations -->
-      <section class="section-card" id="references">
-        <div class="section-header">
-          <div class="section-eyebrow">Verified References</div>
-          <h2>6. 官方文档与开源仓库核验索引</h2>
-          <p>本报告所有产品状态、模型支持矩阵与技术限制均核验自以下官方文档与代码库。</p>
+      <!-- 7. Appendix: Core AI Industry Terminology -->
+      <section class="section-card" id="sec-terminology">
+        <h2 class="sec-heading">7. 附录：AI 业界核心术语解析</h2>
+        <p class="sec-intro">本附录仅收录与平台无关的 AI 业界通用技术概念（微软 Foundry 专属功能已归入第 2 章），重点区分<strong>视觉小模型、小语言模型（SLM）与大语言模型（LLM）之间相差百倍至万倍的参数量级</strong>。</p>
+
+        <h3 class="term-subhead" style="margin-top:4px;">表 7-1：视觉小模型、小语言模型 (SLM) 与大语言模型 (LLM) 参数量级对比</h3>
+        <p style="margin:0 0 10px;font-size:13.2px;color:var(--text-secondary);">单位换算：<strong><code>1M = 100 万参数（0.001B）</code></strong>，<strong><code>1B = 10 亿参数（1,000M）</code></strong>。一个 2,000 万参数的视觉小模型比 30 亿参数的 SLM 小 <strong>150 倍</strong>。</p>
+        <div class="table-wrap" style="margin-bottom:22px;">
+          <table>
+            <thead>
+              <tr>
+                <th>模型类别</th>
+                <th>典型参数范围</th>
+                <th>量化后体积 / 显存</th>
+                <th>常见代表模型</th>
+                <th>运行硬件与在本项目中的角色</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="matrix-row-target">
+                <td><strong>紧凑视觉小模型</strong><br><span style="font-size:12px;color:var(--text-secondary);">Compact Vision Model</span></td>
+                <td><strong><code>3M – 100M</code></strong><br>（<code>0.003B – 0.1B</code>）</td>
+                <td><strong><code>10 – 200 MB</code></strong><br>（&lt; 0.5 GB）</td>
+                <td><code>YOLOv8n (3.2M)</code>、<code>MobileNetV2 (3.4M)</code>、<code>ResNet-34 (21.8M)</code>、<code>ViT-Base (86M)</code></td>
+                <td>普通 CPU 即可 5–20ms 推理；最适合打进 Docker 承担高频图像分类与检测主干。</td>
+              </tr>
+              <tr>
+                <td><strong>小语言模型 (SLM)</strong><br><span style="font-size:12px;color:var(--text-secondary);">Small Language Model</span></td>
+                <td><strong><code>0.5B – 14B</code></strong><br>（5 亿 – 140 亿）</td>
+                <td><strong><code>0.4 – 9 GB</code></strong><br>（INT4 量化）</td>
+                <td><code>Qwen3-0.6B/1.7B/8B</code>、<code>Llama-3.2-1B/3B</code>、<code>Ministral-3B</code>、<code>Phi-4-mini (3.8B)</code>、<code>gpt-4.1-nano</code></td>
+                <td>单张 T4 (16G) 显卡（1B 级可用多核 CPU）运行；适合特定文本抽取、规则判断或 V2 疑难样本复核。</td>
+              </tr>
+              <tr>
+                <td><strong>大语言模型 (LLM)</strong><br><span style="font-size:12px;color:var(--text-secondary);">Large Language Model</span></td>
+                <td><strong><code>20B – 1T+</code></strong><br>（百亿 – 万亿级 MoE）</td>
+                <td><strong><code>15 – 800 GB+</code></strong></td>
+                <td><code>Qwen3-32B</code>、<code>Llama-3.3-70B</code>、<code>DeepSeek-V3 (671B)</code>、<code>GPT-5</code>、<code>GPT-4.1</code>、<code>Claude Opus</code></td>
+                <td>需多卡 A100/H100 集群；推理强但贵且慢，在我们的闭环中仅在<strong>构建态离线充当 Teacher 与裁判</strong>。</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="ref-columns">
-          <div class="ref-group">
-            <h3>Microsoft Foundry &amp; Azure 核心文档</h3>
-            <ul>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview" target="_blank" rel="noopener">Training in Microsoft Foundry (Managed vs. Programmed Training &amp; 模型矩阵)</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview" target="_blank" rel="noopener">Programmed Training (preview) in Microsoft Foundry</a> &amp; <a href="https://github.com/microsoft-foundry/fine-tuning/blob/main/programmed_training/programmed_training/recipes/distillation/README.md" target="_blank" rel="noopener">On-Policy KL Distillation Recipe</a></li>
-              <li>• <a href="https://github.com/microsoft-foundry/build-2026-demos/tree/main/fine-tuning-and-adaption/AgentTracesDistillation" target="_blank" rel="noopener">Build 2026 官方示例：AgentTracesDistillation (蒸馏至 gpt-4.1-nano)</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning-vision" target="_blank" rel="noopener">Vision Fine-Tuning in Microsoft Foundry (图像微调约束与支持模型)</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview" target="_blank" rel="noopener">Agent Optimizer in Foundry Agent Service Overview</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/optimize-agent-targets" target="_blank" rel="noopener">Optimize Instructions, Skills, Tools &amp; Models</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/agent-framework/journey/workflows" target="_blank" rel="noopener">Microsoft Agent Framework 1.0 Workflows</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow" target="_blank" rel="noopener">Foundry Visual Workflows 退役说明</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview" target="_blank" rel="noopener">Azure Content Understanding 视频分析与采样限制 (1 FPS / 512×512)</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-image-models?view=azureml-api-2" target="_blank" rel="noopener">Azure Machine Learning AutoML for Images (ViT / SwinV2 / ResNet / YOLO)</a></li>
-              <li>• <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router" target="_blank" rel="noopener">Foundry Model Router</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/foundry-local/concepts/foundry-local-architecture" target="_blank" rel="noopener">Foundry Local (ONNX Runtime 架构)</a></li>
+        <div class="controls-bar" style="margin-bottom:14px;">
+          <div class="tabs-row" id="termTabs">
+            <button class="filter-tab active" data-tcat="all" type="button">全部术语 (8)</button>
+            <button class="filter-tab" data-tcat="model-arch" type="button">模型规模与蒸馏 (3)</button>
+            <button class="filter-tab" data-tcat="ft-methods" type="button">微调方法论 (4)</button>
+            <button class="filter-tab" data-tcat="sys-harness" type="button">外围工程层 (1)</button>
+          </div>
+        </div>
+
+        <div class="term-grid" id="termGrid">
+          <article class="term-card" data-tcat="model-arch">
+            <div class="term-head">
+              <h3 class="term-title">LLM 与 SLM（大/小语言模型）<span class="term-en">Large vs. Small Language Model</span></h3>
+              <span class="status-pill status-ga">自回归生成模型</span>
+            </div>
+            <p class="term-summary">业界通常以 ~14B–20B（能否在单张 16G 级主流显卡低成本运行）作为 SLM 与 LLM 的分界线。</p>
+            <ul class="term-points">
+              <li><strong>分工逻辑：</strong>LLM 胜在通识广博与零样本推理；SLM 零样本较弱，但针对<strong>单一明确业务任务</strong>经蒸馏微调后，往往能以 1/10～1/50 的成本达到同等准确率。</li>
             </ul>
-          </div>
+          </article>
 
-          <div class="ref-group">
-            <h3>微软研究院 (MSR) 与业界代表性方案</h3>
-            <ul>
-              <li>• <a href="https://github.com/microsoft/RD-Agent" target="_blank" rel="noopener">microsoft/RD-Agent — 数据与模型自主研发进化 Agent</a></li>
-              <li>• <a href="https://github.com/microsoft/Trace" target="_blank" rel="noopener">microsoft/Trace (OptoPrime) — 计算图追踪与 Prompt/代码端到端优化</a></li>
-              <li>• <a href="https://github.com/microsoft/PromptWizard" target="_blank" rel="noopener">microsoft/PromptWizard — 自批评指令与合成示例联合进化</a></li>
-              <li>• <a href="https://github.com/microsoft/agent-lightning" target="_blank" rel="noopener">microsoft/agent-lightning — 零侵入真实 Harness 轨迹强化学习</a></li>
-              <li>• <a href="https://github.com/stanfordnlp/dspy" target="_blank" rel="noopener">stanfordnlp/dspy — GEPA 反思进化、MIPROv2 与 BootstrapFinetune 蒸馏</a></li>
-              <li>• <a href="https://github.com/autodistill/autodistill" target="_blank" rel="noopener">autodistill/autodistill</a> &amp; <a href="https://docs.roboflow.com/workflows/deploy/video-processing" target="_blank" rel="noopener">Roboflow Video Workflows</a></li>
-              <li>• <a href="https://www.distillabs.ai/docs/reference/platform/" target="_blank" rel="noopener">Distil Labs</a> · <a href="https://github.com/Kiln-AI/Kiln" target="_blank" rel="noopener">Kiln AI</a> · <a href="https://github.com/plexe-ai/plexe" target="_blank" rel="noopener">Plexe AI</a></li>
-              <li>• <a href="https://github.com/google-deepmind/alphaevolve" target="_blank" rel="noopener">google-deepmind/alphaevolve</a> · <a href="https://github.com/FoundationAgents/MetaGPT/tree/main/examples/aflow" target="_blank" rel="noopener">AFlow</a> · <a href="https://github.com/landing-ai/vision-agent" target="_blank" rel="noopener">LandingAI VisionAgent (Deprecated 参考)</a></li>
+          <article class="term-card" data-tcat="model-arch">
+            <div class="term-head">
+              <h3 class="term-title">紧凑视觉小模型<span class="term-en">Compact Vision Model (3M–100M)</span></h3>
+              <span class="status-pill status-ga">毫秒级视觉判别</span>
+            </div>
+            <p class="term-summary">直接将图像像素映射为类别概率或检测框坐标的判别式网络，参数量比 3B 语言模型还要小百倍。</p>
+            <ul class="term-points">
+              <li><strong>工程价值：</strong>导出为 <code>.onnx</code> 后仅几十 MB，在普通 CPU 上即可毫秒级处理视频流且 0 Token 成本。</li>
             </ul>
-          </div>
+          </article>
+
+          <article class="term-card" data-tcat="model-arch">
+            <div class="term-head">
+              <h3 class="term-title">Distillation（模型蒸馏 / 知识蒸馏）<span class="term-en">Knowledge Distillation (Teacher → Student)</span></h3>
+              <span class="status-pill status-mixed">跨量级能力迁移</span>
+            </div>
+            <p class="term-summary">用高能力大模型（Teacher）给无标数据生成高质量标签或概率分布，训练轻量小模型（Student）继承其特定场景专长。</p>
+            <ul class="term-points">
+              <li><strong>两种常见方式：</strong>① <strong>黑盒数据蒸馏</strong>（Teacher 生成伪标签/思维链 + 裁判去噪后做 SFT，支持跨模态异构迁移）；② <strong>白盒概率蒸馏</strong>（用 KL 散度对齐师生输出的词元概率分布）。</li>
+            </ul>
+          </article>
+
+          <article class="term-card" data-tcat="ft-methods">
+            <div class="term-head">
+              <h3 class="term-title">Fine-tuning（模型微调与 LoRA）<span class="term-en">Full Fine-Tuning &amp; Low-Rank Adaptation</span></h3>
+              <span class="status-pill status-ga">参数权重更新</span>
+            </div>
+            <p class="term-summary">在预训练模型基础上用任务数据更新内部权重（全量更新或仅训练旁路低秩矩阵 <code>LoRA</code>），把任务规律固化进模型参数。</p>
+            <ul class="term-points">
+              <li><strong>与蒸馏的区别：</strong>微调是“更新权重的训练手段”，蒸馏是“借大模型自动产出监督信号来压缩模型体积的目的”。</li>
+            </ul>
+          </article>
+
+          <article class="term-card" data-tcat="ft-methods">
+            <div class="term-head">
+              <h3 class="term-title">SFT（监督微调）<span class="term-en">Supervised Fine-Tuning</span></h3>
+              <span class="status-pill status-ga">标准答案模仿</span>
+            </div>
+            <p class="term-summary">提供成对的「输入 + 标准答案（Input → Output）」，让模型直接模仿正确的输出内容与格式。</p>
+            <ul class="term-points">
+              <li><strong>实用规律：</strong>是模型蒸馏最稳健的首选方法；数据质量远比数量重要，几百条清洗干净的样本通常好于上千条含噪数据。</li>
+            </ul>
+          </article>
+
+          <article class="term-card" data-tcat="ft-methods">
+            <div class="term-head">
+              <h3 class="term-title">DPO（直接偏好优化）<span class="term-en">Direct Preference Optimization</span></h3>
+              <span class="status-pill status-preview">好坏对比纠偏</span>
+            </div>
+            <p class="term-summary">对同一问题同时给出更优回答（Chosen）与较差回答（Rejected），拉高好回答概率、压低坏回答概率。</p>
+            <ul class="term-points">
+              <li><strong>适用场景：</strong>适合调整语气风格、详略程度或消除特定错误习惯，常接在 SFT 之后做二阶段打磨。</li>
+            </ul>
+          </article>
+
+          <article class="term-card" data-tcat="ft-methods">
+            <div class="term-head">
+              <h3 class="term-title">RFT（强化微调）<span class="term-en">Reinforcement Fine-Tuning</span></h3>
+              <span class="status-pill status-mixed">评分器驱动探索</span>
+            </div>
+            <p class="term-summary">不给标准答案文本，只给题目和自动打分函数（Grader），模型自己尝试多条解题路径并强化高分策略。</p>
+            <ul class="term-points">
+              <li><strong>适用场景与风险：</strong>适合代码、数学与多步工具调用；但若打分规则有漏洞，模型极易学会钻空子刷分（Reward Hacking）。</li>
+            </ul>
+          </article>
+
+          <article class="term-card" data-tcat="sys-harness">
+            <div class="term-head">
+              <h3 class="term-title">Agent Harness（外围控制流与脚手架）<span class="term-en">Declarative &amp; Code-Level Harness</span></h3>
+              <span class="status-pill status-ga">系统级包裹层</span>
+            </div>
+            <p class="term-summary">包裹在模型外围的提示词、预处理、路由与校验代码，负责把单个或多个小模型组织成可靠服务。</p>
+            <ul class="term-points">
+              <li><strong>两层形态：</strong>静态文本层（Prompt / <code>SKILL.md</code> / 工具定义）与可执行代码层（视频追踪裁剪、置信度分流门控、多帧投票与 Schema 校验代码）。</li>
+            </ul>
+          </article>
+        </div>
+
+        <h3 class="term-subhead">表 7-2：SFT、DPO 与 RFT 速查对比</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>对比项</th>
+                <th>SFT（监督微调）</th>
+                <th>DPO（直接偏好优化）</th>
+                <th>RFT（强化微调）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>所需训练数据</strong></td>
+                <td>输入 + 标准答案对（<code>Input → Output</code>）</td>
+                <td>同一输入 + 优/劣回答对（<code>Chosen / Rejected</code>）</td>
+                <td>输入题目 + 自动评分器（<code>Prompt + Grader</code>）</td>
+              </tr>
+              <tr>
+                <td><strong>典型适用任务</strong></td>
+                <td>分类、字段抽取、固定格式输出、标准蒸馏（最常用）</td>
+                <td>语气风格对齐、安全边界打磨（常在 SFT 后使用）</td>
+                <td>逻辑推理、代码生成、多步工具规划</td>
+              </tr>
+              <tr>
+                <td><strong>主要注意事项</strong></td>
+                <td>50–5,000 条高纯度样本即可；需严防脏伪标签污染</td>
+                <td>500–5,000 对；构造高质量负样本成本较高</td>
+                <td>200–2,000 题；需严防模型利用评分漏洞刷分</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
-      <footer>
-        Generated for Autonomous Task-to-Service Agent Architecture Research · Standalone HTML Document (Zero External Dependencies)
-      </footer>
+      <!-- 8. Verified References -->
+      <section class="section-card" id="sec-references">
+        <h2 class="sec-heading">8. 参考资料与官方文档索引</h2>
+        <ol class="ref-list">
+          <li id="ref-1"><span class="ref-idx">[1]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/stored-completions-retirement" target="_blank" rel="noopener noreferrer">Microsoft Learn — Stored Completions Retirement (Oct 15, 2026) &amp; Migration to Responses API / Agent Traces</a></li>
+          <li id="ref-2"><span class="ref-idx">[2]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Training in Microsoft Foundry (Managed vs. Programmed Training &amp; Supported Models)</a></li>
+          <li id="ref-3"><span class="ref-idx">[3]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/data-generation" target="_blank" rel="noopener noreferrer">Microsoft Learn — Generate Synthetic Data for Fine-Tuning in Microsoft Foundry (Preview)</a></li>
+          <li id="ref-4"><span class="ref-idx">[4]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluation-dataset-synthetic" target="_blank" rel="noopener noreferrer">Microsoft Learn — Generate a Synthetic Evaluation Dataset in Microsoft Foundry</a></li>
+          <li id="ref-5"><span class="ref-idx">[5]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reinforcement-fine-tuning" target="_blank" rel="noopener noreferrer">Microsoft Learn — Reinforcement Fine-Tuning (RFT) &amp; Direct Preference Optimization (DPO)</a></li>
+          <li id="ref-6"><span class="ref-idx">[6]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning-vision" target="_blank" rel="noopener noreferrer">Microsoft Learn — Vision Fine-Tuning in Microsoft Foundry (GPT-4o &amp; GPT-4.1 Constraints)</a></li>
+          <li id="ref-7"><span class="ref-idx">[7]</span> <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Azure Content Understanding Video Overview (~1 FPS &amp; 512×512 Sampling)</a></li>
+          <li id="ref-8"><span class="ref-idx">[8]</span> <a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-image-models?view=azureml-api-2" target="_blank" rel="noopener noreferrer">Microsoft Learn — Azure Machine Learning AutoML for Images, NLP &amp; Tabular (ONNX Export)</a></li>
+          <li id="ref-9"><span class="ref-idx">[9]</span> <a href="https://learn.microsoft.com/en-us/azure/ai-services/custom-vision-service/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Azure AI Custom Vision Overview &amp; Sept 2028 Retirement</a></li>
+          <li id="ref-10"><span class="ref-idx">[10]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/programmed-training/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Programmed Training (Preview) in Microsoft Foundry</a></li>
+          <li id="ref-11"><span class="ref-idx">[11]</span> <a href="https://github.com/microsoft-foundry/fine-tuning/blob/main/programmed_training/programmed_training/recipes/distillation/README.md" target="_blank" rel="noopener noreferrer">GitHub — microsoft-foundry/fine-tuning: On-Policy Token-Level KL Distillation Recipe</a></li>
+          <li id="ref-12"><span class="ref-idx">[12]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-optimizer-overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Foundry Agent Optimizer Overview, Targets &amp; Tool Side-Effect Warnings</a></li>
+          <li id="ref-13"><span class="ref-idx">[13]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/workflow" target="_blank" rel="noopener noreferrer">Microsoft Learn — Foundry Declarative Workflows Retirement (Dec 1, 2026) &amp; Agent Framework 1.0</a></li>
+          <li id="ref-14"><span class="ref-idx">[14]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents" target="_blank" rel="noopener noreferrer">Microsoft Learn — Foundry Hosted Agents Sandbox Specs, Azure ML Endpoints &amp; ACA Serverless GPU</a></li>
+          <li id="ref-15"><span class="ref-idx">[15]</span> <a href="https://github.com/microsoft-foundry/build-2026-demos/tree/main/fine-tuning-and-adaption/AgentTracesDistillation" target="_blank" rel="noopener noreferrer">GitHub — Microsoft Foundry Build 2026 Demo: AgentTracesDistillation</a></li>
+          <li id="ref-16"><span class="ref-idx">[16]</span> <a href="https://www.microsoft.com/en-us/research/publication/autonomous-loop-construction-and-supervision-for-clinician-oriented-medical-ai-research/" target="_blank" rel="noopener noreferrer">Microsoft Research Asia — MARLA: Autonomous Loop Construction and Supervision for Clinician-Oriented Medical-AI Research</a> · <a href="https://www.medrxiv.org/content/10.64898/2026.08.21.26361049v2" target="_blank" rel="noopener noreferrer">medRxiv v2</a> · <a href="https://www.medrxiv.org/content/10.64898/2026.08.21.26361049v2.full.pdf" target="_blank" rel="noopener noreferrer">PDF</a></li>
+          <li id="ref-17"><span class="ref-idx">[17]</span> <a href="https://www.databricks.com/blog/introducing-agent-bricks" target="_blank" rel="noopener noreferrer">Databricks Official — Agent Bricks: Auto-Optimized Domain Agents &amp; Cost Reduction</a></li>
+          <li id="ref-18"><span class="ref-idx">[18]</span> <a href="https://www.distillabs.ai/blog/train-and-deploy-a-small-model-in-30-minutes/" target="_blank" rel="noopener noreferrer">Distil Labs Docs &amp; Benchmarks — Task-Specific Small Model Distillation</a></li>
+          <li id="ref-19"><span class="ref-idx">[19]</span> <a href="https://docs.roboflow.com/agents/roboflow-agent" target="_blank" rel="noopener noreferrer">Roboflow Docs &amp; TOMRA — Roboflow Agent, Workflow Evals, Offline Containers &amp; Optical Grading</a></li>
+          <li id="ref-20"><span class="ref-idx">[20]</span> <a href="https://github.com/plexe-ai/plexe" target="_blank" rel="noopener noreferrer">GitHub — plexe-ai/plexe: Natural-Language Intent to Self-Contained ML Package</a></li>
+          <li id="ref-21"><span class="ref-idx">[21]</span> <a href="https://aws.amazon.com/bedrock/model-distillation/" target="_blank" rel="noopener noreferrer">AWS Official — Amazon Bedrock Model Distillation &amp; AgentCore Trajectory Customization</a></li>
+          <li id="ref-22"><span class="ref-idx">[22]</span> <a href="https://github.com/stanfordnlp/dspy" target="_blank" rel="noopener noreferrer">GitHub — stanfordnlp/dspy (GEPA, BootstrapFinetune), AlphaEvolve &amp; FoundationAgents/AFlow</a></li>
+        </ol>
+      </section>
+
+      <footer class="footer">场景化 LLM 能力自动蒸馏 Agent · 内部边界、外部竞品与产品设计报告（精炼定稿版 · 2026年12月9日）</footer>
     </main>
   </div>
 
   <script>
-    // 1. Theme Toggle
-    const themeBtn = document.getElementById('themeToggleBtn');
-    themeBtn.addEventListener('click', () => {
-      const html = document.documentElement;
-      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      html.setAttribute('data-theme', next);
-    });
-
-    // 2. Expand All Tabs Toggle (convenient for full-page reading)
-    let allExpanded = false;
-    const expandBtn = document.getElementById('expandAllBtn');
-    expandBtn.addEventListener('click', () => {
-      allExpanded = !allExpanded;
-      document.querySelectorAll('.tab-panel').forEach((panel, idx) => {
-        if (allExpanded) {
-          panel.classList.add('active');
-        } else {
-          const group = panel.getAttribute('data-tab-group');
-          const firstInGroup = document.querySelector(`.tab-panel[data-tab-group="${group}"]`);
-          panel.classList.toggle('active', panel === firstInGroup);
-        }
-      });
-      if (!allExpanded) {
-        document.querySelectorAll('.tabs-nav').forEach(nav => {
-          nav.querySelectorAll('.tab-btn').forEach((btn, i) => btn.classList.toggle('active', i === 0));
-        });
-      }
-      expandBtn.textContent = allExpanded ? '恢复分组选项卡' : '展开全部选项卡';
-    });
-
-    // 3. Scoped Tab Switching
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const nav = btn.closest('.tabs-nav');
-        const group = nav.getAttribute('data-tab-group');
-        const targetId = btn.getAttribute('data-tab-target');
-
-        nav.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        document.querySelectorAll(`.tab-panel[data-tab-group="${group}"]`).forEach(panel => {
-          panel.classList.toggle('active', panel.id === targetId);
-        });
-      });
-    });
-
-    // 4. Matrix Category Filter & Live Search
-    const filterChips = document.querySelectorAll('#matrixFilters .filter-chip');
-    const searchInput = document.getElementById('matrixSearch');
-    const matrixRows = document.querySelectorAll('#productMatrix tbody tr');
-    let currentCategory = 'all';
-
-    function applyMatrixFilter() {
-      const q = searchInput.value.trim().toLowerCase();
-      matrixRows.forEach(row => {
-        const cats = (row.getAttribute('data-cat') || '').split(/\s+/);
-        const matchCat = currentCategory === 'all' || cats.includes(currentCategory);
-        const matchText = !q || row.textContent.toLowerCase().includes(q);
-        row.style.display = (matchCat && matchText) ? '' : 'none';
-      });
-    }
-
-    filterChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        filterChips.forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        currentCategory = chip.getAttribute('data-filter');
-        applyMatrixFilter();
-      });
-    });
-
-    searchInput.addEventListener('input', applyMatrixFilter);
-
-    // 5. Copy Code Helper
-    function copyCode(btn) {
-      const codeEl = btn.closest('.code-container').querySelector('code');
-      navigator.clipboard.writeText(codeEl.innerText).then(() => {
+    window.copyCode = function(btn) {
+      const codeEl = btn.closest('.code-container')?.querySelector('code');
+      if (!codeEl) return;
+      navigator.clipboard.writeText(codeEl.innerText).then(function() {
         const orig = btn.textContent;
         btn.textContent = '已复制 ✓';
-        setTimeout(() => { btn.textContent = orig; }, 1600);
+        setTimeout(function() { btn.textContent = orig; }, 1600);
       });
-    }
+    };
 
-    // 6. Scroll Spy for Sidebar TOC
-    const sections = ['exec-summary', 'architecture', 'foundry-deep-dive', 'ecosystem-matrix', 'apple-blueprint', 'guardrails', 'references']
-      .map(id => document.getElementById(id))
-      .filter(Boolean);
-    const tocLinks = document.querySelectorAll('.toc-link');
+    (function() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('report_theme');
+      if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      document.getElementById('themeToggleBtn').addEventListener('click', function() {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('report_theme', next);
+      });
 
-    window.addEventListener('scroll', () => {
-      let currentId = sections[0].id;
-      const offset = window.scrollY + 140;
-      for (const sec of sections) {
-        if (sec.offsetTop <= offset) currentId = sec.id;
+      document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          const nav = btn.closest('.tabs-nav');
+          const group = nav.getAttribute('data-tab-group');
+          const targetId = btn.getAttribute('data-tab-target');
+          nav.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.querySelectorAll('.tab-panel[data-tab-group="' + group + '"]').forEach(function(panel) {
+            panel.classList.toggle('active', panel.id === targetId);
+          });
+        });
+      });
+
+      let allPanelsOpen = false;
+      const toggleAllBtn = document.getElementById('toggleAllPanelsBtn');
+      if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', function() {
+          allPanelsOpen = !allPanelsOpen;
+          if (allPanelsOpen) {
+            document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.add('active'); });
+          } else {
+            document.querySelectorAll('.tabs-nav').forEach(function(nav) {
+              const group = nav.getAttribute('data-tab-group');
+              const btns = nav.querySelectorAll('.tab-btn');
+              const firstTarget = btns[0]?.getAttribute('data-tab-target');
+              btns.forEach(function(b, idx) { b.classList.toggle('active', idx === 0); });
+              document.querySelectorAll('.tab-panel[data-tab-group="' + group + '"]').forEach(function(p) {
+                p.classList.toggle('active', p.id === firstTarget);
+              });
+            });
+          }
+          document.querySelectorAll('.comp-details').forEach(function(d) { d.open = allPanelsOpen; });
+          toggleAllBtn.textContent = allPanelsOpen ? '📁 折叠详情' : '📂 展开全部详情';
+        });
       }
-      tocLinks.forEach(link => {
-        link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+
+      const termCards = Array.from(document.querySelectorAll('#termGrid .term-card'));
+      document.querySelectorAll('#termTabs .filter-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('#termTabs .filter-tab').forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          const tcat = btn.getAttribute('data-tcat');
+          termCards.forEach(function(c) {
+            c.style.display = (tcat === 'all' || c.getAttribute('data-tcat') === tcat) ? '' : 'none';
+          });
+        });
       });
-    }, { passive: true });
+
+      let activeCat = 'all';
+      const cards = Array.from(document.querySelectorAll('.comp-card'));
+      document.querySelectorAll('#compTabs .filter-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('#compTabs .filter-tab').forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeCat = btn.getAttribute('data-cat');
+          cards.forEach(function(card) {
+            card.style.display = (activeCat === 'all' || card.getAttribute('data-cat') === activeCat) ? '' : 'none';
+          });
+        });
+      });
+
+      document.getElementById('expandAllBtn')?.addEventListener('click', function() {
+        document.querySelectorAll('.comp-details').forEach(function(d) { d.open = true; });
+      });
+      document.getElementById('collapseAllBtn')?.addEventListener('click', function() {
+        document.querySelectorAll('.comp-details').forEach(function(d) { d.open = false; });
+      });
+
+      const mRows = Array.from(document.querySelectorAll('#matrixBody .matrix-row'));
+      document.querySelectorAll('#matrixFilters .mfilter-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('#matrixFilters .mfilter-btn').forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          const g = btn.getAttribute('data-mgroup');
+          mRows.forEach(function(r) {
+            const rg = r.getAttribute('data-mgroup');
+            const show = (g === 'all') || (rg === 'target') || (g === 'foundry' && rg === 'foundry') || (rg === g);
+            r.style.display = show ? '' : 'none';
+          });
+        });
+      });
+
+      const sections = Array.from(document.querySelectorAll('main section[id]'));
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
+      window.addEventListener('scroll', function() {
+        let currentId = sections[0].id;
+        const offset = window.scrollY + 120;
+        sections.forEach(function(sec) {
+          if (sec.offsetTop <= offset) currentId = sec.id;
+        });
+        tocLinks.forEach(function(a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+        });
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
