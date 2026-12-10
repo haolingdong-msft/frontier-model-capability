@@ -1023,7 +1023,7 @@
 </head>
 <body>
   <header class="topbar">
-    <span class="topbar-badge">产品调研与立项设计报告 · 2026 年 12 月基准</span>
+    <span class="topbar-badge">Microsoft Foundry 产品调研与立项设计报告 · 2026 年 12 月基准</span>
     <div class="topbar-actions">
       <button class="action-btn action-btn-lang" id="toggleAllPanelsBtn" type="button">📂 展开全部详情</button>
       <button class="action-btn" id="themeToggleBtn" type="button">🌓 切换深浅主题</button>
@@ -1036,12 +1036,12 @@
       <div class="toc-title">报告目录</div>
       <ul class="toc-list">
         <li><a href="#sec-executive" class="toc-link">0. 执行摘要</a></li>
-        <li><a href="#sec-paradigm" class="toc-link">1. 我们想做什么（痛点与目标）</a></li>
-        <li><a href="#sec-foundry" class="toc-link">2. 微软内部现状：Foundry 与 AutoML</a></li>
+        <li><a href="#sec-paradigm" class="toc-link">1. 我们的产品愿景（Product Vision）</a></li>
+        <li><a href="#sec-foundry" class="toc-link">2. Foundry 内部相关服务盘点</a></li>
         <li><a href="#sec-competitors" class="toc-link">3. 外部核心竞品对标（7 款）</a></li>
-        <li><a href="#sec-our-product" class="toc-link">4. 我们的产品设计与边界思考</a></li>
-        <li><a href="#sec-apple-walkthrough" class="toc-link">5. 实例与算账：视频苹果质检</a></li>
-        <li><a href="#sec-moats" class="toc-link">6. 分阶段演进路线图</a></li>
+        <li><a href="#sec-our-product" class="toc-link">4. 产品总体设计（Vision 架构与边界）</a></li>
+        <li><a href="#sec-poc" class="toc-link">5. 第一步 PoC 设计（视觉单模型双方案）</a></li>
+        <li><a href="#sec-apple-walkthrough" class="toc-link">6. PoC 实例与算账：视频苹果质检</a></li>
         <li><a href="#sec-open-questions" class="toc-link">❓ Open Questions（待讨论）</a></li>
         <li><a href="#sec-terminology" class="toc-link">7. 附录：AI 业界核心术语</a></li>
         <li><a href="#sec-references" class="toc-link">8. 参考资料索引</a></li>
@@ -1051,85 +1051,72 @@
     <main class="main-col">
       <!-- 0. Executive Summary -->
       <section class="hero-card" id="sec-executive">
-        <h1 class="hero-title">面向视觉场景的大模型能力蒸馏 Agent（PoC）：内部边界、外部竞品与设计报告</h1>
-        <p class="hero-subtitle">用多模态旗舰大模型离线充当“老师”，通过五步自治研发闭环将特定视觉场景能力蒸馏进单个轻量模型——在守住准确率的前提下大幅压低企业视觉推理成本。</p>
+        <h1 class="hero-title">面向特定业务场景的自治蒸馏构建 Agent：竞品对标、Product Vision 与首期 PoC 设计报告</h1>
+        <p class="hero-subtitle">用旗舰大模型离线充当“老师”，通过内置五步自治研发闭环（Autonomous Development Loop）将特定场景能力自动蒸馏进专有轻量模型与业务 Harness——在守住准确率的前提下把企业规模化推理成本压低 90% 以上。</p>
 
         <div class="thesis-box" style="margin-top:20px;margin-bottom:20px;">
-          <h3>核心立项结论（三句话读懂全文）</h3>
+          <h3>核心立项结论（分清「终局 Product Vision」与「第一步 PoC」）</h3>
           <p>
-            <strong>1. 外部已验证商业刚需，且「视觉小模型自治蒸馏导出」恰是三朵云共同空白：</strong>外部商业产品（Databricks、Distil Labs、AWS、Google Cloud）已验证企业愿为“大模型蒸馏小模型降本”买单，但公有云托管蒸馏<strong>全部仅限纯文本语言模型</strong>；微软内部 <strong>Foundry 视觉微调仅开放昂贵且锁死云端的 <code>gpt-4o / gpt-4.1</code></strong>，而纯视觉工具 <strong>Roboflow</strong> 又停留在人工步步点确认与固定积木块。<br>
-            <strong>2. PoC 聚焦视觉场景与「单模型自动蒸馏」，重点权衡两条单模型技术路线：</strong><strong>Option 1（单个传统视觉小模型，如 ResNet/ViT/YOLO）</strong>优势是纯 CPU 即可跑、成本极致压缩，但单模型解决不了需“检测+追踪+分类”多模型配合的实时视频流（Video Live）；<strong>Option 2（单个开源 Small VLM，如 2B/3B 视觉语言小模型）</strong>优势是有望靠一个模型直接 Cover 复杂视觉判读，代价是需要 GPU 算力、运行成本相对更高。<br>
-            <strong>3. 借鉴外部竞品部署边界，规避黑盒线上托管陷阱：</strong>复盘 7 款竞品的部署模式可见，凡是脱离固定模板动态生成代码的系统均不包办黑盒 GPU 托管；面向企业工程团队交付<strong>封入模型权重与前后处理代码的零锁定自包含 Docker 镜像 + 白盒源码</strong>，可彻底规避失控账单与非标生产 Support 死结。
+            <strong>1. 外部已验证商业刚需，我们 Foundry 内部恰有这一层空白：</strong>外部 <strong>Databricks Agent Bricks</strong>（自动建评测+微调降本最高 10 倍）、<strong>Distil Labs</strong> 与同侪云厂商（AWS Bedrock、Google Vertex AI）已充分验证企业愿为“大模型蒸馏小模型降本”买单；而我们 Foundry 与 Azure ML 现有模块多聚焦于“云端大模型托管微调或单步工具”，缺少从业务需求出发自动完成打标去噪、蒸馏训练与错题自迭代的构建态 Agent。<br>
+            <strong>2. 终局产品愿景（Product Vision，见第 1、4 章）：</strong>打造一个内置<strong>五步 Autonomous Development Loop</strong> 的自治任务蒸馏 Agent——接收用户的「一句业务场景需求 + 原始无标多模态/文本数据」，适配处借用已有底座（Leverage），不适配处自主写代码造工具（Write Own Tools），自动产出<strong>专有轻量模型（单个小模型，或复杂场景下的多模型协同 + 代码级 Harness）</strong>。<br>
+            <strong>3. 第一步 PoC 范围（独立见第 5、6 章）：</strong>首期 PoC 先收敛聚焦在<strong>视觉业务场景下的「单模型自动蒸馏」</strong>，重点实测权衡两条路线——<strong>Option 1（交付单个传统视觉小模型）</strong>优势是纯 CPU 可跑、成本极致压缩，但解决不了需“检测+追踪+分类”多模型配合的实时视频流（Video Live）；<strong>Option 2（交付单个开源 Small VLM）</strong>优势是有望靠一个模型直接 Cover，代价是需要 GPU 算力、运行成本相对更贵。
           </p>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-metric">93% – 99%</div>
-            <div class="kpi-label">相对云端视觉微调的成本降幅</div>
-            <div class="kpi-sub">月检 200 万颗果：云端 gpt-4.1 微调 ~$6,040/月 vs 单视觉小模型 ~$38 / Small VLM ~$105–$440</div>
+            <div class="kpi-metric">90% – 99%</div>
+            <div class="kpi-label">同等业务效果下的持续推理降本</div>
+            <div class="kpi-sub">苹果质检月检 200 万颗：Foundry 4.1 微调 ~$6,040/月 vs 单视觉小模型 ~$38 / Small VLM ~$105–$440</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-metric">2 个 Option</div>
-            <div class="kpi-label">聚焦视觉单模型的 PoC 路线权衡</div>
-            <div class="kpi-sub">Option 1 传统视觉小模型（极致省钱但难解实时视频流）vs Option 2 Small VLM（单模通吃但算力较贵）</div>
+            <div class="kpi-metric">Product Vision</div>
+            <div class="kpi-label">五步自治研发闭环 + 双模工具层</div>
+            <div class="kpi-sub">需求规划 → 数据集构建 → 蒸馏与 Harness 构建 → 测试集评测 → 错题诊断迭代</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-metric">五步自治闭环</div>
-            <div class="kpi-label">超越半自动工具助手的核心壁垒</div>
-            <div class="kpi-sub">需求规划 → 数据集构建(打标与切分) → 单模型蒸馏构建 → 测试集评测 → 错题诊断迭代</div>
+            <div class="kpi-metric">第一步 PoC</div>
+            <div class="kpi-label">聚焦视觉单模型的两个 Option 权衡</div>
+            <div class="kpi-sub">Option 1 传统视觉小模型（极致低成本但难解实时流）vs Option 2 Small VLM（单模通吃但算力较贵）</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-metric">Docker + 源码</div>
-            <div class="kpi-label">零平台锁定的清晰交付形态</div>
-            <div class="kpi-sub">内置模型权重与前后处理代码，支持完全断网自检与企业源码安全审计</div>
+            <div class="kpi-metric">清晰交付边界</div>
+            <div class="kpi-label">符合 Foundry 云平台规范的交付路径</div>
+            <div class="kpi-sub">规避黑盒托管非标代码：PoC 先交付自包含 Docker + 白盒源码，并可衔接标准模型受控托管</div>
           </div>
         </div>
       </section>
 
-      <!-- 1. What We Want to Build -->
+      <!-- 1. Product Vision -->
       <section class="section-card" id="sec-paradigm">
-        <h2 class="sec-heading">1. 我们想做什么：视觉痛点与 PoC 的两个单模型 Option</h2>
-        <p class="sec-intro">很多企业团队用 GPT-5、GPT-4.1 这类多模态旗舰大模型看图识瑕疵、做视觉判读时原型效果很惊艳，但一到高频产线或门店规模化上线就卡在账单和延迟上。我们的 PoC 先聚焦视觉业务场景，探索把旗舰模型的场景能力自动蒸馏进<strong>单个轻量模型</strong>。</p>
+        <h2 class="sec-heading">1. 我们的产品愿景（Product Vision）：解决什么痛点？终局做什么？</h2>
+        <p class="sec-intro">很多企业团队用 GPT-5、GPT-4.1 这类旗舰大模型跑业务原型时效果很惊艳，但一到规模化上线就卡在成本、延迟与数据合规上。本章先定义我们产品的终局愿景（Product Vision），第一步如何收敛做 PoC 将在第 5 章单独展开。</p>
 
-        <div class="term-axis-grid" style="margin-bottom:18px;">
+        <div class="term-axis-grid" style="margin-bottom:0;">
           <div class="term-axis-card term-axis-weight">
             <div class="term-axis-tag">业务痛点 · Why</div>
-            <h3 class="term-axis-title">旗舰多模态大模型用不起，专有视觉小模型自己训不出</h3>
-            <p class="term-axis-desc">旗舰多模态大模型零样本看图极准，但针对单一高频视觉任务每月跑百万次调用，<strong>视觉 Token 与托管账单动辄数千美金、公网延迟高，且现场图像视频往往不准持续出内网</strong>；而业务团队又缺算法专家去洗数据、调参微调。</p>
+            <h3 class="term-axis-title">旗舰大模型规模化用不起，专有小模型业务团队训不出</h3>
+            <p class="term-axis-desc">旗舰大模型通识极强，但针对某一个固定高频业务（如产线视频质检、固定单据抽取、日志分拣）每天跑百万次调用，<strong>账单太贵、响应太慢，或现场数据受合规限制不宜持续出内网</strong>；而业务工程团队往往缺少专职算法专家去标数据、洗脏标签和调参微调。</p>
           </div>
           <div class="term-axis-card term-axis-loop">
-            <div class="term-axis-tag">核心愿景 · Vision</div>
-            <h3 class="term-axis-title">把旗舰 VLM 在该视觉场景的能力“切”出来蒸馏</h3>
-            <p class="term-axis-desc">用户只需提供「一句视觉业务需求 + 原始未标注图片/视频」，Agent 在后台让旗舰多模态大模型当老师打标去噪、自动切分训练/测试集、微调单个轻量学生模型并反复查错自迭代，直到准确率达标。</p>
+            <div class="term-axis-tag">终局愿景 · Product Vision</div>
+            <h3 class="term-axis-title">把旗舰大模型在特定场景的能力“切”出来自动蒸馏</h3>
+            <p class="term-axis-desc">客户并不需要大模型的百科全书知识，只需要它在<strong>这一个具体业务场景下的判别与推理能力</strong>。客户只需提供「一句业务需求 + 一批原始未标注数据（视频/图像/文本）」，我们的 Agent 在后台离线调旗舰大模型当老师与低温裁判，自动完成建集清洗、蒸馏训练、评测与错题自迭代。</p>
           </div>
           <div class="term-axis-card term-axis-harness">
-            <div class="term-axis-tag">边界收敛 · PoC Scope</div>
-            <h3 class="term-axis-title">PoC 只蒸馏「单个视觉模型」，暂不引入多模型管线</h3>
-            <p class="term-axis-desc">为控制首期复杂度，PoC 明确聚焦<strong>视觉场景下的单模型自动蒸馏</strong>（连同基础前后处理代码打成 Docker 交付），不在 PoC 阶段自动编排“检测 + 追踪 + 分割 + 分类”多模型异构流水线。</p>
-          </div>
-        </div>
-
-        <div class="moat-grid" style="margin-bottom:0;">
-          <div class="moat-card" style="border-top:3px solid var(--emerald);">
-            <div class="moat-num" style="color:var(--emerald);">PoC Option 1 · 交付单个传统视觉小模型（3M–100M，如 ResNet / ViT / YOLO）</div>
-            <h3 class="moat-title">优势：推理成本极致压缩；局限：解决不了 Video Live 实时视频流</h3>
-            <p class="moat-desc">• <strong>Pros（优点）</strong>：模型导出 <code>.onnx</code> 仅几十 MB，普通 CPU 即可 <code>10–20ms</code> 推理，运行成本几乎压到接近零（适合已有定拍单张图片输入的场景）。<br>• <strong>Cons（局限）</strong>：<strong>单模型解决不了实时连续视频流（Video Live）场景</strong>——真实视频流往往需要<strong>检测模型 + 追踪模型 + 分类模型</strong>多个小模型协同配合，单个孤立分类或检测小模型无法独立闭环。</p>
-          </div>
-          <div class="moat-card" style="border-top:3px solid var(--violet);">
-            <div class="moat-num" style="color:var(--violet);">PoC Option 2 · 交付单个开源 Small VLM（0.5B–3B，如 Qwen2.5-VL-3B / InternVL-2B）</div>
-            <h3 class="moat-title">优势：有望一个模型直接 Cover；局限：算力开销比传统小模型贵</h3>
-            <p class="moat-desc">• <strong>Pros（优点）</strong>：具备原生视觉注意力与多模态语义理解，<strong>有机会靠单个模型直接看懂复杂画面/多帧片段并输出结构化 JSON</strong>，架构高度统一。<br>• <strong>Cons（局限）</strong>：<strong>模型参数大百倍、运行算力较贵</strong>——必须配 GPU 运行；尤其若面对高帧率实时视频流（如 30 FPS 逐帧硬跑），单卡吞吐受限，GPU 账单会明显高于 Option 1（详见第 5 章算账）。</p>
+            <div class="term-axis-tag">终局形态 · End-State Output</div>
+            <h3 class="term-axis-title">按场景复杂度自适应产出「单小模型」或「多模型 + Harness」</h3>
+            <p class="term-axis-desc">在终局 Product Vision 下，Agent 不仅能为常规任务蒸馏出<strong>单个轻量视觉模型或小语言模型（SLM，含前后处理代码）</strong>，面对高难度任务还能自动构建<strong>多个专有小模型并用代码级 Harness 串联协同</strong>（例如实时视频中先检测追踪抠出目标，再分类判级，疑难边界样本再交轻量多模态模型复核）。</p>
           </div>
         </div>
       </section>
 
       <!-- 2. Microsoft Internal Landscape -->
       <section class="section-card" id="sec-foundry">
-        <h2 class="sec-heading">2. 微软内部相关服务盘点：定位不同，无法直接支撑 Small VLM 蒸馏交付</h2>
-        <p class="sec-intro">盘点 <strong>Microsoft Foundry</strong> 与 <strong>Azure ML</strong> 可以看到，内部确实已有不少涉及数据生成、模型微调与 Agent 调优的服务，但<strong>它们原本要解决的问题和我们想做的并不是同一件事</strong>（大多围绕“云端大模型应用开发与微调托管”设计）。放到我们 PoC“面向视觉场景自动蒸馏可独立交付的单个开源 Small VLM”目标下，内部现成模块多处并不适配。</p>
+        <h2 class="sec-heading">2. Foundry 与 Azure ML 现有服务盘点：定位不同，局部可借用但多处不适配</h2>
+        <p class="sec-intro">盘点我们 <strong>Microsoft Foundry</strong> 与 <strong>Azure ML</strong> 体系内的现有服务可以看到，虽然已有涉及数据生成、模型微调与 Agent 调优的功能，但<strong>它们原本要解决的问题与上述 Product Vision 并不是同一件事</strong>（大多围绕“云端大模型应用开发与微调托管”设计）。对照我们的目标，部分底座可在局部按需借用，但很多环节并不适配。</p>
 
-        <h3 class="sub-sec-heading">表 2-1：微软内部已有服务盘点（能做什么、可重用处与不适配边界）</h3>
+        <h3 class="sub-sec-heading">表 2-1：内部已有相关服务盘点（能做什么与不适配边界）</h3>
         <div class="table-wrap" style="margin-bottom:20px;">
           <table>
             <thead>
@@ -1137,51 +1124,51 @@
                 <th style="min-width:195px;">内部产品 / 功能模块</th>
                 <th style="min-width:130px;">能解决什么</th>
                 <th>核心能力细节</th>
-                <th>相对我们目标的关键边界</th>
+                <th>相对我们 Product Vision 的关键边界</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Foundry Data Generation</strong><br><span style="font-size:12px;color:var(--text-muted);">微调与评测合成数据 (Preview)</span></td>
-                <td>从文档生成纯文本问答/测试题</td>
-                <td>支持上传 &lt;20MB 的 PDF/MD/TXT 或 OpenAPI JSON，生成最多 1,000 条问答（<code>Simple Q&amp;A</code>）、工具对话或评测模拟种子 <sup class="cite-bracket">[<a class="cite-link" href="#ref-3">3</a>, <a class="cite-link" href="#ref-4">4</a>]</sup>。</td>
-                <td><strong>纯文本限制</strong>：既不能生成带标签的图片，也不能给用户已有的无标图片/视频自动打标。</td>
+                <td>从静态文档生成纯文本问答</td>
+                <td>支持上传 &lt;20MB 的 PDF/MD/TXT 或 OpenAPI JSON，凭空生成最多 1,000 条问答（<code>Simple Q&amp;A</code>）或工具对话 <sup class="cite-bracket">[<a class="cite-link" href="#ref-3">3</a>, <a class="cite-link" href="#ref-4">4</a>]</sup>。</td>
+                <td><strong>纯文本且仅限文档造题</strong>：既不支持图片/视频，也不能接收客户已有的真实无标业务数据自动打标签。</td>
               </tr>
               <tr>
                 <td><strong>Azure Content Understanding</strong><br><span style="font-size:12px;color:var(--text-muted);">多模态结构化抽取 API</span></td>
                 <td>文档与单图的分类/键值字段提取</td>
-                <td>底层连接 Foundry 大模型，支持按 Schema 对文档或已裁好的单张图片提取分类/键值 JSON 及置信度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-7">7</a>]</sup>（此能力可局部重用做粗标）。</td>
-                <td>① 需提前配好 Schema，<strong>不支持输出视觉检测框或分割掩码</strong>；② 视频固定<strong>每秒仅抽 1 帧（1 FPS）并缩成 512×512 小图</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-7">7</a>]</sup>，无法对高速或细小瑕疵视频做精细目标打标。</td>
+                <td>底层连接 Foundry 大模型，支持按 Schema 对文档或已裁好的单张图片提取分类/键值 JSON 及置信度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-7">7</a>]</sup>（可局部借用做粗标）。</td>
+                <td>① 需人工提前配好 Schema，<strong>不支持输出视觉检测框或分割掩码</strong>；② 视频固定<strong>每秒仅抽 1 帧（1 FPS）并缩成 512×512 小图</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-7">7</a>]</sup>，高速或细微瑕疵易漏检模糊。</td>
               </tr>
               <tr id="row-managed-training">
                 <td><strong>Foundry Managed Training</strong><br><span style="font-size:12px;color:var(--text-muted);">托管式微调（“上传数据点按钮，平台代训”）</span></td>
                 <td>不用管 GPU 与训练代码，交数据微调语言模型</td>
-                <td>用户上传标好答案的数据文件（<code>JSONL</code>），在预设的固定套路（SFT / DPO / RFT）里选一种，平台全托管跑完训练；最轻支持到 30 亿参数语言模型（<code>Ministral-3B</code>、<code>gpt-4.1-nano</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-2">2</a>, <a class="cite-link" href="#ref-5">5</a>]</sup>。</td>
-                <td>① 需人工提前备好标注数据与超参；② <strong>训好的模型不能下载带走</strong>（只能花钱挂在 Foundry 云端调）；③ 图像微调仅开放昂贵的 <code>gpt-4o / gpt-4.1</code>，<strong>不支持任何开源 Small VLM（连 <code>4.1-nano/mini</code> 都禁做图片微调）</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-6">6</a>]</sup>。</td>
+                <td>用户上传标好答案的数据文件（<code>JSONL</code>），在固定套路（SFT / DPO / RFT）里选一种，平台托管跑完训练；最轻支持到 30 亿参数语言模型（<code>Ministral-3B</code>、<code>gpt-4.1-nano</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-2">2</a>, <a class="cite-link" href="#ref-5">5</a>]</sup>。</td>
+                <td>① 需人工提前备好标注数据与超参；② <strong>训好的权重锁死在云端不可导出</strong>；③ 图像微调仅开放昂贵的 <code>gpt-4o / gpt-4.1</code>，不支持轻量视觉小模型或开源 Small VLM <sup class="cite-bracket">[<a class="cite-link" href="#ref-6">6</a>]</sup>。</td>
               </tr>
               <tr id="row-programmed-training">
                 <td><strong>Foundry Programmed Training</strong><br><span style="font-size:12px;color:var(--text-muted);">编程式训练（“自己写训练代码，借云端显卡算”）</span></td>
-                <td>让算法专家自定义特殊训练逻辑（无需自买多卡集群）</td>
-                <td>托管微调只能按官方写死的套路训；若算法专家想自己写特殊训练算法（如让大模型实时教小模型的蒸馏代码），可在本地写 Python 循环，每一步遥控借用云端 GPU 算梯度更新参数 <sup class="cite-bracket">[<a class="cite-link" href="#ref-10">10</a>, <a class="cite-link" href="#ref-11">11</a>]</sup>。</td>
-                <td>本质是给<strong>资深算法研究员手写底层训练代码</strong>用的“远程显卡接口”（受邀内测，且目前仅开放 <code>20B–120B</code> 纯文本中大型开源模型），不支持 Small VLM。</td>
+                <td>让算法专家自定义大模型强化学习与后训练循环</td>
+                <td>当固定套路不够用时，算法专家可在本地写 Python 训练循环，每一步遥控借用云端 GPU 算梯度更新参数 <sup class="cite-bracket">[<a class="cite-link" href="#ref-10">10</a>, <a class="cite-link" href="#ref-11">11</a>]</sup>。</td>
+                <td>面向<strong>资深算法研究员手写底层训练代码</strong>（受邀内测，且目前仅开放 <code>20B–120B</code> 纯文本中大型开源 LLM），并非轻量小模型自动蒸馏产品。</td>
               </tr>
               <tr>
                 <td><strong>Azure ML AutoML</strong><br><span style="font-size:12px;color:var(--text-muted);">Images / NLP / Tabular (GA)</span></td>
                 <td>在已标注表上搜参训传统轻量模型</td>
-                <td>支持分类、检测与表格建模，自动比选传统 <code>ResNet / ViT / YOLOv5</code> 并导出 <code>.onnx</code> 权重（旧版 Custom Vision 定于 2028.09 退役）<sup class="cite-bracket">[<a class="cite-link" href="#ref-8">8</a>, <a class="cite-link" href="#ref-9">9</a>]</sup>。</td>
-                <td><strong>强依赖人工预标注 <code>MLTable</code></strong>，且只支持老式固定视觉分类/检测模板，<strong>不支持现代开源 Small VLM 指令蒸馏</strong>与无标视频自动打标。</td>
+                <td>支持分类、检测与表格建模，自动比选传统 <code>ResNet / ViT / YOLOv5 / LightGBM</code> 并原生导出 <code>.onnx</code> 权重（旧版 Custom Vision 定于 2028.09 退役）<sup class="cite-bracket">[<a class="cite-link" href="#ref-8">8</a>, <a class="cite-link" href="#ref-9">9</a>]</sup>。</td>
+                <td><strong>强依赖人工预标注 <code>MLTable</code></strong>，不支持用大模型给无标数据做蒸馏打标，也不支持现代开源 SLM / Small VLM 蒸馏微调。</td>
               </tr>
               <tr>
                 <td><strong>Foundry Agent Optimizer</strong><br><span style="font-size:12px;color:var(--text-muted);">配置层自动调优 (Preview)</span></td>
                 <td>根据评测集自动改写提示词配置</td>
                 <td>用 Eval Model 打分 + Optimization Model（如 GPT-5.x）自动优化 <code>instructions.md</code>、<code>SKILL.md</code>、工具描述与模型选型 <sup class="cite-bracket">[<a class="cite-link" href="#ref-12">12</a>]</sup>。</td>
-                <td><strong>不改模型权重、不缩小模型降本</strong>，且绝不编写视频抽帧裁剪与视觉前后处理 Python 代码。</td>
+                <td><strong>不改模型权重、不压缩模型体积降本</strong>，且绝不编写数据前后处理或多模型串联 Python 代码。</td>
               </tr>
               <tr>
                 <td><strong>Hosted Agents / Workflows</strong><br><span style="font-size:12px;color:var(--text-muted);">Agent 运行时与编排框架</span></td>
                 <td>运行开发者写好的容器化 Agent</td>
                 <td>门户拖拽式 Workflows 已于 2026.12 退役，全面转向代码优先的 <code>Agent Framework 1.0</code> 与按会话缩容的 <code>Hosted Agents</code>（<code>0.25~16 vCPU</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-13">13</a>, <a class="cite-link" href="#ref-14">14</a>]</sup>。</td>
-                <td>属于运行基础设施而非自动构建器；且 Hosted Agent 沙箱<strong>纯 CPU 无 GPU</strong>，Foundry 也不支持将自定义 ResNet 等部署为模型端点。</td>
+                <td>属于运行基础设施而非自动构建器；且 Hosted Agent 沙箱<strong>纯 CPU 无 GPU</strong>，Foundry 也不支持将自定义 ResNet 等部署为标准模型端点。</td>
               </tr>
             </tbody>
           </table>
@@ -1201,12 +1188,12 @@
       <!-- 3. External Competitors -->
       <section class="section-card" id="sec-competitors">
         <h2 class="sec-heading">3. 外部核心竞品对标：7 款高相关度代表产品</h2>
-        <p class="sec-intro">聚焦与我们最接近的 7 款外部产品（含三大云与数据巨头）可以得出两个明确结论：<strong>第一，即便只看 PoC「根据业务需求蒸馏单个专有小模型」，外部商业公司（如 Distil Labs、Databricks、AWS、Google Cloud）已充分验证了企业付费意愿；第二，云巨头与小模型初创的蒸馏服务均局限于纯文本（不支持针对无标视频/图像蒸馏 Small VLM），而视觉平台 Roboflow 又缺 Small VLM 蒸馏、多轮错题自迭代与零锁定容器交付，留出了极清晰的切入点。</strong></p>
+        <p class="sec-intro">对照我们的 Product Vision 审视外部最接近的 7 款代表产品（含同侪云厂商与数据巨头）可以得出两点结论：<strong>第一，即便只蒸馏单个专有小模型，外部商业公司（Databricks、Distil Labs、AWS、Google Cloud）已充分验证了企业付费意愿；第二，云厂商托管蒸馏全部局限于纯文本单步训练接口（不支持视觉小模型蒸馏或代码级 Harness 生成），而视觉平台 Roboflow 又停留在人工步步点确认与固定积木块，尚无打通多模态自治闭环的产品。</strong></p>
 
         <div class="controls-bar">
           <div class="tabs-row" id="compTabs">
             <button class="filter-tab active" data-cat="all" type="button">全部核心竞品 (7)</button>
-            <button class="filter-tab" data-cat="cloud" type="button">数据与云巨头 (3)</button>
+            <button class="filter-tab" data-cat="cloud" type="button">同侪云与数据巨头 (3)</button>
             <button class="filter-tab" data-cat="distill" type="button">专有小模型蒸馏与打包 (2)</button>
             <button class="filter-tab" data-cat="vision" type="button">视觉端到端 Agent (1)</button>
             <button class="filter-tab" data-cat="harness" type="button">开源进化框架 (1)</button>
@@ -1230,16 +1217,16 @@
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>直接证明“自动建评测 + 合成数据微调帮企业大幅压低推理成本”是极具爆发力的商业产品方向，而微软 Foundry 目前正好缺少这一层。</p>
+                <p>直接证明“自动建评测 + 合成数据微调帮企业大幅压低推理成本”是极具爆发力的商业产品方向，而我们 Foundry 目前正好缺少这一层。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>仅支持文档抽取、知识问答等<strong>预设文本模板</strong>，不支持视频/图像与视觉小模型蒸馏；且强绑定 Databricks 数仓运行，无法导出独立 Docker 容器。</p>
+                <p>仅支持文档抽取、知识问答等<strong>预设纯文本模板</strong>，不支持视频/图像与视觉小模型蒸馏；且强绑定 Databricks 数仓运行，无法导出独立容器。</p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">可处理质检文本报表抽取，但无法摄入产线视频抽帧追踪，也无法导出端侧毫秒级视觉 ONNX 容器。</div>
+              <div class="details-body">可处理质检文本报表抽取，但无法摄入产线视频抽帧追踪，也无法训练或导出视觉模型。</div>
             </details>
           </article>
 
@@ -1255,16 +1242,16 @@
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>精准验证了“按具体需求蒸馏单个小模型，且不绑云部署、直接交付给客户自备算力跑”的商业可行性。</p>
+                <p>精准验证了“按具体需求蒸馏单个小模型，且交付给客户在自有算力上低成本运行”的商业可行性。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>仅覆盖<strong>纯文本小语言模型</strong>（不支持原始视频/图像接入与 Small VLM 视觉蒸馏），且<strong>只给裸权重文件（不生成视频前后处理 Harness 代码，也不交付现成 Docker 容器）</strong>。</p>
+                <p>仅覆盖<strong>纯文本小语言模型</strong>（不支持原始视频/图像接入与视觉模型蒸馏），且<strong>只给裸权重文件（不生成前后处理/多模型串联 Harness 代码，也不交付现成 Docker 容器）</strong>。</p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">客户必须自己先写视频抽帧、苹果检测裁剪与后处理服务代码，把单果图片喂给它训完再自己封装上线。</div>
+              <div class="details-body">不支持图像与视频蒸馏，也无法自动编写视频抽帧追踪与前后处理服务代码。</div>
             </details>
           </article>
 
@@ -1273,23 +1260,23 @@
               <div>
                 <span class="cat-badge cat-vision">★ 视觉垂直领域头号对标</span>
                 <h3 class="comp-title">3. Roboflow Agent + Workflows (+ Evals)</h3>
-                <div class="comp-org">Roboflow · 视觉自动标注训练与边缘 Docker 部署平台</div>
+                <div class="comp-org">Roboflow · 视觉对话助手、算子编排与边缘容器运行平台</div>
               </div>
             </div>
             <p class="comp-mech">接收自然语言与图像/视频，在对话确认下发起预标注、训练轻量检测与分类模型、用 Workflow Evals 评估精度与延迟预算，并拼装视觉算子流水线，<strong>通过官方通用 <code>roboflow-inference-server</code> Docker 容器加载运行</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>打通了视觉任务的对话式建流、模型训练与边缘容器运行，是视觉质检场景最直接的对照标杆。</p>
+                <p>端到端体验链路与我们最接近的视觉垂直标杆，打通了对话式建流、模型训练与边缘容器运行。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>本质是<strong>人机步步点确认的工作台助手</strong>（无多轮错题归因自迭代）；受限固定视觉积木块（不能自写任意代码或做通用 SLM 蒸馏）；且<strong>容器需传 <code>API_KEY</code> 拉取工作流，断网运行受企业版离线租约锁定</strong>。</p>
+                <p>本质是<strong>人机步步点确认的工作台助手</strong>（无无人值守多轮错题自迭代）；受限固定视觉积木块（不能自写任意代码或做通用 SLM / Small VLM 蒸馏）；且<strong>容器需传 <code>API_KEY</code> 拉取工作流，断网运行受企业版离线租约锁定</strong>。</p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">可快速搭出检测+裁剪+分类流水线，但在轻微压伤与水滴反光等边界样本上缺异构裁判清洗与本地小语言模型复核。</div>
+              <div class="details-body">可搭出检测+裁剪+分类积木流，但需人工步步审核标签与评测集，细微压伤与水滴反光边界上缺低温裁判清洗与多轮自治修正。</div>
             </details>
           </article>
 
@@ -1321,7 +1308,7 @@
           <article class="comp-card" data-cat="cloud">
             <div class="comp-top">
               <div>
-                <span class="cat-badge cat-cloud">公有云同侪标杆 · AWS</span>
+                <span class="cat-badge cat-cloud">同侪云巨头标杆 · AWS</span>
                 <h3 class="comp-title">5. Amazon Bedrock Model Distillation (+ AgentCore)</h3>
                 <div class="comp-org">AWS · 公有云单步托管 Teacher→Student 蒸馏服务 (GA)</div>
               </div>
@@ -1334,37 +1321,37 @@
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>仅限同生态生成式语言模型配对的<strong>单步训练流水线，不支持紧凑视觉小模型（ResNet/ViT/YOLO）蒸馏</strong>；不写业务/Harness 代码、无错题自迭代，且<strong>权重锁死在 AWS 云端无法导出</strong>。</p>
+                <p>仅限同生态生成式语言模型配对的<strong>单步训练流水线，不支持视觉小模型蒸馏</strong>；不写业务/Harness 代码、无错题自迭代，且<strong>权重锁死在 AWS 云端无法导出</strong>。</p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">仅适用于云端生成式问答或函数调用降本，无法蒸馏端侧毫秒级视觉小模型或导出离线容器。</div>
+              <div class="details-body">仅适用于云端生成式文本问答或函数调用降本，无法蒸馏端侧视觉小模型或导出离线容器。</div>
             </details>
           </article>
 
           <article class="comp-card" data-cat="cloud" id="comp-google-vertex">
             <div class="comp-top">
               <div>
-                <span class="cat-badge cat-cloud">公有云同侪标杆 · Google Cloud (2026.11 更新)</span>
+                <span class="cat-badge cat-cloud">同侪云巨头标杆 · Google Cloud (2026.11 更新)</span>
                 <h3 class="comp-title">6. Google Cloud Vertex AI Distillation (+ Prompt Optimizer)</h3>
                 <div class="comp-org">Google Cloud · 开源小语言模型蒸馏 API / Gemini Distillation Service</div>
               </div>
             </div>
-            <p class="comp-mech">通过 <code>google-genai</code> SDK 提交纯文本 <code>prompts.jsonl</code>，后台调用 Teacher 生成推理回答并微调轻量开源小语言模型（如 <code>Gemma 3 1B/4B</code>、<code>Qwen 3 4B/8B</code>）或闭源 Gemini 小模型；开源模型训完可将 <code>.safetensors</code> 裸权重输出至客户 GCS 存储桶供下载自部署（另配独立改写静态提示词的 <code>Prompt Optimizer</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。</p>
+            <p class="comp-mech">通过 <code>google-genai</code> SDK 提交纯文本 <code>prompts.jsonl</code>，后台调用 Teacher 生成推理回答并微调轻量开源小语言模型（如 <code>Gemma 3 1B/4B</code>、<code>Qwen 3 4B/8B</code>）或闭源 Gemini 小模型；开源模型训完可将 <code>.safetensors</code> 裸权重输出至客户 GCS 存储桶供下载或一键部署至官方预置推理端点（另配独立改写静态提示词的 <code>Prompt Optimizer</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>进一步印证云巨头均在押注“大模型向 1B–8B 轻量小模型迁移降本”，且 Google 允许导出开源 SLM 裸权重证明了私有化自托管是真实企业诉求。</p>
+                <p>印证同侪云巨头均在押注“大模型向 1B–8B 轻量小模型蒸馏”，且 Google 同时提供“官方预置端点托管 + GCS 裸权重导出”双轨模式值得我们 Foundry 借鉴。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>官方文档明确限制<strong>蒸馏模式仅支持纯文本（不支持多模态图片，更不支持紧凑视觉小模型蒸馏），且验证集必须人工提前标好真值</strong>；本质仍是单次 SDK 训练接口，无脏数据去噪、无错题归因迭代，也不生成业务 Harness 或自包含 Docker 容器。</p>
+                <p>官方文档明确限制<strong>蒸馏模式仅支持纯文本（不支持多模态图片与视觉小模型蒸馏），且验证集必须人工提前标好真值</strong>；本质仍是单次 SDK 训练接口，无脏数据去噪、无错题归因迭代，也不生成业务 Harness 或自包含 Docker 容器。</p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">蒸馏接口拒收图像与视频，无法训练紧凑视觉分类/分割模型，也无法自动编写视频抽帧追踪与容器服务代码。</div>
+              <div class="details-body">蒸馏接口拒收图像与视频，无法训练视觉模型，也无法自动编写视频抽帧追踪与容器服务代码。</div>
             </details>
           </article>
 
@@ -1394,12 +1381,12 @@
           </article>
         </div>
 
-        <h3 class="sub-sec-heading" id="sec-matrix" style="margin-top:28px;">表 3-1：内外部核心方案能力对比总表</h3>
+        <h3 class="sub-sec-heading" id="sec-matrix" style="margin-top:28px;">表 3-1：Product Vision 与内外部方案能力对比总表</h3>
         <div class="matrix-toolbar">
           <div class="tabs-row" id="matrixFilters">
             <button class="mfilter-btn active" data-mgroup="all" type="button">全部对标 (9)</button>
-            <button class="mfilter-btn" data-mgroup="foundry" type="button">我们 vs 微软内部</button>
-            <button class="mfilter-btn" data-mgroup="cloud" type="button">数据/云巨头</button>
+            <button class="mfilter-btn" data-mgroup="foundry" type="button">Vision vs 内部现状</button>
+            <button class="mfilter-btn" data-mgroup="cloud" type="button">同侪云/数据巨头</button>
             <button class="mfilter-btn" data-mgroup="distill" type="button">小模型蒸馏打包</button>
             <button class="mfilter-btn" data-mgroup="vision" type="button">视觉 Agent</button>
             <button class="mfilter-btn" data-mgroup="harness" type="button">开源框架</button>
@@ -1416,24 +1403,24 @@
               <tr>
                 <th style="min-width:170px;">方案名称</th>
                 <th style="min-width:78px;">理解需求<br>定方案</th>
-                <th style="min-width:86px;">无标视觉<br>打标去噪</th>
-                <th style="min-width:96px;">蒸馏视觉小模型<br>(Small VLM)</th>
+                <th style="min-width:86px;">无标数据<br>打标去噪</th>
+                <th style="min-width:96px;">蒸馏轻量模型<br>(含视觉与SLM)</th>
                 <th style="min-width:78px;">错题归因<br>自迭代</th>
-                <th style="min-width:92px;">合成抽帧与<br>前后处理代码</th>
+                <th style="min-width:92px;">合成前后处理<br>/串联代码</th>
                 <th style="min-width:96px;">交付零锁定<br>Docker 容器</th>
                 <th style="min-width:230px;">一句话边界与交付形态总结</th>
               </tr>
             </thead>
             <tbody id="matrixBody">
               <tr class="matrix-row matrix-row-target" data-mgroup="target">
-                <td class="prod-cell">★ 我们的产品 (PoC)</td>
+                <td class="prod-cell">★ 我们的 Product Vision</td>
                 <td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td>
-                <td class="note-cell">聚焦视觉场景自治蒸馏单个开源 Small VLM，连抽帧前后处理代码直接打成零锁定 Docker</td>
+                <td class="note-cell">五步自治闭环蒸馏单/多模型与代码级 Harness，支持零锁定 Docker 与受控端点双轨</td>
               </tr>
               <tr class="matrix-row matrix-row-foundry" data-mgroup="foundry">
-                <td class="prod-cell">微软内部：Foundry + AutoML</td>
+                <td class="prod-cell">内部现状：Foundry + AutoML</td>
                 <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
-                <td class="note-cell">Foundry 锁云端不可导出；AutoML 仅给裸 <code>.onnx</code>（旧版 Custom Vision 容器定于 2028 退役）</td>
+                <td class="note-cell">Foundry 锁云端不可导出且缺视觉小模型；AutoML 仅给裸 <code>.onnx</code>（Custom Vision 定于 2028 退役）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="cloud">
                 <td class="prod-cell">1. Databricks Agent Bricks</td>
@@ -1458,12 +1445,12 @@
               <tr class="matrix-row" data-mgroup="cloud">
                 <td class="prod-cell">5. AWS Bedrock Distillation</td>
                 <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
-                <td class="note-cell">单步托管语言模型蒸馏（无紧凑视觉模型），无代码合成，权重锁死 AWS 云端</td>
+                <td class="note-cell">单步托管语言模型蒸馏（无视觉小模型），无代码合成，权重锁死 AWS 云端</td>
               </tr>
               <tr class="matrix-row" data-mgroup="cloud">
                 <td class="prod-cell">6. Google Vertex AI Distillation</td>
                 <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
-                <td class="note-cell">单步纯文本蒸馏（无视觉小模型），仅将 <code>.safetensors</code> 裸权重导出至 GCS（无 Docker）</td>
+                <td class="note-cell">单步纯文本蒸馏（无视觉小模型），仅将 <code>.safetensors</code> 裸权重导出至 GCS（无业务 Docker）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="harness">
                 <td class="prod-cell">7. DSPy / AlphaEvolve / AFlow</td>
@@ -1475,85 +1462,70 @@
         </div>
       </section>
 
-      <!-- 4. Our Product Design -->
+      <!-- 4. Product Vision Design -->
       <section class="section-card" id="sec-our-product">
-        <h2 class="sec-heading">4. 我们的产品设计：边界思考、自迭代闭环与内部差异化</h2>
-        <p class="sec-intro">在动手设计系统架构前，不妨先抛出两个决定产品走向的基本问题——把不同选项放在真实业务场景里推演一遍，产品边界会自然浮现出来。</p>
+        <h2 class="sec-heading">4. 产品总体设计（Product Vision）：边界思考、自治闭环与内部协同</h2>
+        <p class="sec-intro">围绕我们的终局 Product Vision，本章先探讨面向哪类用户与 Foundry 平台如何划定部署边界，再展开五步 Autonomous Development Loop 总体架构以及与内部现有服务的关系。</p>
 
-        <h3 class="sub-sec-heading" style="margin-top:6px;">4.1 从 PoC 产出与竞品部署实践出发：面向谁？怎么交付？</h3>
+        <h3 class="sub-sec-heading" style="margin-top:6px;">4.1 从核心产出与同侪实践出发：面向谁？作为 Foundry 团队要不要带线上 Deploy？</h3>
         <div class="callout-box" style="margin-bottom:16px;border-left-color:var(--accent);background:var(--accent-soft);">
-          <strong>先看我们 PoC 的核心产出是什么</strong>
-          围绕用户的具体视觉业务需求，PoC 在后台蒸馏训练出的核心资产是 <strong>单个专有视觉模型（Option 1 传统视觉小模型 <code>.onnx</code>，或 Option 2 开源 <code>Small VLM</code>）+ 配套的前后处理 Harness 代码</strong>。看清这一产出后，再结合外部竞品的真实部署方式，下面两个问题的答案就会非常清晰：
+          <strong>先看我们的核心产出是什么</strong>
+          围绕用户的具体业务需求，Agent 在后台蒸馏构建出的核心资产是 <strong>单个专有小模型（视觉小模型、Small VLM 或纯文本 SLM，可附带前后处理 Harness）</strong>，在复杂场景下甚至会扩展为 <strong>多个模型以及将它们串联协同的代码级 Harness</strong>（例如实时视频中先调检测/分割模型抠出目标，再调分类模型判级）。看清这一核心产出后，下面两个问题的权衡就变得非常清晰：
         </div>
 
         <div class="moat-grid" style="margin-bottom:18px;">
           <div class="moat-card" style="border-top:3px solid var(--accent);">
             <div class="moat-num" style="color:var(--accent);">问题 1 · 这样的产出适合面向哪类用户？</div>
             <h3 class="moat-title">是工程师与企业团队，还是普通 C 端客户？</h3>
-            <p class="moat-desc">顺着上面的产出形态去想两类用户的真实使用场景：<br>• <strong>如果给到普通 C 端客户</strong>：一方面个人日常只有低频零散看图问答，本来就没有百万次调用的降本痛点；另一方面，<strong>即便把蒸馏好的视觉小模型 / Small VLM 与前后处理代码交到 C 端用户手里，他们也很难在本地跑起来或直接用进日常场景里</strong>；<br>• <strong>如果面向企业与工程师团队</strong>：他们既有高频重复视觉业务（对成本、延迟与图像数据不出内网高度敏感），团队里又有懂 Docker / API 集成的后端工程人力——拿到标准工程产物就能直接嵌入业务系统。</p>
+            <p class="moat-desc">顺着上面的产出形态去想两类用户的真实处境：<br>• <strong>如果给到普通 C 端客户</strong>：一方面个人日常多是低频零散问答，本来就没有百万次调用的降本痛点；另一方面，<strong>即便把训好的视觉小模型、SLM 或多模型串联代码交到 C 端用户手里，他们也很难在本地跑起来或直接用进日常场景里</strong>；<br>• <strong>如果面向企业与工程师团队</strong>：他们既有高频重复业务（对成本、延迟与数据不出内网高度敏感），团队里又有懂 Docker / API 集成的工程人力——缺的恰恰是把无标数据蒸馏成这套模型与 Harness 的算法能力。</p>
           </div>
 
           <div class="moat-card" id="question-2-card" style="border-top:3px solid var(--rose);">
-            <div class="moat-num" style="color:var(--rose);">问题 2 · 要不要带线上 Deploy？先看竞品是怎么部署的</div>
-            <h3 class="moat-title">为什么没有一家竞品让 Agent“黑盒代管任意代码与 GPU”？</h3>
-            <p class="moat-desc">先看第 3 章竞品是怎么避开计费与运维坑的：<br>• <strong>云巨头（AWS / Google / Databricks）</strong>：之所以敢托管端点，是因为<strong>锁死了纯模型或固定预设模板</strong>，绝不允许 Agent 暗自生成任意代码拉起未知的常驻 GPU；<br>• <strong>视觉平台（Roboflow）</strong>：只跑唯一标准推理引擎，且面对高频视频流明确引导客户<strong>手动选购包时 GPU 或下载容器自托管（Self-Hosted）</strong>；<br>• <strong>小模型初创（Distil Labs / Plexe）</strong>：<strong>完全不碰线上部署</strong>，直接把权重/代码包交还客户自部署。<br>反观我们：Agent 会为不同场景动态生成前后处理代码，若黑盒代管线上部署，既面临<strong>常驻 GPU 空转的失控账单争议</strong>，又因<strong>事先不知每个场景生成了什么非标产物而无法界定生产 Support 与 7×24 排障责任</strong>。</p>
+            <div class="moat-num" style="color:var(--rose);">问题 2 · 作为 Foundry 团队，我们要不要带线上 Deploy？</div>
+            <h3 class="moat-title">先看同侪云厂商与竞品怎么管 Deploy，再看我们的可选边界</h3>
+            <p class="moat-desc">作为微软云平台团队，客户把模型部署在 Azure 上消耗算力原本是好事；真正棘手的是<strong>不能让 Agent“黑盒自动 Deploy 非标代码与未知 GPU”</strong>。看第 3 章三类玩家怎么避坑：<br>• <strong>同侪云巨头（AWS Bedrock / Google Vertex AI）</strong>：<strong>只把“标准模型权重”托管在官方统一维护的标准推理容器上</strong>（绝不代管动态生成的非标业务代码），且<strong>GPU 机型/预置吞吐必须由客户显式点选确认计费</strong>；同时 Google 还开放了把权重导出至 GCS 的双轨出口；<br>• <strong>视觉平台（Roboflow）</strong>：只维护唯一标准推理引擎，高频视频流引导客户<strong>显式选购包时 GPU 或下载容器自托管</strong>；<br>• <strong>初创公司（Distil Labs / Plexe）</strong>：直接交付权重/代码包，不碰线上运维。<br>反观我们：Agent 会为不同场景动态生成前后处理/串联代码，若黑盒全托管上线，既面临<strong>常驻 GPU 失控账单争议</strong>，又因<strong>事先不知每个场景生成了什么非标产物而无法界定生产 Support 与 7×24 SLA</strong>——因此值得对比以下三条路径：</p>
           </div>
         </div>
 
-        <div class="table-wrap" style="margin-bottom:18px;">
+        <div class="table-wrap" style="margin-bottom:26px;">
           <table>
             <thead>
               <tr>
-                <th style="min-width:140px;">交付路径权衡</th>
-                <th>路径 A：带线上部署（Managed Deploy）</th>
-                <th style="background:var(--emerald-soft);">路径 B：不带部署，交付自包含工程产物（Artifact-Only）</th>
+                <th style="min-width:140px;">Foundry 可选交付路径</th>
+                <th>路径 A：Agent 全黑盒代管部署<br><span style="font-weight:500;font-size:12px;">（模型 + 动态业务代码全托管）</span></th>
+                <th>路径 B：标准模型受控托管 + 客户端代码<br><span style="font-weight:500;font-size:12px;">（对标 AWS / Google Vertex AI）</span></th>
+                <th style="background:var(--emerald-soft);">路径 C：交付自包含 Docker + 白盒源码<br><span style="font-weight:500;font-size:12px;">（可与路径 B 组成双轨，最适合首期先行）</span></th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>计费与生产 Support</strong></td>
-                <td>持续产生在线算力费用；且因每个场景由 Agent 生成的模型与代码各异，难以界定统一的生产 Support 范围与故障归属</td>
-                <td style="background:var(--emerald-soft);"><strong>构建完即交接</strong>：仅消耗一次性可控构建成本；交付白盒源码与标准容器后，企业工程师可审查逻辑并纳入自有监控与运维体系</td>
+                <td><strong>计费透明度与云营收</strong></td>
+                <td>❌ 风险极高：Agent 暗自拉起常驻 GPU 易引发高额非预期账单客诉</td>
+                <td>✅ 客户显式勾选确认 GPU 机型/单价后托管在 Foundry，直接拉动云端算力消费</td>
+                <td style="background:var(--emerald-soft);">✅ 构建完即交接；客户既可把容器部署到 <strong>Azure ACA Serverless GPU / AKS</strong>（同样拉动 Azure 算力且账单透明），也可跑在本地工控机</td>
               </tr>
               <tr>
-                <td><strong>硬件与内网适配</strong></td>
-                <td>受限于云端托管形态（如 Foundry Hosted Agent 无 GPU；Azure ML 在线端点不支持缩容到 0）<sup class="cite-bracket">[<a class="cite-link" href="#ref-14">14</a>]</sup></td>
-                <td style="background:var(--emerald-soft);"><strong>运行环境可自由选择</strong>：无论是客户自有的 CPU 机、单张 T4 显卡还是工厂断网边缘机，均可直接运行且生产数据不出内网</td>
+                <td><strong>生产 Support 与 SLA 边界</strong></td>
+                <td>❌ 无法界定：事先不知每个场景生成了什么非标代码，线上出问题无法制定标准 Support</td>
+                <td>✅ <strong>边界清晰</strong>：Foundry 只对官方标准推理底座（纯模型端点）背 SLA；动态生成的前后处理代码放客户端 SDK 由用户自管</td>
+                <td style="background:var(--emerald-soft);">✅ <strong>零非标运维负担</strong>：交付白盒源码与标准容器，企业工程师可审查逻辑并纳入自有监控体系</td>
               </tr>
               <tr>
-                <td><strong>对应的交付形态</strong></td>
-                <td>云端 HTTPS / WebSocket 调用地址</td>
-                <td style="background:var(--emerald-soft);"><strong>预构建自包含 Docker 镜像 + 同源白盒源码目录与验收报告</strong><br><span style="font-size:12.5px;color:var(--text-secondary);">（相比单给裸权重易因前后处理不一致掉点、单给 Python 包易遇环境依赖冲突，容器镜像开箱即跑，附同源源码又兼顾了企业安全审计与二次修改）</span></td>
+                <td><strong>前提条件与边缘适配</strong></td>
+                <td>Hosted Agent 无 GPU，且无法覆盖工厂断网产线 <sup class="cite-bracket">[<a class="cite-link" href="#ref-14">14</a>]</sup></td>
+                <td>需补齐 Foundry 对轻量开源 Small VLM / 视觉小模型的标准托管底座；纯云端端点不支持断网产线</td>
+                <td style="background:var(--emerald-soft);"><strong>零平台底座改造成本</strong>，同时通吃 Azure 云容器与工厂断网边缘机</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="code-container" style="margin-bottom:26px;">
-          <div class="code-bar">
-            <span>PoC 交付给企业工程师的标准产物结构（内置蒸馏后的单个 Small VLM 与视频前后处理代码）</span>
-            <button class="copy-btn" onclick="copyCode(this)" type="button">复制结构</button>
-          </div>
-<pre><code># 主交付物：自包含 Docker 镜像（量化后的 Small VLM 权重已直接封入镜像内，无需额外部署模型服务）
-docker run --gpus all -p 8000:8000 vision-distilled:poc            # 挂载单张入门 GPU（如 T4）直接启动服务
-docker run --network none --rm --gpus all vision-distilled:poc --self-test  # 完全断网跑内置测试集，当场核验准确率与延迟
-
-# 副交付物：生成该镜像的同源白盒工程目录（供企业安全审计、二次定制或 Python 直接调用）
-vision-distilled-package/
-├── Dockerfile &amp; server.py     # 标准 FastAPI 接口：POST /predict（接收图片或视频）, GET /healthz
-├── predictor.py               # Small VLM 统一推理入口（内置量化权重加载与结构化 JSON 输出约束）
-├── models/                    # 蒸馏合并并量化后的单个开源 Small VLM 权重（如 Qwen2.5-VL-3B-AWQ）
-├── harness/                   # 配套视觉前后处理代码（高清抽帧、去模糊、单目标追踪裁剪与多帧结果聚合）
-├── eval_bundle/               # 物理隔离留出的独立测试集与自动化验分脚本
-└── SCORECARD.md               # 验收报告：相对旗舰 VLM 的准确率、单次成本降幅与推荐显卡规格</code></pre>
-        </div>
-
-        <h3 class="sub-sec-heading">4.2 项目总体架构：Autonomous Development Loop 与双模工具层</h3>
-        <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">我们要构建的核心是一个自带 <strong>Autonomous Development Loop（自治研发闭环）</strong> 的构建态 Agent——它在执行每一步实验时，<strong>合适的地方直接调用内部现成服务（Leverage），遇到现成服务不适配的环节则自主编写代码造工具（Write Own Tools）</strong>：</p>
+        <h3 class="sub-sec-heading">4.2 产品愿景总体架构：Autonomous Development Loop 与双模工具层</h3>
+        <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">在 Product Vision 下，我们要构建的核心是一个自带 <strong>五步 Autonomous Development Loop（自治研发闭环）</strong> 的构建态 Agent——它在执行每一步实验时，<strong>窄场景适配时可按需调用内部现成底座（Leverage），遇到现成服务不适配的环节则自主编写代码造工具（Write Own Tools）</strong>：</p>
 
         <figure class="diagram-card" id="fig-project-concept">
-          <figcaption class="diagram-caption">图 1：项目总体概念图 —— 内置五步 Autonomous Development Loop 的 Agent（可重用已有工具，也可自主写代码造工具）</figcaption>
-          <svg viewBox="0 0 1120 430" class="diagram-svg" role="img" aria-label="图 1：项目总体概念图">
+          <figcaption class="diagram-caption">图 1：Product Vision 总体概念图 —— 内置五步 Autonomous Development Loop 的 Agent（可借用已有工具，也可自主写代码造工具）</figcaption>
+          <svg viewBox="0 0 1120 430" class="diagram-svg" role="img" aria-label="图 1：Product Vision 总体概念图">
             <defs>
               <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
@@ -1572,17 +1544,17 @@ vision-distilled-package/
             <!-- User Input -->
             <rect x="12" y="76" width="154" height="236" rx="12" fill="var(--bg-card)" stroke="var(--border-strong)" stroke-width="1.5"></rect>
             <text x="24" y="106" font-size="12.5" font-weight="800" fill="var(--accent)">用户输入</text>
-            <text x="24" y="136" font-size="10.9" fill="var(--text-main)">• 视觉业务需求描述</text>
-            <text x="24" y="166" font-size="10.9" fill="var(--text-main)">• 原始未标注视觉数据</text>
-            <text x="32" y="185" font-size="10.1" fill="var(--text-secondary)">(产线视频 / 现场图片)</text>
+            <text x="24" y="136" font-size="10.9" fill="var(--text-main)">• 业务场景需求描述</text>
+            <text x="24" y="166" font-size="10.9" fill="var(--text-main)">• 原始未标注数据</text>
+            <text x="32" y="185" font-size="10.1" fill="var(--text-secondary)">(视频 / 图片 / 文本)</text>
             <text x="24" y="216" font-size="10.9" fill="var(--text-main)">• 成本与延迟约束</text>
-            <text x="32" y="235" font-size="10.1" fill="var(--text-secondary)">(如单张 T4 / 边缘 Orin)</text>
+            <text x="32" y="235" font-size="10.1" fill="var(--text-secondary)">(如 CPU 或单张 T4)</text>
 
             <line x1="166" y1="194" x2="192" y2="194" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr-blue)"></line>
 
             <!-- Main Agent Container -->
             <rect x="196" y="14" width="728" height="398" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>
-            <text x="216" y="40" font-size="13.5" font-weight="800" fill="var(--accent)">🤖 我们要构建的 Agent（PoC：Autonomous Small-VLM Distillation Agent）</text>
+            <text x="216" y="40" font-size="13.5" font-weight="800" fill="var(--accent)">🤖 我们要构建的 Agent（Product Vision：Autonomous Task-Distillation Agent）</text>
 
             <!-- Upper Box: Autonomous Development Loop (5 steps) -->
             <rect x="212" y="54" width="696" height="162" rx="12" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="1.5"></rect>
@@ -1590,22 +1562,22 @@ vision-distilled-package/
 
             <rect x="224" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
             <text x="233" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">① 需求拆解规划</text>
-            <text x="233" y="128" font-size="9.7" fill="var(--text-secondary)">定物理边界、打标Schema</text>
-            <text x="233" y="145" font-size="9.7" fill="var(--text-secondary)">与候选 Small VLM 基座</text>
+            <text x="233" y="128" font-size="9.7" fill="var(--text-secondary)">定打标规则、模型选型</text>
+            <text x="233" y="145" font-size="9.7" fill="var(--text-secondary)">与单/多模型拓扑</text>
 
             <line x1="344" y1="127" x2="360" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
 
             <rect x="362" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
             <text x="371" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">② 数据集构建</text>
-            <text x="371" y="128" font-size="9.6" fill="var(--text-secondary)">高清抽帧、自动打标清洗</text>
+            <text x="371" y="128" font-size="9.6" fill="var(--text-secondary)">自动打标签与数据清洗</text>
             <text x="371" y="145" font-size="9.6" fill="var(--text-secondary)">训练集与测试集切分</text>
 
             <line x1="482" y1="127" x2="498" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
 
             <rect x="500" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
             <text x="509" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">③ 蒸馏训练构建</text>
-            <text x="509" y="128" font-size="9.6" fill="var(--text-secondary)">LoRA蒸馏单 Small VLM</text>
-            <text x="509" y="145" font-size="9.6" fill="var(--text-secondary)">写抽帧与前后处理代码</text>
+            <text x="509" y="128" font-size="9.7" fill="var(--text-secondary)">配超参蒸馏专有小模型</text>
+            <text x="509" y="145" font-size="9.7" fill="var(--text-secondary)">写业务代码与Harness</text>
 
             <line x1="620" y1="127" x2="636" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
 
@@ -1619,10 +1591,10 @@ vision-distilled-package/
             <rect x="776" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
             <text x="785" y="109" font-size="10.8" font-weight="800" fill="var(--amber)">⑤ 错题诊断迭代</text>
             <text x="785" y="128" font-size="9.7" fill="var(--text-secondary)">定位根因，回退调整</text>
-            <text x="785" y="145" font-size="9.7" fill="var(--text-secondary)">数据 / 超参 / 预处理</text>
+            <text x="785" y="145" font-size="9.7" fill="var(--text-secondary)">数据 / 模型 / 代码</text>
 
             <path d="M 836 166 L 836 200 L 284 200 L 284 170" fill="none" stroke="var(--amber)" stroke-width="1.9" stroke-dasharray="5,4" marker-end="url(#arr-amber)"></path>
-            <text x="560" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--amber)">↻ 未达标则根据反馈回退至对应环节（补洗标注数据 / 换基座调超参 / 改预处理代码）</text>
+            <text x="560" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--amber)">↻ 未达标则根据反馈回退至对应环节（补洗标注数据 / 换模型调超参 / 改 Harness 代码）</text>
 
             <!-- Bidirectional Connectors to Tool Layer -->
             <line x1="348" y1="220" x2="348" y2="254" stroke="var(--emerald)" stroke-width="2" marker-start="url(#arr-green)" marker-end="url(#arr-green)"></line>
@@ -1634,31 +1606,31 @@ vision-distilled-package/
             <!-- Lower Left: Leverage Existing Tools (with clear limits) -->
             <rect x="212" y="258" width="334" height="138" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"></rect>
             <text x="226" y="282" font-size="11.2" font-weight="800" fill="var(--emerald)">🔧 Leverage 已有底座与受限工具（窄场景可选）</text>
-            <text x="226" y="305" font-size="10.1" fill="var(--text-main)">• Foundry 旗舰多模态大模型（离线当 Teacher / 裁判）</text>
-            <text x="226" y="327" font-size="10.1" fill="var(--text-main)">• 开源 Small VLM 基座（Qwen2.5-VL / InternVL / SmolVLM）</text>
-            <text x="226" y="349" font-size="10.1" fill="var(--text-secondary)">• Content Understanding（仅限单图字段，视频限 1FPS）</text>
-            <text x="226" y="371" font-size="10.1" fill="var(--text-secondary)">• Foundry Evaluators（仅限文本字段对比，缺视觉延迟实测）</text>
+            <text x="226" y="305" font-size="10.1" fill="var(--text-main)">• Foundry 旗舰大模型 API（离线当 Teacher / 裁判）</text>
+            <text x="226" y="327" font-size="10.1" fill="var(--text-main)">• 开源轻量基座（YOLO / ViT / Small VLM / SLM）</text>
+            <text x="226" y="349" font-size="10.1" fill="var(--text-secondary)">• Content Understanding（限文档/单图，无框分割）</text>
+            <text x="226" y="371" font-size="10.1" fill="var(--text-secondary)">• AutoML / Evaluators（限简单模板/纯文本，多受限）</text>
 
             <!-- Lower Right: Write Its Own Tools -->
             <rect x="572" y="258" width="336" height="138" rx="10" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.5"></rect>
             <text x="588" y="282" font-size="11.6" font-weight="800" fill="var(--violet)">🛠️ Write Own Tools（Agent 自写工具）</text>
-            <text x="588" y="305" font-size="10.4" fill="var(--text-main)">• 自写视频高清抽帧、去模糊与目标追踪裁剪工具</text>
-            <text x="588" y="327" font-size="10.4" fill="var(--text-main)">• 自写开源 Small VLM LoRA 蒸馏与量化导出脚本</text>
-            <text x="588" y="349" font-size="10.4" fill="var(--text-main)">• 自写图像/视频前后处理与多帧聚合 Harness 代码</text>
-            <text x="588" y="371" font-size="10.4" fill="var(--text-main)">• 自写防泄漏切分、视觉指标评测与 Docker 打包器</text>
+            <text x="588" y="305" font-size="10.4" fill="var(--text-main)">• 自写视频抽帧追踪、裁剪与框/分割打标工具</text>
+            <text x="588" y="327" font-size="10.4" fill="var(--text-main)">• 自写开源视觉小模型 / Small VLM / SLM 蒸馏脚本</text>
+            <text x="588" y="349" font-size="10.4" fill="var(--text-main)">• 自写前后处理与多模型串联 Harness 代码</text>
+            <text x="588" y="371" font-size="10.4" fill="var(--text-main)">• 自写防泄漏切分、定制评测与容器打包器</text>
 
             <line x1="924" y1="194" x2="950" y2="194" stroke="var(--emerald)" stroke-width="2.2" marker-end="url(#arr-green)"></line>
 
             <!-- Output -->
             <rect x="954" y="76" width="154" height="236" rx="12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.6"></rect>
-            <text x="966" y="106" font-size="12.5" font-weight="800" fill="var(--emerald)">PoC 收敛产出</text>
-            <text x="966" y="138" font-size="10.8" font-weight="700" fill="var(--text-main)">• 单个 Small VLM</text>
-            <text x="974" y="156" font-size="9.8" fill="var(--text-secondary)">0.5B–3B 量化权重</text>
-            <text x="966" y="186" font-size="10.8" font-weight="700" fill="var(--text-main)">• 配套视觉 Harness</text>
-            <text x="974" y="204" font-size="9.8" fill="var(--text-secondary)">抽帧裁剪 + JSON 校验</text>
-            <text x="966" y="236" font-size="10.8" font-weight="700" fill="var(--text-main)">• 零锁定交付包：</text>
-            <text x="974" y="254" font-size="9.8" fill="var(--text-secondary)">自包含 Docker 镜像</text>
-            <text x="974" y="272" font-size="9.8" fill="var(--text-secondary)">+ 白盒源码与验收单</text>
+            <text x="966" y="106" font-size="12.5" font-weight="800" fill="var(--emerald)">收敛后产出</text>
+            <text x="966" y="136" font-size="10.8" font-weight="700" fill="var(--text-main)">• 单个专有小模型</text>
+            <text x="974" y="154" font-size="9.8" fill="var(--text-secondary)">视觉 / Small VLM / SLM</text>
+            <text x="966" y="186" font-size="10.8" font-weight="700" fill="var(--text-main)">• 或多模型协同</text>
+            <text x="974" y="204" font-size="9.8" fill="var(--text-secondary)">检测+追踪+分类 Harness</text>
+            <text x="966" y="236" font-size="10.8" font-weight="700" fill="var(--text-main)">• 交付封装：</text>
+            <text x="974" y="254" font-size="9.8" fill="var(--text-secondary)">自包含 Docker / 源码</text>
+            <text x="974" y="272" font-size="9.8" fill="var(--text-secondary)">或受控标准模型端点</text>
           </svg>
         </figure>
 
@@ -1666,22 +1638,22 @@ vision-distilled-package/
           <div class="term-axis-card term-axis-weight">
             <div class="term-axis-tag">难点 1 · 数据集构建（打标去噪与防泄漏切分）</div>
             <h3 class="term-axis-title">避免“脏标签训歪”与“测试集虚高”</h3>
-            <p class="term-axis-desc">旗舰 VLM 自动打标签后引入低温裁判筛除反光/模糊等脏样本；切分训练集与测试集时按视频批次或追踪目标 ID 物理隔离，防止相邻帧混入测试集造成分数虚高。</p>
+            <p class="term-axis-desc">大模型自动打标签后引入低温裁判筛除模糊噪声样本；并在切分训练集与测试集时按视频批次或实体 ID 物理隔离，防止相邻帧混入测试集造成分数虚高。</p>
           </div>
           <div class="term-axis-card term-axis-loop">
-            <div class="term-axis-tag">难点 2 · 统一 Small VLM 蒸馏与自写预处理协同</div>
-            <h3 class="term-axis-title">现成服务不适配时，自主写代码补位</h3>
-            <p class="term-axis-desc">用同一套开源 Small VLM LoRA 管线统一承接各类视觉判读任务；遇到高清抽帧、目标追踪裁剪等现成服务做不了的环节，Agent 在隔离沙箱中自主编写并运行专属脚本。</p>
+            <div class="term-axis-tag">难点 2 · 借用底座与自写工具协同</div>
+            <h3 class="term-axis-title">现成服务不够用时，自主写代码补位</h3>
+            <p class="term-axis-desc">窄场景适配时直接借用内部服务；遇到精细抽帧、轻量开源视觉/SLM 蒸馏或多模型串联等不适配场景，Agent 在隔离沙箱中自主编写、单测并运行专属工具代码。</p>
           </div>
           <div class="term-axis-card term-axis-harness">
-            <div class="term-axis-tag">难点 3 · 视觉错题根因归因与多轮迭代</div>
-            <h3 class="term-axis-title">看懂为什么判错，精准回退修正</h3>
-            <p class="term-axis-desc">测试集评测未达标时，自动区分根因是“视频抽帧运动模糊/裁剪丢细节”“伪标签有反光噪声”还是“基座分辨率与 LoRA 超参不足”，针对病灶回退开启下一轮实验。</p>
+            <div class="term-axis-tag">难点 3 · 错题根因归因与跨层迭代</div>
+            <h3 class="term-axis-title">看懂为什么不准，精准回退修正</h3>
+            <p class="term-axis-desc">测试集评测未达标时，自动区分根因是“预处理把细节裁丢了”“伪标签有噪声”还是“单小模型容量见顶需调整架构或串联 Harness”，针对病灶开启下一轮实验。</p>
           </div>
         </div>
 
         <h3 class="sub-sec-heading">4.3 逐项审视五步闭环：内部已有服务能不能直接拿来用？</h3>
-        <p style="margin:0 0 12px;color:var(--text-secondary);font-size:14px;">逐一对照图 1 的五个步骤可以得出一个非常明确的结论：<strong>面向“蒸馏可独立导出的单个 Small VLM”，没有任何一步能直接拿内部现成功能顶上去</strong>：</p>
+        <p style="margin:0 0 12px;color:var(--text-secondary);font-size:14px;">逐一对照图 1 的五个步骤可以得出一个非常明确的结论：<strong>没有任何一步能直接把内部现成功能当成开箱即用的模块顶上去</strong>——第 ①、⑤ 步内部完全空白；第 ②、③、④ 步即使在极窄子场景下能借调个别底层 API，主力也必须靠 Agent 自主编写工具才能跑通：</p>
         <div class="table-wrap" id="table-internal-relation">
           <table>
             <thead>
@@ -1690,7 +1662,7 @@ vision-distilled-package/
                 <th style="min-width:140px;">内部名字相近的功能</th>
                 <th style="min-width:122px;">能否直接用？</th>
                 <th>⚠ 具体局限（为什么不能直接拿来用）</th>
-                <th style="min-width:215px;">🛠️ 我们的 PoC 方案</th>
+                <th style="min-width:215px;">🛠️ 我们的实际方案</th>
               </tr>
             </thead>
             <tbody>
@@ -1698,94 +1670,152 @@ vision-distilled-package/
                 <td><strong>① 需求拆解规划</strong></td>
                 <td><span style="color:var(--text-muted);">无对应功能服务</span></td>
                 <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（完全空白）</span></td>
-                <td>内部没有任何服务能把一句视觉业务需求自动转化为物理边界检查、打标 Schema、Small VLM 基座选型与超参方案。</td>
-                <td>由 Agent 自主完成视觉任务拆解、Schema 定义与 Small VLM 训练规划。</td>
+                <td>内部没有任何服务能把一句模糊业务需求自动转化为打标规则、小模型选型、超参方案与单/多模型拓扑。</td>
+                <td>由 Agent 自主完成任务拆解、技术路线规划与拓扑设计。</td>
               </tr>
               <tr>
                 <td><strong>② 数据集构建</strong><br><span style="font-size:12px;color:var(--text-muted);">（打标签 + 训练/测试集切分）</span></td>
                 <td><code>Foundry Data Gen</code><br><code>Content Understanding</code></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅窄场景可借调单图接口）</span></td>
-                <td>• <strong>Data Gen</strong>：纯文本工具，<strong>完全不支持图像与视频</strong>；<br>• <strong>Content Understanding</strong>：需手配 Schema，视频强压 <code>1FPS / 512²</code> 易漏检模糊，且<strong>完全不做脏标签清洗和训练/测试集防泄漏切分</strong>。</td>
-                <td>主力由 Agent <strong>自写视频高清抽帧、单目标追踪裁剪、旗舰 VLM 打标+低温裁判去噪及防泄漏切分工具</strong>。</td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅窄场景可局部借调底层 API）</span></td>
+                <td>• <strong>Data Gen</strong>：只能从文本文档凭空生问答，<strong>根本不能给客户手里的真实无标数据打标</strong>；<br>• <strong>Content Understanding</strong>：需手配 Schema、<strong>无检测框/分割掩码</strong>、视频强压 <code>1FPS / 512²</code>，且<strong>完全不做脏标签清洗和训练/测试集防泄漏切分</strong>。</td>
+                <td>主力由 Agent <strong>自写视频抽帧裁剪、框/分割打标、低温裁判去噪与防泄漏切分工具</strong>（仅简单文档/单图提取可按需借调底层接口）。</td>
               </tr>
               <tr>
                 <td><strong>③ 蒸馏训练构建</strong></td>
                 <td><code>Foundry 微调 / 编程训练</code><br><code>Azure ML AutoML</code><br><code>Agent Optimizer</code></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（均不支持开源 Small VLM 蒸馏导出）</span></td>
-                <td>• <strong>Foundry 微调</strong>：图像微调仅支持昂贵的闭源 <code>gpt-4o / gpt-4.1</code>（不支持任何开源 Small VLM，连 <code>nano/mini</code> 都禁训图片），且<strong>权重锁死云端禁止导出</strong>；<br>• <strong>AutoML</strong>：仅支持老式传统 CNN/ViT，<strong>不支持现代开源 Small VLM 微调</strong>；<br>• <strong>Agent Optimizer</strong>：只改静态 Prompt，不写视觉前后处理代码。</td>
-                <td>由 Agent <strong>自写开源 Small VLM（如 Qwen2.5-VL / InternVL）LoRA 蒸馏与量化导出脚本、视频前后处理 Harness 及 Docker 打包器</strong>。</td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（Foundry 锁权重不可导出；AutoML 限窄模板）</span></td>
+                <td>• <strong>Foundry 微调/编程训练</strong>：主攻 20B–120B 大模型，不支持视觉小模型、Small VLM 与极轻 SLM，且<strong>微调权重锁死云端禁止导出</strong>；<br>• <strong>AutoML</strong>：黑盒老模板，<strong>不支持现代开源 Small VLM / SLM 蒸馏与软标签蒸馏损失</strong>；<br>• <strong>Agent Optimizer</strong>：<strong>只改静态 Prompt 文本</strong>，不会写前后处理或串联 Python 代码。</td>
+                <td>主力由 Agent <strong>自写开源轻量小模型蒸馏训练脚本、自动调参逻辑、前后处理与串联 Harness 及 Docker 打包器</strong>。</td>
               </tr>
               <tr>
                 <td><strong>④ 测试集评测</strong></td>
                 <td><code>Foundry Evaluators</code></td>
                 <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅限纯文本对话指标）</span></td>
-                <td>仅面向云端文本对话/RAG 打分，<strong>测不了视觉分类/缺陷召回率、本地 Small VLM 容器推理延迟与单次成本</strong>。</td>
-                <td>由 Agent <strong>自写面向视觉业务准确率、关键缺陷召回率、端到端延迟与成本的离线沙箱评测脚本</strong>。</td>
+                <td>仅面向云端大模型对话/RAG 文本打分（如相关性、流畅度），<strong>测不了视觉检测/分类指标、多模型精确率、本地容器毫秒级延迟与单次推理成本</strong>。</td>
+                <td>主力由 Agent <strong>自写面向具体业务指标、端到端延迟与推理成本的离线沙箱评测脚本</strong>（仅纯文本问答可参考内置评分器）。</td>
               </tr>
               <tr>
                 <td><strong>⑤ 错题诊断迭代</strong></td>
                 <td><span style="color:var(--text-muted);">无对应功能服务</span></td>
                 <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（完全空白）</span></td>
-                <td>内部所有模块均为“单向跑一次即停”，既不会复盘错判图像根因，更无法自动回退重洗数据、调高分辨率或改预处理代码。</td>
-                <td>完全自建<strong>多模态错题根因归因与多轮迭代调度引擎</strong>，自动闭环推进直至达标。</td>
+                <td>内部所有模块均为“单向跑一次即停”，既不会分析测试集错题根因，更无法跨环节自动回退重洗数据、换模型或改代码。</td>
+                <td>完全自建<strong>错题根因归因与多轮迭代调度引擎</strong>，自动闭环推进直至达标。</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- 5. Apple Quality Case Study & Cost Math -->
+      <!-- 5. Standalone First-Step PoC Section -->
+      <section class="section-card" id="sec-poc">
+        <h2 class="sec-heading">5. 第一步 PoC 设计：聚焦视觉单模型蒸馏与两个 Option 权衡</h2>
+        <p class="sec-intro">终局 Product Vision 覆盖多模态与多模型协同，但第一步 PoC 必须高度收敛——<strong>我们先聚焦同侪云厂商完全空白的「视觉业务场景」，且限制在自动蒸馏交付「单个模型」（采用路径 C 交付自包含 Docker + 白盒源码，零平台底座改造即可跑通五步闭环）</strong>。围绕这个单模型形态，目前有两个核心技术方案（Option）需要权衡：</p>
+
+        <div class="moat-grid" style="margin-bottom:22px;">
+          <div class="moat-card" style="border-top:3px solid var(--emerald);">
+            <div class="moat-num" style="color:var(--emerald);">PoC Option 1 · 交付单个传统视觉小模型（3M–100M，如 ResNet / ViT / YOLO）</div>
+            <h3 class="moat-title">Pros：成本极致压缩；Cons：解决不了 Video Live 实时视频流</h3>
+            <p class="moat-desc">• <strong>优点（Pros）</strong>：模型导出 <code>.onnx</code> 后仅几十 MB，普通 CPU 即可实现 <code>10–20ms</code> 推理，持续运行成本几乎压到极致（非常适合输入已经是定拍单张图片的场景）。<br>• <strong>局限（Cons）</strong>：<strong>单模型解决不了实时连续视频流（Video Live）场景</strong>——因为真实 Video Live 往往需要<strong>检测模型 + 追踪模型 + 分类模型</strong>多个小模型各司其职串联配合，只交付单个传统视觉小模型无法独立跑通全链路。</p>
+          </div>
+
+          <div class="moat-card" style="border-top:3px solid var(--violet);">
+            <div class="moat-num" style="color:var(--violet);">PoC Option 2 · 交付单个开源 Small VLM（0.5B–3B，如 Qwen2.5-VL-3B / InternVL-2B）</div>
+            <h3 class="moat-title">Pros：有望一个模型 Cover；Cons：模型相对较贵</h3>
+            <p class="moat-desc">• <strong>优点（Pros）</strong>：自带原生动态分辨率视觉编码器与多模态注意力，<strong>有望靠单个模型直接看懂复杂背景画面或关键帧片段并输出结构化 JSON</strong>，一套 LoRA 蒸馏底座高度统一。<br>• <strong>局限（Cons）</strong>：<strong>模型参数量比传统视觉小模型大百倍，运行算力较贵</strong>——无法仅靠廉价 CPU 跑实时任务，必须配备 GPU；尤其若面对 30 FPS 连续实时视频流不做前置过滤直接逐帧硬跑，GPU 开销会明显上升（见第 6 章算账）。</p>
+          </div>
+        </div>
+
+        <div class="code-container" style="margin-bottom:24px;">
+          <div class="code-bar">
+            <span>第一步 PoC 统一交付给企业工程师的自包含产物结构（兼容 Option 1 `.onnx` 或 Option 2 量化 `Small VLM`）</span>
+            <button class="copy-btn" onclick="copyCode(this)" type="button">复制结构</button>
+          </div>
+<pre><code># 主交付物：零锁定自包含 Docker 镜像（蒸馏后的单个模型权重已封入镜像，可跑在客户本地或 Azure ACA/AKS）
+docker run --gpus all -p 8000:8000 vision-distilled:poc            # 有 GPU 启用显卡加速（Option 1 无 GPU 时自动降级 CPU）
+docker run --network none --rm vision-distilled:poc --self-test    # 完全断网跑内置独立测试集，当场核验准确率与延迟
+
+# 副交付物：生成该镜像的同源白盒源码目录（供安全审计、二次定制或后续拆分接入 Foundry 标准模型端点）
+vision-distilled-poc-package/
+├── Dockerfile &amp; server.py     # 标准 FastAPI 接口：POST /predict, GET /healthz, GET /openapi.json
+├── predictor.py               # 单模型统一推理入口（Option 1: ONNX Runtime；Option 2: 量化 Small VLM）
+├── models/                    # 蒸馏产出的单个专有模型权重（student.onnx 或量化后的 Small VLM）
+├── harness/                   # 基础前后处理代码（清晰度过滤、图像归一化 / 抽帧与 JSON Schema 校验）
+├── eval_bundle/               # 按视频批次物理隔离留出的独立测试集与验分脚本
+└── SCORECARD.md               # 验收报告：相对旗舰 VLM 的准确率、延迟与月度运行成本对比</code></pre>
+        </div>
+
+        <h3 class="sub-sec-heading">从「第一步 PoC」走向「终局 Product Vision」的演进节奏</h3>
+        <div class="roadmap-grid">
+          <div class="roadmap-card">
+            <div class="roadmap-phase">STEP 1 · 第一步 PoC（聚焦视觉单模型）</div>
+            <h4>跑通五步自治闭环与双 Option 实测</h4>
+            <p>聚焦视觉场景完成“无标数据 → 打标清洗与防泄漏切分 → 蒸馏单个模型（对比实测 Option 1 传统视觉小模型 vs Option 2 Small VLM）→ 错题诊断重训 → 导出 Docker”。</p>
+          </div>
+          <div class="roadmap-card">
+            <div class="roadmap-phase">STEP 2 · 攻克复杂 Video Live 多模型协同</div>
+            <h4>组合「轻量检测追踪 + 分类 / Small VLM」</h4>
+            <p>打通多模型自动编排与代码级串联 Harness（如用极轻检测追踪模型前置过滤帧流，仅对关键目标调分类模型或疑难帧调 Small VLM），兼顾 Video Live 实时性与极致低成本。</p>
+          </div>
+          <div class="roadmap-card">
+            <div class="roadmap-phase">STEP 3 · 迈向完整 Product Vision</div>
+            <h4>扩展通用多模态/SLM 与 Foundry 双轨托管</h4>
+            <p>将同一套五步自治闭环拓展至文档/文本 SLM 场景，并与 Foundry 标准模型受控托管端点打通，形成“云端显式确认托管 + 离线容器导出”双轨交付。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Apple Quality Case Study & Cost Math -->
       <section class="section-card" id="sec-apple-walkthrough">
-        <h2 class="sec-heading">5. PoC 实例推演与成本算账：以「视频苹果质量检测」为例</h2>
-        <p class="sec-intro">假设企业工程师输入几段产线苹果视频和一句需求“检测苹果外观质量等级”，以下按第 4 章的<strong>五步自治闭环</strong>展示蒸馏单个开源 Small VLM 的落地过程与月度账单对比：</p>
+        <h2 class="sec-heading">6. PoC 实例推演与成本算账：以「视频苹果质量检测」为例</h2>
+        <p class="sec-intro">假设企业工程师输入几段产线苹果视频和一句需求“检测苹果外观质量等级”，以下按第 4.2 节的<strong>五步自治闭环</strong>推演 PoC 落地过程，并精确核算 Option 1 与 Option 2（Small VLM）的真实成本：</p>
 
         <div class="stepper" id="apple-five-steps">
           <div class="step-box">
             <div class="step-num">1</div>
             <div class="step-body">
               <h4>① 需求拆解规划</h4>
-              <p>识别输入为普通可见光 RGB 视频，自动划定物理边界（仅判别表皮压伤、腐斑、黑星病等可见瑕疵，排除需近红外光谱 NIR 的内部霉心与糖度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>），定义结构化输出 Schema（<code>Extra / Class_I / Reject</code> + 缺陷类型）并选定候选开源 Small VLM 基座（如 <code>Qwen2.5-VL-3B-Instruct</code>）。</p>
+              <p>识别输入为普通可见光 RGB 视频，自动划定物理可观测边界（仅判别表皮压伤、腐斑、黑星病等可见瑕疵，排除需近红外光谱 NIR 的内部霉心与糖度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>），定义分级 Schema（<code>Extra / Class_I / Reject</code>）并选定单模型路线（Option 1 <code>ResNet/ViT</code> 或 Option 2 <code>Qwen2.5-VL-3B</code>）。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">2</div>
             <div class="step-body">
               <h4>② 数据集构建（打标签 + 训练/测试集切分）</h4>
-              <p>Agent 自写高清抽帧与单果追踪脚本（避开预置服务 <code>1FPS / 512²</code> 压缩漏检），调 Foundry <code>gpt-4.1 / gpt-5 (detail:high)</code> 批量生成结构化标签并由低温裁判剔除模糊脏样本；同时<strong>严格按“视频批次 + 单果追踪 ID”防泄漏切分训练集与独立测试集</strong>，防止相邻帧混入测试集虚高分数。</p>
+              <p>Agent 自写高清抽帧与去模糊脚本（避开预置服务 <code>1FPS / 512²</code> 压缩漏检），调 Foundry <code>gpt-4.1 / gpt-5 (detail:high)</code> 批量打标签并由低温裁判剔除模糊脏样本；同时<strong>严格按“独立视频源批次”防泄漏切分训练集与测试集</strong>，杜绝同一颗果相邻帧混入测试集虚高分数。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">3</div>
             <div class="step-body">
-              <h4>③ 蒸馏训练构建（LoRA 蒸馏单个 Small VLM + 写前后处理代码）</h4>
-              <p>Agent 自动配置视觉输入分辨率与 LoRA 超参，对单个开源 Small VLM（如 <code>Qwen2.5-VL-3B</code> / <code>InternVL3-2B</code>）完成监督蒸馏微调并导出量化权重（INT4/AWQ 约 <code>1.8~2.2 GB</code>），利用其原生动态分辨率视觉注意力直接抗背景干扰输出判级 JSON，同时生成配套抽帧追踪与多帧结果聚合代码封入 Docker。</p>
+              <h4>③ 蒸馏训练构建（训单个轻量模型 + 写前后处理代码）</h4>
+              <p>Agent 自动选配超参训练单个学生模型（Option 1 导出几十 MB 的 <code>.onnx</code>；Option 2 对 <code>Qwen2.5-VL-3B</code> 做 LoRA 蒸馏并导出 <code>~2.1 GB</code> INT4 量化权重），同时生成严格对齐的图像预处理与结构化输出校验代码封入 Docker。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">4</div>
             <div class="step-body">
               <h4>④ 测试集评测</h4>
-              <p>在离线隔离沙箱中启动构建好的 Small VLM 容器，在独立测试集上实测分级准确率、烂果（<code>Reject</code>）召回率、单卡并发吞吐与单果延迟。</p>
+              <p>在隔离沙箱中启动交付容器，在独立测试集上实测分级准确率、烂果（<code>Reject</code>）召回率、单次推理延迟与目标硬件吞吐开销。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">5</div>
             <div class="step-body">
               <h4>⑤ 错题诊断迭代</h4>
-              <p>若测试集暴露“果面水滴高光误判为轻微压伤”或运动模糊帧干扰，Agent 自动定位根因并回退至第 ② 或 ③ 步——调高抽帧清晰度阈值、针对性补洗高光反光负样本或调高 Small VLM 输入像素上限重训下一轮，达标后输出最终 Docker 镜像与验收报告。</p>
+              <p>若测试集暴露“果面水滴高光易误判为轻微压伤”或运动模糊帧干扰，Agent 自动复盘错题图像根因并回退至第 ② 或 ③ 步——调高清晰度过滤阈值、针对性补洗高光反光负样本或调整训练分辨率/超参进入下一轮迭代，达标后输出 Docker 与验收单。</p>
             </div>
           </div>
         </div>
 
         <div class="tabs-nav" data-tab-group="code">
-          <button class="tab-btn active" data-tab-target="c-distillpy" type="button">构建态：Agent 自写的打标切分与单个 Small VLM LoRA 蒸馏脚本</button>
-          <button class="tab-btn" data-tab-target="c-dockerpy" type="button">交付物：封入自包含 Docker 镜像的 Small VLM 推理服务代码</button>
+          <button class="tab-btn active" data-tab-target="c-opt2py" type="button">PoC Option 2 示例：蒸馏单个开源 Small VLM (Qwen2.5-VL-3B)</button>
+          <button class="tab-btn" data-tab-target="c-opt1py" type="button">PoC Option 1 示例：蒸馏单个传统视觉小模型 (.onnx)</button>
         </div>
 
-        <div class="tab-panel active" id="c-distillpy" data-tab-group="code">
+        <div class="tab-panel active" id="c-opt2py" data-tab-group="code">
           <div class="code-container">
             <div class="code-bar">
-              <span>build_loop/distill_apple_small_vlm.py — 旗舰 VLM 高清打标与开源 Small VLM (Qwen2.5-VL-3B) LoRA 蒸馏</span>
+              <span>poc_option2_small_vlm/distill_and_serve.py — 旗舰 VLM 打标 + LoRA 蒸馏单个 Small VLM 并用 vLLM 容器自托管</span>
               <button class="copy-btn" onclick="copyCode(this)" type="button">复制代码</button>
             </div>
 <pre><code>import base64, json
@@ -1793,7 +1823,7 @@ from pathlib import Path
 from peft import LoraConfig, get_peft_model
 from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
-RUBRIC = """请仅依据单颗苹果高清图像的外观输出 JSON：
+RUBRIC = """请仅依据苹果高清图像的外观输出 JSON：
 {"grade": "Extra|Class_I|Reject", "defects": ["bruise"|"rot"|"scab"|"puncture"], "reason": "..."}"""
 
 def label_with_teacher(openai_client, img_path: Path, model: str = "gpt-4.1") -&gt; dict:
@@ -1803,7 +1833,7 @@ def label_with_teacher(openai_client, img_path: Path, model: str = "gpt-4.1") -&
         messages=[
             {"role": "system", "content": RUBRIC},
             {"role": "user", "content": [
-                {"type": "text", "text": "评估该苹果样本外观等级："},
+                {"type": "text", "text": "评估该苹果外观质量等级："},
                 {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}", "detail": "high"}},
             ]},
         ],
@@ -1811,80 +1841,80 @@ def label_with_teacher(openai_client, img_path: Path, model: str = "gpt-4.1") -&
     return json.loads(resp.choices[0].message.content)
 
 def init_student_small_vlm(base_id: str = "Qwen/Qwen2.5-VL-3B-Instruct"):
-    # PoC 统一蒸馏单个开源 Small VLM，微调合并后可直接量化封入离线 Docker 容器
+    # Option 2：单模型直接理解复杂画面并输出 JSON，合并 LoRA 并 AWQ INT4 量化后约 ~2.1GB，单张 T4 即可运行
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(base_id, torch_dtype="auto", device_map="auto")
     lora_cfg = LoraConfig(r=16, lora_alpha=32, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"])
     return get_peft_model(model, lora_cfg), AutoProcessor.from_pretrained(base_id)</code></pre>
           </div>
         </div>
 
-        <div class="tab-panel" id="c-dockerpy" data-tab-group="code">
+        <div class="tab-panel" id="c-opt1py" data-tab-group="code">
           <div class="code-container">
             <div class="code-bar">
-              <span>apple-inspector-package/server.py — 封入交付 Docker 镜像内的单个 Small VLM 自包含服务（零外部平台依赖）</span>
+              <span>poc_option1_compact_cv/serve_onnx.py — 导出几十 MB 独立 .onnx 权重封入 Docker（纯 CPU 15ms 推理，但仅限单图分类）</span>
               <button class="copy-btn" onclick="copyCode(this)" type="button">复制代码</button>
             </div>
-<pre><code>import json
-from fastapi import FastAPI, UploadFile
-from vllm import LLM, SamplingParams
-from harness.preprocess_tracker import extract_sharp_apple_crops
+<pre><code>from fastapi import FastAPI, UploadFile
+import onnxruntime as ort
+from harness.preprocess import preprocess_single_image, decode_grade
 
-app = FastAPI(title="Distilled Small-VLM Apple Inspector")
+app = FastAPI(title="PoC Option 1 - Compact Vision Inspector")
 
-# 直接加载容器内置的量化后单个 Small VLM 权重，零云端 API 依赖、支持完全断网运行
-llm = LLM(model="/app/models/qwen2.5-vl-3b-apple-awq", max_model_len=2048)
-sampling = SamplingParams(temperature=0.0, max_tokens=128)
+# Option 1：普通 4vCPU 即可 15ms 推理，但单分类模型无法独立处理需“检测+追踪+分类”的连续 Video Live 流
+ort_session = ort.InferenceSession(
+    "models/apple_resnet34_distilled.onnx",
+    providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+)
 
 @app.post("/predict")
-async def predict_apples(video_or_image: UploadFile):
-    raw_bytes = await video_or_image.read()
-    crops = extract_sharp_apple_crops(raw_bytes)  # Agent 生成的清晰度过滤与单果追踪裁剪代码
-    outputs = llm.generate([{"prompt": c.prompt, "multi_modal_data": {"image": c.pil_img}} for c in crops], sampling)
-    return {"items": [{"apple_id": c.apple_id, **json.loads(o.outputs[0].text)} for c, o in zip(crops, outputs)]}</code></pre>
+async def predict_apple(image: UploadFile):
+    tensor = preprocess_single_image(await image.read())
+    probs = ort_session.run(None, {"pixel_values": tensor})[0]
+    return {"grade": decode_grade(probs), "confidence": float(probs.max())}</code></pre>
           </div>
         </div>
 
-        <h3 class="sub-sec-heading" id="sec-apple-cost" style="margin-top:26px;">表 5-1：苹果质检实例全口径成本算账（Option 1 vs Option 2 Small VLM vs 云端 API）</h3>
-        <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);">按 1 条产线每天运行 8 小时 × 每月 25 天 = <strong>200 小时/月（月过果约 200 万颗，平均 ~3 颗/秒；若按 30 FPS 连续视频流计则约 2,160 万帧/月）</strong>核算。离线一次性构建费极低（<code>GPT-4.1</code> 打标清洗 2,000 张图约 <code>~$11</code> + 训练费 <code>$4~$12</code>，<strong>总构建费仅 <code>$15~$28</code></strong>），真正的差距在月度持续运行账单：</p>
+        <h3 class="sub-sec-heading" id="sec-apple-cost" style="margin-top:26px;">表 6-1：苹果质检 PoC 成本全口径估算（Option 1 vs Option 2 Small VLM vs 云端大模型）</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--text-secondary);">按 1 条分拣线每天运行 8 小时 × 每月 25 天 = <strong>200 小时/月（月过果约 200 万颗，平均 ~3 颗/秒；若按 30 FPS 连续视频流计则约 2,160 万帧/月）</strong>核算：<br>• <strong>一次性离线蒸馏构建费极低（仅 <code>$15 ～ $28</code>）</strong>：<code>GPT-4.1</code> 打标+低温裁判清洗 2,000 张图约 <code>~$11</code>，云端单卡训练 Option 1 约 <code>~$3</code>、训练 Option 2（<code>Qwen2.5-VL-3B</code> 跑 2 轮 LoRA 约 2.5 小时 A100）约 <code>~$10</code>，评测诊断约 <code>~$3</code>。<br>• <strong>真正的成本差异体现在每月持续运行账单</strong>：</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="min-width:190px;">运行路线对比</th>
-                <th style="min-width:130px;">场景覆盖与精度</th>
+                <th style="min-width:195px;">运行路线对比</th>
+                <th style="min-width:135px;">场景覆盖与精度</th>
                 <th>月度算力与账单明细（按 Azure 公开按需单价）</th>
                 <th style="min-width:135px;">每月运行总成本</th>
-                <th style="min-width:170px;">优劣权衡结论</th>
+                <th style="min-width:175px;">PoC 选型权衡结论</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td class="prod-cell">PoC Option 1：单个传统视觉小模型<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（<code>ResNet34 / ViT.onnx</code> 封入 Docker）</span></td>
-                <td><strong>🟡 定拍单图达标，但不解 Video Live</strong><br><span style="font-size:12px;color:var(--text-secondary);">缺多模型检测+追踪配合</span></td>
-                <td>• <strong>0 Token 费</strong>；自有工控机 CPU：<strong><code>$0</code></strong><br>• 租 4vCPU 云主机（每天开 8h，共 200h）：<code>~$38</code>（24h 常驻 <code>~$138</code>）</td>
+                <td><strong>🟡 定拍单图达标，但解不了 Video Live</strong><br><span style="font-size:12px;color:var(--text-secondary);">缺检测+追踪多模型配合</span></td>
+                <td>• <strong>0 Token 费</strong>；自有工控机 CPU：<strong><code>$0</code></strong><br>• 租 4vCPU 云主机（每天开 8h，共 200h）：<strong><code>~$38</code></strong>（24h 常驻 <code>~$138</code>）</td>
                 <td><strong style="font-size:15px;color:var(--emerald);">$0 ～ $38 / 月</strong></td>
-                <td><strong>成本极致压缩（15ms 级）</strong>，但单模型无法独立处理连续实时视频流</td>
+                <td><strong>Pros：成本极致压缩（15ms 级）</strong><br><strong>Cons：单模型处理不了连续视频流</strong></td>
               </tr>
               <tr class="matrix-row-target">
-                <td class="prod-cell">★ PoC Option 2A：单个 Small VLM（触发抓拍 / 抽帧模式）<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（<code>Qwen2.5-VL-3B-AWQ</code> · 月检 200 万张）</span></td>
+                <td class="prod-cell">PoC Option 2（模式 A）：单个 Small VLM · 触发抓拍 / 关键帧<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（<code>Qwen2.5-VL-3B-AWQ</code> · 月检 200 万次）</span></td>
                 <td><strong>🟢 效果达标</strong><br><span style="font-size:12px;color:var(--text-secondary);">单模型抗背景干扰，输出等级与瑕疵 JSON</span></td>
-                <td>• 单张 T4 GPU 吞吐约 <code>8~12 张/秒</code>（满足 3 颗/秒节拍）：<br>• 自备单卡边缘机：<strong><code>$0</code></strong>；Serverless T4 按秒计费：<strong><code>~$37~$65</code></strong><br>• 租 1 台 T4 云机（<code>$0.526/h</code>）：每天 8h 为 <strong><code>~$105</code></strong>（24h 常驻 <code>~$384</code>）</td>
+                <td>• 1 张 T4 GPU 批处理吞吐约 <code>8~12 张/秒</code>（满足 3 颗/秒节拍）：<br>• 自备单卡边缘机：<strong><code>$0</code></strong>；ACA Serverless T4 按秒计费：<strong><code>~$37~$65</code></strong><br>• 租 1 台 T4 云机（<code>$0.526/h</code>）：每天 8h 为 <strong><code>~$105</code></strong>（24h 常驻 <code>~$384</code>）</td>
                 <td><strong style="font-size:15px;color:var(--emerald);">$37 ～ $105 / 月</strong><br><span style="font-size:12px;color:var(--text-secondary);">（24h 常驻 ~$384）</span></td>
-                <td><strong>单模型即可 Cover 复杂判读</strong>，比 Option 1 贵一张入门 GPU，但仍比云端省 94%–98%</td>
+                <td><strong>单模型即可 Cover 复杂判读</strong>；虽需配 1 张入门 GPU，仍比 4.1 微调省 94%–98%</td>
               </tr>
               <tr>
-                <td class="prod-cell">PoC Option 2B：单个 Small VLM（30 FPS Video Live 全帧硬跑）<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（不做前置检测过滤，每秒硬推 30 帧）</span></td>
+                <td class="prod-cell">PoC Option 2（模式 B）：单个 Small VLM · 30 FPS Video Live 全帧硬推<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（无前置轻量检测过滤，每秒硬推 30 帧）</span></td>
                 <td><strong>🟢 效果达标，但算力重</strong><br><span style="font-size:12px;color:var(--text-secondary);">每秒 30 帧超出单张 T4 吞吐上限</span></td>
                 <td>• 需并列 <strong>3 张 T4 或 1~2 张 A10G / L4 GPU</strong> 才能扛住 30 FPS 实时流：<br>• 按每天 8h 开机（200h）：<strong><code>~$315 ～ $440</code></strong><br>• 若 7×24 全月常驻开机（730h）：<strong><code>~$1,150 ～ $1,600</code></strong></td>
                 <td><strong style="font-size:15px;color:var(--amber);">$315 ～ $440 / 月</strong><br><span style="font-size:12px;color:var(--amber);">（24h 常驻 ~$1,150+）</span></td>
-                <td>直观体现了 <strong>Option 2 的 Cons：不加轻量前置过滤直接跑高频实时流时 GPU 明显偏贵</strong></td>
+                <td>直观量化了 <strong>Option 2 的 Cons：单靠 Small VLM 硬扛高频实时流时算力明显偏贵</strong></td>
               </tr>
               <tr>
-                <td class="prod-cell">对照基准 A：云端闭源视觉微调 API<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（Foundry 唯一支持图片微调的 <code>gpt-4.1</code>）</span></td>
+                <td class="prod-cell">对照基准 A：Foundry 现有视觉微调 API<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（唯一开放图片微调的闭源 <code>gpt-4.1</code>）</span></td>
                 <td><strong>🟢 效果达标</strong><br><span style="font-size:12px;color:var(--text-secondary);">锁死云端不可导出</span></td>
-                <td>• 仅按 200 万颗单果算：托管费 <code>$1,241</code> + 视觉 Token 费 <code>$4,800</code><br>• （注：若按 30 FPS 连续视频逐帧调用将高达 <code>$50,000+/月</code>）</td>
+                <td>• 仅按 200 万颗单果算：托管费 <code>$1,241</code> + 视觉 Token 费 <code>$4,800</code><br>• （若按 30 FPS 连续视频逐帧调用将高达 <code>$50,000+/月</code>）</td>
                 <td><strong style="font-size:15px;color:var(--rose);">~$6,040 / 月</strong></td>
-                <td><strong>🔴 成本过高淘汰</strong>：比单张 T4 跑 Small VLM 贵出 50 倍以上</td>
+                <td><strong>🔴 成本过高淘汰</strong>：比蒸馏方案贵出数十倍</td>
               </tr>
               <tr>
                 <td class="prod-cell">对照基准 B：云端便宜小模型原版 API<br><span style="font-weight:500;font-size:12px;color:var(--text-secondary);">（原版 <code>gpt-4.1-nano</code>，官方禁图片微调）</span></td>
@@ -1895,30 +1925,6 @@ async def predict_apples(video_or_image: UploadFile):
               </tr>
             </tbody>
           </table>
-        </div>
-      </section>
-
-      <!-- 6. Roadmap -->
-      <section class="section-card" id="sec-moats">
-        <h2 class="sec-heading">6. PoC 验证与后续演进路线图</h2>
-        <p class="sec-intro">围绕“聚焦视觉场景把单个开源 Small VLM 自治蒸馏闭环做透，之后再扩展其他视觉模型”的节奏推进：</p>
-
-        <div class="roadmap-grid">
-          <div class="roadmap-card">
-            <div class="roadmap-phase">STEP 1 · PoC 核心闭环跑通（2–3 周）</div>
-            <h4>跑通「视觉需求 → 蒸馏单个 Small VLM → Docker」</h4>
-            <p>打通视频高清抽帧 + 旗舰 VLM 打标与低温裁判清洗 + 防泄漏切分 + 单个开源 Small VLM（如 <code>Qwen2.5-VL-3B</code>）LoRA 蒸馏量化，自动封装为带 <code>--self-test</code> 的自包含 Docker 镜像。</p>
-          </div>
-          <div class="roadmap-card">
-            <div class="roadmap-phase">STEP 2 · 错题自迭代与基准对标（2–3 周）</div>
-            <h4>加入视觉错题根因诊断与横向实测</h4>
-            <p>支持测试集未达标时自动识别模糊帧、反光脏标签或分辨率瓶颈并回退重训；在苹果质检等真实视频场景上横向对比直接调旗舰 VLM 与 Roboflow 的准确率及成本。</p>
-          </div>
-          <div class="roadmap-card">
-            <div class="roadmap-phase">STEP 3 · 后续视觉模型扩展（Post-PoC）</div>
-            <h4>纳入其他轻量专用视觉模型（YOLO / ViT / ResNet）</h4>
-            <p>在单 Small VLM 闭环验证成熟后，面向纯 CPU 或 10ms 级超高速产线场景，扩展纳入千万参数级检测/分割/分类模型与多阶段视觉管线。</p>
-          </div>
         </div>
       </section>
 
@@ -1939,10 +1945,10 @@ async def predict_apples(video_or_image: UploadFile):
       <!-- 7. Appendix: Core AI Industry Terminology -->
       <section class="section-card" id="sec-terminology">
         <h2 class="sec-heading">7. 附录：AI 业界核心术语解析</h2>
-        <p class="sec-intro">本附录仅收录与平台无关的 AI 业界通用技术概念（微软 Foundry 专属功能已归入第 2 章），重点区分<strong>视觉小模型、小语言模型（SLM）与大语言模型（LLM）之间相差百倍至万倍的参数量级</strong>。</p>
+        <p class="sec-intro">本附录仅收录与平台无关的 AI 业界通用技术概念（Foundry 专属功能已归入第 2 章），重点区分<strong>传统视觉小模型、Small VLM、小语言模型（SLM）与旗舰大模型之间相差百倍至万倍的参数量级</strong>。</p>
 
-        <h3 class="term-subhead" style="margin-top:4px;">表 7-1：Small VLM、传统视觉小模型、SLM 与旗舰大模型参数量级对比</h3>
-        <p style="margin:0 0 10px;font-size:13.2px;color:var(--text-secondary);">单位换算：<strong><code>1M = 100 万参数（0.001B）</code></strong>，<strong><code>1B = 10 亿参数（1,000M）</code></strong>。</p>
+        <h3 class="term-subhead" style="margin-top:4px;">表 7-1：传统视觉小模型、Small VLM、SLM 与旗舰大模型参数量级对比</h3>
+        <p style="margin:0 0 10px;font-size:13.2px;color:var(--text-secondary);">单位换算：<strong><code>1M = 100 万参数（0.001B）</code></strong>，<strong><code>1B = 10 亿参数（1,000M）</code></strong>。一个 2,000 万参数的传统视觉小模型比 30 亿参数的 Small VLM / SLM 小 <strong>150 倍</strong>。</p>
         <div class="table-wrap" style="margin-bottom:22px;">
           <table>
             <thead>
@@ -1955,26 +1961,26 @@ async def predict_apples(video_or_image: UploadFile):
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td><strong>传统紧凑视觉小模型</strong><br><span style="font-size:12px;color:var(--text-secondary);">Compact Vision Model</span></td>
+                <td><strong><code>3M – 100M</code></strong><br>（<code>0.003B – 0.1B</code>）</td>
+                <td><strong><code>10 – 200 MB</code></strong><br>（&lt; 0.5 GB）</td>
+                <td><code>YOLOv8n (3.2M)</code>、<code>MobileNetV2 (3.4M)</code>、<code>ResNet-34 (21.8M)</code>、<code>ViT-Base (86M)</code></td>
+                <td>普通 CPU 即可 5–20ms 推理；对应 <strong>PoC Option 1</strong>（极致省钱，但单模型难解复杂实时流）。</td>
+              </tr>
               <tr class="matrix-row-target">
                 <td><strong>视觉语言小模型 (Small VLM)</strong><br><span style="font-size:12px;color:var(--text-secondary);">Small Vision-Language Model</span></td>
                 <td><strong><code>0.25B – 4B</code></strong><br>（2.5 亿 – 40 亿）</td>
                 <td><strong><code>0.5 – 3 GB</code></strong><br>（INT4 / AWQ 量化）</td>
                 <td><code>SmolVLM (256M/500M)</code>、<code>InternVL3-2B</code>、<code>Qwen2.5-VL-3B</code>、<code>Phi-3.5-vision (4.2B)</code></td>
-                <td>单张入门 T4 (16G) 或边缘 Orin 即可流畅运行；<strong>本项目 PoC 核心蒸馏目标</strong>，单模型直接看图输出结构化 JSON。</td>
-              </tr>
-              <tr>
-                <td><strong>传统紧凑视觉模型</strong><br><span style="font-size:12px;color:var(--text-secondary);">Compact Vision Model</span></td>
-                <td><strong><code>3M – 100M</code></strong><br>（<code>0.003B – 0.1B</code>）</td>
-                <td><strong><code>10 – 200 MB</code></strong><br>（&lt; 0.5 GB）</td>
-                <td><code>YOLOv8n (3.2M)</code>、<code>MobileNetV2 (3.4M)</code>、<code>ResNet-34 (21.8M)</code>、<code>ViT-Base (86M)</code></td>
-                <td>普通 CPU 即可 5–20ms 推理；适合 PoC 之后向超低延迟纯 CPU 检测/分类场景扩展。</td>
+                <td>需入门 GPU（如单张 T4 或边缘 Orin）；对应 <strong>PoC Option 2</strong>（有望单模型直接看图输出结构化 JSON，但算力较贵）。</td>
               </tr>
               <tr>
                 <td><strong>纯文本小语言模型 (SLM)</strong><br><span style="font-size:12px;color:var(--text-secondary);">Small Language Model</span></td>
                 <td><strong><code>0.5B – 14B</code></strong><br>（5 亿 – 140 亿）</td>
                 <td><strong><code>0.4 – 9 GB</code></strong><br>（INT4 量化）</td>
                 <td><code>Qwen3-0.6B/1.7B/8B</code>、<code>Llama-3.2-1B/3B</code>、<code>Ministral-3B</code>、<code>Phi-4-mini (3.8B)</code></td>
-                <td>单张 T4 显卡（1B 级可用多核 CPU）运行；面向纯文本抽取与规则判别场景。</td>
+                <td>单张 T4 显卡（1B 级可用多核 CPU）运行；属于终局 Product Vision 覆盖的文本抽取与规则判别目标。</td>
               </tr>
               <tr>
                 <td><strong>旗舰大模型 (LLM / VLM)</strong><br><span style="font-size:12px;color:var(--text-secondary);">Frontier Multimodal / LLM</span></td>
@@ -1999,23 +2005,23 @@ async def predict_apples(video_or_image: UploadFile):
         <div class="term-grid" id="termGrid">
           <article class="term-card" data-tcat="model-arch">
             <div class="term-head">
-              <h3 class="term-title">LLM 与 SLM（大/小语言模型）<span class="term-en">Large vs. Small Language Model</span></h3>
+              <h3 class="term-title">LLM、SLM 与 Small VLM<span class="term-en">Large vs. Small Language / Vision-Language Model</span></h3>
               <span class="status-pill status-ga">自回归生成模型</span>
             </div>
-            <p class="term-summary">业界通常以 ~14B–20B（能否在单张 16G 级主流显卡低成本运行）作为 SLM 与 LLM 的分界线。</p>
+            <p class="term-summary">业界通常以能否在单张 16G 级主流入门显卡低成本运行作为轻量小模型（SLM / Small VLM）与旗舰大模型的分界线。</p>
             <ul class="term-points">
-              <li><strong>分工逻辑：</strong>LLM 胜在通识广博与零样本推理；SLM 零样本较弱，但针对<strong>单一明确业务任务</strong>经蒸馏微调后，往往能以 1/10～1/50 的成本达到同等准确率。</li>
+              <li><strong>分工逻辑：</strong>旗舰 LLM/VLM 胜在通识广博与零样本推理；SLM / Small VLM 针对<strong>单一明确业务任务</strong>经蒸馏微调后，往往能以 1/10～1/50 的成本追平老师准确率。</li>
             </ul>
           </article>
 
           <article class="term-card" data-tcat="model-arch">
             <div class="term-head">
-              <h3 class="term-title">紧凑视觉小模型<span class="term-en">Compact Vision Model (3M–100M)</span></h3>
+              <h3 class="term-title">传统紧凑视觉小模型<span class="term-en">Compact Vision Model (3M–100M)</span></h3>
               <span class="status-pill status-ga">毫秒级视觉判别</span>
             </div>
-            <p class="term-summary">直接将图像像素映射为类别概率或检测框坐标的判别式网络，参数量比 3B 语言模型还要小百倍。</p>
+            <p class="term-summary">直接将图像像素映射为类别概率或检测框坐标的判别式网络，参数量比 3B 级 Small VLM 还要小百倍。</p>
             <ul class="term-points">
-              <li><strong>工程价值：</strong>导出为 <code>.onnx</code> 后仅几十 MB，在普通 CPU 上即可毫秒级处理视频流且 0 Token 成本。</li>
+              <li><strong>工程价值：</strong>导出为 <code>.onnx</code> 后仅几十 MB，在普通 CPU 上即可毫秒级运行且 0 Token 成本，但复杂视频流通常需要检测+追踪+分类多模型组合。</li>
             </ul>
           </article>
 
@@ -2026,7 +2032,7 @@ async def predict_apples(video_or_image: UploadFile):
             </div>
             <p class="term-summary">用高能力大模型（Teacher）给无标数据生成高质量标签或概率分布，训练轻量小模型（Student）继承其特定场景专长。</p>
             <ul class="term-points">
-              <li><strong>两种常见方式：</strong>① <strong>黑盒数据蒸馏</strong>（Teacher 生成伪标签/思维链 + 裁判去噪后做 SFT，支持跨模态异构迁移）；② <strong>白盒概率蒸馏</strong>（用 KL 散度对齐师生输出的词元概率分布）。</li>
+              <li><strong>两种常见方式：</strong>① <strong>黑盒数据蒸馏</strong>（Teacher 生成伪标签/推理链 + 裁判去噪后做微调，天然支持跨架构迁移）；② <strong>白盒概率蒸馏</strong>（用 KL 散度对齐师生输出的概率分布）。</li>
             </ul>
           </article>
 
@@ -2079,9 +2085,9 @@ async def predict_apples(video_or_image: UploadFile):
               <h3 class="term-title">Agent Harness（外围控制流与脚手架）<span class="term-en">Declarative &amp; Code-Level Harness</span></h3>
               <span class="status-pill status-ga">系统级包裹层</span>
             </div>
-            <p class="term-summary">包裹在模型外围的提示词、数据前后处理与结果校验代码，负责把蒸馏好的小模型封装成可靠的业务服务。</p>
+            <p class="term-summary">包裹在模型外围的提示词、预处理、路由与校验代码，负责把单个或多个小模型组织成可靠的业务服务。</p>
             <ul class="term-points">
-              <li><strong>两层形态：</strong>静态文本层（Prompt / <code>SKILL.md</code> / 输出规则）与可执行代码层（视频抽帧去模糊、清晰度门控、多帧结果聚合与 JSON Schema 校验代码）。</li>
+              <li><strong>两层形态：</strong>静态文本层（Prompt / <code>SKILL.md</code> / 工具定义）与可执行代码层（视频抽帧追踪、清晰度门控、多模型串联分流与 JSON Schema 校验代码）。</li>
             </ul>
           </article>
         </div>
@@ -2143,7 +2149,7 @@ async def predict_apples(video_or_image: UploadFile):
           <li id="ref-16"><span class="ref-idx">[16]</span> <a href="https://www.microsoft.com/en-us/research/publication/autonomous-loop-construction-and-supervision-for-clinician-oriented-medical-ai-research/" target="_blank" rel="noopener noreferrer">Microsoft Research Asia — MARLA: Autonomous Loop Construction and Supervision for Clinician-Oriented Medical-AI Research</a> · <a href="https://www.medrxiv.org/content/10.64898/2026.08.21.26361049v2" target="_blank" rel="noopener noreferrer">medRxiv v2</a> · <a href="https://www.medrxiv.org/content/10.64898/2026.08.21.26361049v2.full.pdf" target="_blank" rel="noopener noreferrer">PDF</a></li>
           <li id="ref-17"><span class="ref-idx">[17]</span> <a href="https://www.databricks.com/blog/introducing-agent-bricks" target="_blank" rel="noopener noreferrer">Databricks Official — Agent Bricks: Auto-Optimized Domain Agents &amp; Cost Reduction</a></li>
           <li id="ref-18"><span class="ref-idx">[18]</span> <a href="https://www.distillabs.ai/blog/train-and-deploy-a-small-model-in-30-minutes/" target="_blank" rel="noopener noreferrer">Distil Labs Docs &amp; Benchmarks — Task-Specific Small Model Distillation</a></li>
-          <li id="ref-19"><span class="ref-idx">[19]</span> <a href="https://docs.roboflow.com/agents/roboflow-agent" target="_blank" rel="noopener noreferrer">Roboflow Docs &amp; TOMRA — Roboflow Agent, Workflow Evals, Offline Containers &amp; Optical Grading</a></li>
+          <li id="ref-19"><span class="ref-idx">[19]</span> <a href="https://docs.roboflow.com/agents/roboflow-agent" target="_blank" rel="noopener noreferrer">Roboflow Docs &amp; TOMRA — Roboflow Agent, Workflow Evals, Deployment Options &amp; Optical Grading</a></li>
           <li id="ref-20"><span class="ref-idx">[20]</span> <a href="https://github.com/plexe-ai/plexe" target="_blank" rel="noopener noreferrer">GitHub — plexe-ai/plexe: Natural-Language Intent to Self-Contained ML Package</a></li>
           <li id="ref-21"><span class="ref-idx">[21]</span> <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html" target="_blank" rel="noopener noreferrer">AWS Official Docs — Amazon Bedrock Model Distillation &amp; Supported Teacher-Student Models</a></li>
           <li id="ref-22"><span class="ref-idx">[22]</span> <a href="https://github.com/stanfordnlp/dspy" target="_blank" rel="noopener noreferrer">GitHub — stanfordnlp/dspy (GEPA, BootstrapFinetune), AlphaEvolve &amp; FoundationAgents/AFlow</a></li>
@@ -2151,7 +2157,7 @@ async def predict_apples(video_or_image: UploadFile):
         </ol>
       </section>
 
-      <footer class="footer">场景化 LLM 能力自动蒸馏 Agent · 内部边界、外部竞品与产品设计报告（精炼定稿版 · 2026年12月9日）</footer>
+      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent（Product Vision 与首期 PoC 设计报告 · 2026年12月10日）</footer>
     </main>
   </div>
 
