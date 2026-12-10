@@ -1646,9 +1646,9 @@
             <p class="term-axis-desc">生成代码本身并不难，真正难的是在效果与 Cost 约束下做系统架构决策：① <strong>用什么模型来蒸馏</strong>（选哪款 Teacher，Student 基座用传统视觉小模型、Small VLM 还是 SLM）；② <strong>拆成几个专有小模型</strong>（单模型全包，还是按职责拆成检测、追踪、分类等多个小模型）；③ <strong>各个模型之间怎么交互</strong>（串行裁剪传递、并行投票，还是按置信度阈值快慢分流）。</p>
           </div>
           <div class="term-axis-card term-axis-harness">
-            <div class="term-axis-tag">难点 3 · 多模型串联误差传递与跨层错题归因</div>
-            <h3 class="term-axis-title">解决“中间无标注、级联误差放大、出了错怪谁”</h3>
-            <p class="term-axis-desc">多模型串起来之所以难，不在写胶水代码，而在于：① 用户只给最终业务目标，<strong>中间子模型（如检测/追踪）没有现成监督标签</strong>；② <strong>上游漏检或切偏会逐级放大且下游无法挽回</strong>；③ 最终判错时难以定位<strong>究竟是上游裁剪丢了细节、伪标签脏，还是下游模型容量不足</strong>，必须靠跨层诊断精准回退。</p>
+            <div class="term-axis-tag">难点 3 · 基于测试结果的自迭代与调整方案决策</div>
+            <h3 class="term-axis-title">看懂测试集错在哪，选对下一步调整方向</h3>
+            <p class="term-axis-desc">首轮蒸馏往往难以一次达标，真正难的是<strong>根据测试集的评测结果与错题分布，自主决策下一步该改什么</strong>——是回去重洗脏数据与补采边界样本？调超参换更大基座？还是改写前后处理、把单模型拆成多模型交互？选对调整方案才能让多轮自迭代稳步收敛而非盲目试错。</p>
           </div>
         </div>
 
