@@ -1641,9 +1641,9 @@
             <p class="term-axis-desc">大模型初标不可避免带有幻觉与边界噪声，需引入低温裁判筛除脏样本；且切分训练/测试集时必须按视频批次或追踪实体物理隔离，防止相邻帧混入测试集造成虚假高分。</p>
           </div>
           <div class="term-axis-card term-axis-loop">
-            <div class="term-axis-tag">难点 2 · 服务选型与「效果—Cost」全局寻优</div>
-            <h3 class="term-axis-title">写代码本身不难，难在选对方案让效果与成本双优</h3>
-            <p class="term-axis-desc">对如今的大模型而言生成一段训练或预处理代码并不难；真正难的是<strong>架构师级的权衡决策</strong>——何时直接借用已有服务、何时因采样/计费限制必须自建？选极轻视觉小模型、Small VLM 还是级联方案、配多大基座与分辨率，才能在<strong>守住准确率的同时把运行 Cost 与延迟压到最低</strong>？</p>
+            <div class="term-axis-tag">难点 2 · 模型选型、拆分粒度与交互拓扑设计</div>
+            <h3 class="term-axis-title">选什么模型训、拆几个小模型、模型间怎么交互？</h3>
+            <p class="term-axis-desc">生成代码本身并不难，真正难的是在效果与 Cost 约束下做系统架构决策：① <strong>用什么模型来蒸馏</strong>（选哪款 Teacher，Student 基座用传统视觉小模型、Small VLM 还是 SLM）；② <strong>拆成几个专有小模型</strong>（单模型全包，还是按职责拆成检测、追踪、分类等多个小模型）；③ <strong>各个模型之间怎么交互</strong>（串行裁剪传递、并行投票，还是按置信度阈值快慢分流）。</p>
           </div>
           <div class="term-axis-card term-axis-harness">
             <div class="term-axis-tag">难点 3 · 多模型串联误差传递与跨层错题归因</div>
