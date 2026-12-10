@@ -1052,13 +1052,13 @@
       <!-- 0. Executive Summary -->
       <section class="hero-card" id="sec-executive">
         <h1 class="hero-title">面向特定业务场景的自治蒸馏构建 Agent：竞品对标、Product Vision 与首期 PoC 设计报告</h1>
-        <p class="hero-subtitle">用旗舰大模型离线充当“老师”，通过内置五步自治研发闭环（Autonomous Development Loop）将特定场景能力自动蒸馏进专有轻量模型与业务 Harness——在守住准确率的前提下把企业规模化推理成本压低 90% 以上。</p>
+        <p class="hero-subtitle">用旗舰大模型离线充当“老师”，通过内置四步自治研发闭环（Autonomous Development Loop）将特定场景能力自动蒸馏进专有轻量模型与业务 Harness——在守住准确率的前提下把企业规模化推理成本压低 90% 以上。</p>
 
         <div class="thesis-box" style="margin-top:20px;margin-bottom:20px;">
           <h3>核心立项结论（分清「终局 Product Vision」与「第一步 PoC」）</h3>
           <p>
             <strong>1. 外部已验证商业刚需，我们 Foundry 内部恰有这一层空白：</strong>外部 <strong>Databricks Agent Bricks</strong>（自动建评测+微调降本最高 10 倍）、<strong>Distil Labs</strong> 与同侪云厂商（AWS Bedrock、Google Vertex AI）已充分验证企业愿为“大模型蒸馏小模型降本”买单；而我们 Foundry 与 Azure ML 现有模块多聚焦于“云端大模型托管微调或单步工具”，缺少从业务需求出发自动完成打标去噪、蒸馏训练与错题自迭代的构建态 Agent。<br>
-            <strong>2. 终局产品愿景（Product Vision，见第 1、4 章）：</strong>打造一个内置<strong>五步 Autonomous Development Loop</strong> 的自治任务蒸馏 Agent——接收用户的「一句业务场景需求 + 原始无标多模态/文本数据」，适配处借用已有底座（Leverage），不适配处自主写代码造工具（Write Own Tools），自动产出<strong>专有轻量模型（单个小模型，或复杂场景下的多模型协同 + 代码级 Harness）</strong>。<br>
+            <strong>2. 终局产品愿景（Product Vision，见第 1、4 章）：</strong>打造一个内置<strong>四步 Autonomous Development Loop</strong> 的自治任务蒸馏 Agent——围绕用户的一句业务场景需求与原始无标数据，自动完成<strong>① 数据集设计与构建 → ② 模型选型、蒸馏与交互构建 → ③ 定制评测方法与指标验分 → ④ 基于评测结果自主迭代</strong>（既可按需利用内部工具，也可自主写代码补位），产出单个专有小模型或多模型协同 Harness。<br>
             <strong>3. 第一步 PoC 范围（独立见第 5、6 章）：</strong>首期 PoC 先收敛聚焦在<strong>视觉业务场景下的「单模型自动蒸馏」</strong>，重点实测权衡两条路线——<strong>Option 1（交付单个传统视觉小模型）</strong>优势是纯 CPU 可跑、成本极致压缩，但解决不了需“检测+追踪+分类”多模型配合的实时视频流（Video Live）；<strong>Option 2（交付单个开源 Small VLM）</strong>优势是有望靠一个模型直接 Cover，代价是需要 GPU 算力、运行成本相对更贵。
           </p>
         </div>
@@ -1071,8 +1071,8 @@
           </div>
           <div class="kpi-card">
             <div class="kpi-metric">Product Vision</div>
-            <div class="kpi-label">五步自治研发闭环 + 双模工具层</div>
-            <div class="kpi-sub">需求规划 → 数据集构建 → 蒸馏与 Harness 构建 → 测试集评测 → 错题诊断迭代</div>
+            <div class="kpi-label">四步自治研发闭环（对应四大核心价值）</div>
+            <div class="kpi-sub">数据集设计与构建 → 模型选型与交互蒸馏 → 定制评测验分 → 诊断自主迭代</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-metric">第一步 PoC</div>
@@ -1415,7 +1415,7 @@
               <tr class="matrix-row matrix-row-target" data-mgroup="target">
                 <td class="prod-cell">★ 我们的 Product Vision</td>
                 <td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td>
-                <td class="note-cell">五步自治闭环蒸馏单/多模型与代码级 Harness，支持零锁定 Docker 与受控端点双轨</td>
+                <td class="note-cell">四步自治闭环蒸馏单/多模型与代码级 Harness，支持零锁定 Docker 与受控端点双轨</td>
               </tr>
               <tr class="matrix-row matrix-row-foundry" data-mgroup="foundry">
                 <td class="prod-cell">内部现状：Foundry + AutoML</td>
@@ -1465,7 +1465,7 @@
       <!-- 4. Product Vision Design -->
       <section class="section-card" id="sec-our-product">
         <h2 class="sec-heading">4. 产品总体设计（Product Vision）：边界思考、自治闭环与内部协同</h2>
-        <p class="sec-intro">围绕我们的终局 Product Vision，本章先探讨面向哪类用户与 Foundry 平台如何划定部署边界，再展开五步 Autonomous Development Loop 总体架构以及与内部现有服务的关系。</p>
+        <p class="sec-intro">围绕我们的终局 Product Vision，本章先探讨面向哪类用户与 Foundry 平台如何划定部署边界，再展开四步 Autonomous Development Loop 总体架构（与四个核心价值一一对应）以及与内部现有服务的关系。</p>
 
         <h3 class="sub-sec-heading" style="margin-top:6px;">4.1 从核心产出与同侪实践出发：面向谁？作为 Foundry 团队要不要带线上 Deploy？</h3>
         <div class="callout-box" style="margin-bottom:16px;border-left-color:var(--accent);background:var(--accent-soft);">
@@ -1520,11 +1520,11 @@
           </table>
         </div>
 
-        <h3 class="sub-sec-heading">4.2 产品愿景总体架构：Autonomous Development Loop 与双模工具层</h3>
-        <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">在 Product Vision 下，我们要构建的核心是一个自带 <strong>五步 Autonomous Development Loop（自治研发闭环）</strong> 的构建态 Agent——它在执行每一步实验时，<strong>窄场景适配时可按需调用内部现成底座（Leverage），遇到现成服务不适配的环节则自主编写代码造工具（Write Own Tools）</strong>：</p>
+        <h3 class="sub-sec-heading">4.2 产品愿景总体架构：四步 Autonomous Development Loop 与四大核心价值</h3>
+        <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px;">在 Product Vision 下，我们要构建的核心是一个自带 <strong>四步 Autonomous Development Loop（自治研发闭环）</strong> 的构建态 Agent——闭环中的每一步直接对应我们提供给用户的四大核心价值，执行时既可利用内部已有工具（Leverage），也可自主写代码补位（Write Own Tools）：</p>
 
         <figure class="diagram-card" id="fig-project-concept">
-          <figcaption class="diagram-caption">图 1：Product Vision 总体概念图 —— 内置五步 Autonomous Development Loop 的 Agent（可借用已有工具，也可自主写代码造工具）</figcaption>
+          <figcaption class="diagram-caption">图 1：Product Vision 总体概念图 —— 四步 Autonomous Development Loop（与四大核心价值 1:1 对齐）</figcaption>
           <svg viewBox="0 0 1120 430" class="diagram-svg" role="img" aria-label="图 1：Product Vision 总体概念图">
             <defs>
               <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -1556,68 +1556,61 @@
             <rect x="196" y="14" width="728" height="398" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>
             <text x="216" y="40" font-size="13.5" font-weight="800" fill="var(--accent)">🤖 我们要构建的 Agent（Product Vision：Autonomous Task-Distillation Agent）</text>
 
-            <!-- Upper Box: Autonomous Development Loop (5 steps) -->
+            <!-- Upper Box: Autonomous Development Loop (4 steps aligned 1:1 with 4 Core Values) -->
             <rect x="212" y="54" width="696" height="162" rx="12" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="1.5"></rect>
-            <text x="226" y="77" font-size="12" font-weight="800" fill="var(--text-main)">↻ Autonomous Development Loop（自治研发闭环）</text>
+            <text x="226" y="77" font-size="12" font-weight="800" fill="var(--text-main)">↻ Autonomous Development Loop（四步自治研发闭环 · 对应下方四大核心价值）</text>
 
-            <rect x="224" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
-            <text x="233" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">① 需求拆解规划</text>
-            <text x="233" y="128" font-size="9.7" fill="var(--text-secondary)">定打标规则、模型选型</text>
-            <text x="233" y="145" font-size="9.7" fill="var(--text-secondary)">与单/多模型拓扑</text>
+            <rect x="224" y="88" width="154" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.3"></rect>
+            <text x="234" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">① 数据集设计与构建</text>
+            <text x="234" y="128" font-size="9.7" fill="var(--text-secondary)">设计业务分级标签与数据分布</text>
+            <text x="234" y="145" font-size="9.7" fill="var(--text-secondary)">自动打标去噪与防泄漏切分</text>
 
-            <line x1="344" y1="127" x2="360" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+            <line x1="378" y1="127" x2="394" y2="127" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arr-blue)"></line>
 
-            <rect x="362" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
-            <text x="371" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">② 数据集构建</text>
-            <text x="371" y="128" font-size="9.6" fill="var(--text-secondary)">自动打标签与数据清洗</text>
-            <text x="371" y="145" font-size="9.6" fill="var(--text-secondary)">训练集与测试集切分</text>
+            <rect x="396" y="88" width="154" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--emerald)" stroke-width="1.3"></rect>
+            <text x="406" y="109" font-size="10.8" font-weight="800" fill="var(--emerald)">② 模型选型与蒸馏构建</text>
+            <text x="406" y="128" font-size="9.7" fill="var(--text-secondary)">选什么模型训、拆几个小模型</text>
+            <text x="406" y="145" font-size="9.7" fill="var(--text-secondary)">定模型间交互与Harness构建</text>
 
-            <line x1="482" y1="127" x2="498" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+            <line x1="550" y1="127" x2="566" y2="127" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arr-blue)"></line>
 
-            <rect x="500" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
-            <text x="509" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">③ 蒸馏训练构建</text>
-            <text x="509" y="128" font-size="9.7" fill="var(--text-secondary)">配超参蒸馏专有小模型</text>
-            <text x="509" y="145" font-size="9.7" fill="var(--text-secondary)">写业务代码与Harness</text>
+            <rect x="568" y="88" width="154" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--amber)" stroke-width="1.3"></rect>
+            <text x="578" y="109" font-size="10.8" font-weight="800" fill="var(--amber)">③ 定制评测与指标验分</text>
+            <text x="578" y="128" font-size="9.7" fill="var(--text-secondary)">按需求制定评测方法与门槛</text>
+            <text x="578" y="145" font-size="9.7" fill="var(--text-secondary)">实测业务精度、延迟与Cost</text>
 
-            <line x1="620" y1="127" x2="636" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
+            <line x1="722" y1="127" x2="738" y2="127" stroke="var(--accent)" stroke-width="1.7" marker-end="url(#arr-blue)"></line>
 
-            <rect x="638" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
-            <text x="647" y="109" font-size="10.8" font-weight="800" fill="var(--accent)">④ 测试集评测</text>
-            <text x="647" y="128" font-size="9.6" fill="var(--text-secondary)">在独立测试集上实测</text>
-            <text x="647" y="145" font-size="9.6" fill="var(--text-secondary)">准确率、延迟与成本</text>
+            <rect x="740" y="88" width="156" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--violet)" stroke-width="1.3"></rect>
+            <text x="750" y="109" font-size="10.8" font-weight="800" fill="var(--violet)">④ 评测驱动自主迭代</text>
+            <text x="750" y="128" font-size="9.7" fill="var(--text-secondary)">分析评测差距与错题根因</text>
+            <text x="750" y="145" font-size="9.7" fill="var(--text-secondary)">自主选择调整方案循环收敛</text>
 
-            <line x1="758" y1="127" x2="774" y2="127" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arr-blue)"></line>
-
-            <rect x="776" y="88" width="120" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)"></rect>
-            <text x="785" y="109" font-size="10.8" font-weight="800" fill="var(--amber)">⑤ 错题诊断迭代</text>
-            <text x="785" y="128" font-size="9.7" fill="var(--text-secondary)">定位根因，回退调整</text>
-            <text x="785" y="145" font-size="9.7" fill="var(--text-secondary)">数据 / 模型 / 代码</text>
-
-            <path d="M 836 166 L 836 200 L 284 200 L 284 170" fill="none" stroke="var(--amber)" stroke-width="1.9" stroke-dasharray="5,4" marker-end="url(#arr-amber)"></path>
-            <text x="560" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--amber)">↻ 未达标则根据反馈回退至对应环节（补洗标注数据 / 换模型调超参 / 改 Harness 代码）</text>
+            <path d="M 818 166 L 818 200 L 301 200 L 301 170" fill="none" stroke="var(--violet)" stroke-width="1.9" stroke-dasharray="5,4" marker-end="url(#arr-violet)"></path>
+            <text x="560" y="193" text-anchor="middle" font-size="10.2" font-weight="700" fill="var(--violet)">↻ 未达标则根据评测结果回退调整（优化数据分布与标签 / 换基座改模型拆分交互 / 调超参）</text>
 
             <!-- Bidirectional Connectors to Tool Layer -->
             <line x1="348" y1="220" x2="348" y2="254" stroke="var(--emerald)" stroke-width="2" marker-start="url(#arr-green)" marker-end="url(#arr-green)"></line>
-            <text x="360" y="241" font-size="10.3" font-weight="800" fill="var(--emerald)">仅窄场景按需借用 (Leverage)</text>
+            <text x="360" y="241" font-size="10.3" font-weight="800" fill="var(--emerald)">按需调用已有工具 (Leverage)</text>
 
             <line x1="680" y1="220" x2="680" y2="254" stroke="var(--violet)" stroke-width="2" marker-start="url(#arr-violet)" marker-end="url(#arr-violet)"></line>
-            <text x="692" y="241" font-size="10.3" font-weight="800" fill="var(--violet)">主力靠自主写代码实现 (Write Own)</text>
+            <text x="692" y="241" font-size="10.3" font-weight="800" fill="var(--violet)">按需自主写工具补位 (Write Own)</text>
 
-            <!-- Lower Left: Leverage Existing Tools (with clear limits) -->
+            <!-- Lower Left: Leverage Existing Tools -->
             <rect x="212" y="258" width="334" height="138" rx="10" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5"></rect>
-            <text x="226" y="282" font-size="11.2" font-weight="800" fill="var(--emerald)">🔧 Leverage 已有底座与受限工具（窄场景可选）</text>
+            <text x="226" y="282" font-size="11.2" font-weight="800" fill="var(--emerald)">🔧 Leverage 已有工具箱（Agent 可调用的底层工具）</text>
             <text x="226" y="305" font-size="10.1" fill="var(--text-main)">• Foundry 旗舰大模型 API（离线当 Teacher / 裁判）</text>
             <text x="226" y="327" font-size="10.1" fill="var(--text-main)">• 开源轻量基座（YOLO / ViT / Small VLM / SLM）</text>
-            <text x="226" y="349" font-size="10.1" fill="var(--text-secondary)">• Content Understanding（限文档/单图，无框分割）</text>
-            <text x="226" y="371" font-size="10.1" fill="var(--text-secondary)">• AutoML / Evaluators（限简单模板/纯文本，多受限）</text>
+            <text x="226" y="349" font-size="10.1" fill="var(--text-secondary)">• Content Understanding / Data Gen（文档或单图辅助）</text>
+            <text x="226" y="371" font-size="10.1" fill="var(--text-secondary)">• Azure ML 训练算力 / AutoML / Foundry Evaluators</text>
 
             <!-- Lower Right: Write Its Own Tools -->
             <rect x="572" y="258" width="336" height="138" rx="10" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.5"></rect>
-            <text x="588" y="282" font-size="11.6" font-weight="800" fill="var(--violet)">🛠️ Write Own Tools（Agent 自写工具）</text>
-            <text x="588" y="305" font-size="10.4" fill="var(--text-main)">• 自写视频抽帧追踪、裁剪与框/分割打标工具</text>
+            <text x="588" y="282" font-size="11.6" font-weight="800" fill="var(--violet)">🛠️ Write Own Tools（Agent 自写专属工具）</text>
+            <text x="588" y="305" font-size="10.4" fill="var(--text-main)">• 自写视频抽帧追踪、裁剪与数据分布采样工具</text>
             <text x="588" y="327" font-size="10.4" fill="var(--text-main)">• 自写开源视觉小模型 / Small VLM / SLM 蒸馏脚本</text>
-            <text x="588" y="349" font-size="10.4" fill="var(--text-main)">• 自写前后处理与多模型串联 Harness 代码</text>
-            <text x="588" y="371" font-size="10.4" fill="var(--text-main)">• 自写防泄漏切分、定制评测与容器打包器</text>
+            <text x="588" y="349" font-size="10.4" fill="var(--text-main)">• 自写前后处理与多模型交互串联 Harness 代码</text>
+            <text x="588" y="371" font-size="10.4" fill="var(--text-main)">• 自写业务定制评测指标脚本与容器打包器</text>
 
             <line x1="924" y1="194" x2="950" y2="194" stroke="var(--emerald)" stroke-width="2.2" marker-end="url(#arr-green)"></line>
 
@@ -1634,28 +1627,28 @@
           </svg>
         </figure>
 
-        <h3 class="sub-sec-heading" id="core-values-heading" style="margin-top:20px;">我们的四个核心价值（Our Core Values）</h3>
+        <h3 class="sub-sec-heading" id="core-values-heading" style="margin-top:20px;">对应闭环四步的四个核心价值（Our Four Core Values）</h3>
         <div class="moat-grid" id="core-values-grid" style="margin-bottom:26px;">
           <div class="moat-card" style="border-top:3px solid var(--accent);">
-            <div class="moat-num" style="color:var(--accent);">Value 1 · 面向业务需求的数据集设计与构建</div>
+            <div class="moat-num" style="color:var(--accent);">Value 1（对应步骤 ①）· 面向业务需求的数据集设计与构建</div>
             <h3 class="moat-title">自动设计业务标签体系、训练数据分布与防泄漏切分</h3>
             <p class="moat-desc">根据用户的自然语言需求从零构建高质量训练数据集——例如用户要“检查水果质量”，Agent 会自动设计水果质量分级标签与缺陷维度、规划训练数据中正负例与边界难例的数据集分布，并通过大模型打标、低温裁判去噪与防泄漏切分产出干净数据。</p>
           </div>
 
           <div class="moat-card" style="border-top:3px solid var(--emerald);">
-            <div class="moat-num" style="color:var(--emerald);">Value 2 · 模型选型、拆分粒度与交互拓扑决策</div>
+            <div class="moat-num" style="color:var(--emerald);">Value 2（对应步骤 ②）· 模型选型、拆分粒度与交互拓扑决策</div>
             <h3 class="moat-title">根据需求决定选什么模型训、拆几个小模型、模型间怎么交互</h3>
             <p class="moat-desc">在效果、延迟与 Cost 约束下替用户完成架构师级决策：① <strong>选什么模型来蒸馏</strong>（Teacher 与轻量 Student 基座选型）；② <strong>拆出几个专有小模型</strong>（单模型覆盖，还是按职责拆成检测、追踪、分类等多个小模型）；③ <strong>各个模型之间如何交互协同</strong>（串行裁剪传递、并行投票或置信度分流）。</p>
           </div>
 
           <div class="moat-card" style="border-top:3px solid var(--amber);">
-            <div class="moat-num" style="color:var(--amber);">Value 3 · 定制化评测方法与多维性能指标制定</div>
+            <div class="moat-num" style="color:var(--amber);">Value 3（对应步骤 ③）· 定制化评测方法与多维性能指标制定</div>
             <h3 class="moat-title">把模糊业务诉求转化为可量化的评测方案与验收门槛</h3>
             <p class="moat-desc">不同场景关注点截然不同（例如水果分拣中“烂果漏检为优等果”的代价远高于普通等级偏差）。Agent 根据用户需求自动制定专属评测方法、业务精度指标（如关键缺陷召回率、分级 F1）以及推理延迟、吞吐量与单位成本指标，在独立测试集上客观验分。</p>
           </div>
 
           <div class="moat-card" style="border-top:3px solid var(--violet);">
-            <div class="moat-num" style="color:var(--violet);">Value 4 · 基于评测结果的自主诊断与闭环迭代</div>
+            <div class="moat-num" style="color:var(--violet);">Value 4（对应步骤 ④）· 基于评测结果的自主诊断与闭环迭代</div>
             <h3 class="moat-title">看懂评测差距在哪，自主选择调整方案持续收敛</h3>
             <p class="moat-desc">首轮训练很难一次完美达标。Agent 的核心价值在于能结合评测结果与错题分布，自主判断瓶颈并决定下一步调整方案——是调整数据分布与补洗边界标签、换基座调超参，还是调整前后处理与模型交互方式，自动推进多轮实验直至收敛。</p>
           </div>
@@ -1672,29 +1665,29 @@
           <table>
             <thead>
               <tr>
-                <th style="min-width:165px;">我们的核心价值维度</th>
+                <th style="min-width:175px;">闭环步骤 / 核心价值（图 1）</th>
                 <th style="min-width:185px;">🔧 Agent 可按需利用的内部工具</th>
                 <th>🤖 为什么必须有上层 Autonomous Agent（单靠底层工具做不到的事）</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Value 1 · 需求驱动的数据集构建</strong></td>
+                <td><strong>① / Value 1 · 数据集设计与构建</strong></td>
                 <td>Foundry 旗舰大模型 API、<code>Content Understanding</code>、<code>Data Gen</code></td>
                 <td>底层工具只能按给定 Schema 执行提取或从文档生题；<strong>只有 Agent 能根据业务目标设计标签体系（如水果分级标准）、规划训练数据类别分布、洗除脏伪标签并做好防泄漏切分</strong>。</td>
               </tr>
               <tr>
-                <td><strong>Value 2 · 模型选型、拆分与交互设计</strong></td>
+                <td><strong>② / Value 2 · 模型选型与蒸馏构建</strong></td>
                 <td><code>Azure ML</code> 训练算力 / <code>AutoML</code>、Foundry 微调服务、开源轻量模型库</td>
                 <td>训练服务只负责在指定模型和现成数据上跑一次训练任务；<strong>只有 Agent 能权衡精度与 Cost，自主决定选什么基座蒸馏、拆成几个小模型以及模型之间如何交互串联</strong>。</td>
               </tr>
               <tr>
-                <td><strong>Value 3 · 制定评测方法与性能指标</strong></td>
+                <td><strong>③ / Value 3 · 定制评测与指标验分</strong></td>
                 <td><code>Foundry Evaluators</code>、离线容器压测沙箱</td>
                 <td>内置评分器只提供固定通用指标；<strong>只有 Agent 能把用户的业务容忍度转化为场景专属的评测协议（如严控烂果漏检率 + P95 延迟预算 + 单次成本核算）</strong>。</td>
               </tr>
               <tr>
-                <td><strong>Value 4 · 根据评测结果自主迭代</strong></td>
+                <td><strong>④ / Value 4 · 评测驱动自主迭代</strong></td>
                 <td>上述数据、训练与代码工具的组合重调</td>
                 <td>所有底层工具都是“单次执行即停”；<strong>只有 Autonomous Agent 能读懂评测短板与错题根因，自主决定回退改数据分布、换模型超参还是改交互代码，完成多轮闭环进化</strong>。</td>
               </tr>
@@ -1706,7 +1699,7 @@
       <!-- 5. Standalone First-Step PoC Section -->
       <section class="section-card" id="sec-poc">
         <h2 class="sec-heading">5. 第一步 PoC 设计：聚焦视觉单模型蒸馏与两个 Option 权衡</h2>
-        <p class="sec-intro">终局 Product Vision 覆盖多模态与多模型协同，但第一步 PoC 必须高度收敛——<strong>我们先聚焦同侪云厂商完全空白的「视觉业务场景」，且限制在自动蒸馏交付「单个模型」（采用路径 C 交付自包含 Docker + 白盒源码，零平台底座改造即可跑通五步闭环）</strong>。围绕这个单模型形态，目前有两个核心技术方案（Option）需要权衡：</p>
+        <p class="sec-intro">终局 Product Vision 覆盖多模态与多模型协同，但第一步 PoC 必须高度收敛——<strong>我们先聚焦同侪云厂商完全空白的「视觉业务场景」，且限制在自动蒸馏交付「单个模型」（采用路径 C 交付自包含 Docker + 白盒源码，零平台底座改造即可跑通四步闭环）</strong>。围绕这个单模型形态，目前有两个核心技术方案（Option）需要权衡：</p>
 
         <div class="moat-grid" style="margin-bottom:22px;">
           <div class="moat-card" style="border-top:3px solid var(--emerald);">
@@ -1745,8 +1738,8 @@ vision-distilled-poc-package/
         <div class="roadmap-grid">
           <div class="roadmap-card">
             <div class="roadmap-phase">STEP 1 · 第一步 PoC（聚焦视觉单模型）</div>
-            <h4>跑通五步自治闭环与双 Option 实测</h4>
-            <p>聚焦视觉场景完成“无标数据 → 打标清洗与防泄漏切分 → 蒸馏单个模型（对比实测 Option 1 传统视觉小模型 vs Option 2 Small VLM）→ 错题诊断重训 → 导出 Docker”。</p>
+            <h4>跑通四步自治闭环与双 Option 实测</h4>
+            <p>聚焦视觉场景完成“数据集设计与构建 → 蒸馏单个模型（对比实测 Option 1 传统视觉小模型 vs Option 2 Small VLM）→ 定制评测验分 → 自主迭代导出 Docker”。</p>
           </div>
           <div class="roadmap-card">
             <div class="roadmap-phase">STEP 2 · 攻克复杂 Video Live 多模型协同</div>
@@ -1756,7 +1749,7 @@ vision-distilled-poc-package/
           <div class="roadmap-card">
             <div class="roadmap-phase">STEP 3 · 迈向完整 Product Vision</div>
             <h4>扩展通用多模态/SLM 与 Foundry 双轨托管</h4>
-            <p>将同一套五步自治闭环拓展至文档/文本 SLM 场景，并与 Foundry 标准模型受控托管端点打通，形成“云端显式确认托管 + 离线容器导出”双轨交付。</p>
+            <p>将同一套四步自治闭环拓展至文档/文本 SLM 场景，并与 Foundry 标准模型受控托管端点打通，形成“云端显式确认托管 + 离线容器导出”双轨交付。</p>
           </div>
         </div>
       </section>
@@ -1764,42 +1757,35 @@ vision-distilled-poc-package/
       <!-- 6. Apple Quality Case Study & Cost Math -->
       <section class="section-card" id="sec-apple-walkthrough">
         <h2 class="sec-heading">6. PoC 实例推演与成本算账：以「视频苹果质量检测」为例</h2>
-        <p class="sec-intro">假设企业工程师输入几段产线苹果视频和一句需求“检测苹果外观质量等级”，以下按第 4.2 节的<strong>五步自治闭环</strong>推演 PoC 落地过程，并精确核算 Option 1 与 Option 2（Small VLM）的真实成本：</p>
+        <p class="sec-intro">假设企业工程师输入几段产线苹果视频和一句需求“检测苹果外观质量等级”，以下按第 4.2 节的<strong>四步自治闭环（对应四大核心价值）</strong>推演 PoC 落地过程，并精确核算 Option 1 与 Option 2（Small VLM）的真实成本：</p>
 
         <div class="stepper" id="apple-five-steps">
           <div class="step-box">
             <div class="step-num">1</div>
             <div class="step-body">
-              <h4>① 需求拆解规划</h4>
-              <p>识别输入为普通可见光 RGB 视频，自动划定物理可观测边界（仅判别表皮压伤、腐斑、黑星病等可见瑕疵，排除需近红外光谱 NIR 的内部霉心与糖度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>），定义分级 Schema（<code>Extra / Class_I / Reject</code>）并选定单模型路线（Option 1 <code>ResNet/ViT</code> 或 Option 2 <code>Qwen2.5-VL-3B</code>）。</p>
+              <h4>① 数据集设计与构建（标签定义、分布设计与防泄漏切分）</h4>
+              <p>识别输入为普通可见光 RGB 视频，自动排除需近红外光谱 NIR 的内部霉心/糖度 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>，设计苹果外观三级标签（<code>Extra / Class_I / Reject</code> + 缺陷维度）与正负例/边界难例分布；自写高清抽帧去模糊脚本，调 Foundry <code>gpt-4.1 / gpt-5 (detail:high)</code> 批量打标并由低温裁判洗噪，同时<strong>按“独立视频源批次”防泄漏切分训练集与测试集</strong>。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">2</div>
             <div class="step-body">
-              <h4>② 数据集构建（打标签 + 训练/测试集切分）</h4>
-              <p>Agent 自写高清抽帧与去模糊脚本（避开预置服务 <code>1FPS / 512²</code> 压缩漏检），调 Foundry <code>gpt-4.1 / gpt-5 (detail:high)</code> 批量打标签并由低温裁判剔除模糊脏样本；同时<strong>严格按“独立视频源批次”防泄漏切分训练集与测试集</strong>，杜绝同一颗果相邻帧混入测试集虚高分数。</p>
+              <h4>② 模型选型与蒸馏构建（选模型、定超参与写前后处理代码）</h4>
+              <p>根据用户的延迟与硬件预算自主选定单模型蒸馏路线（Option 1 训紧凑 <code>ResNet/ViT</code> 导出几十 MB <code>.onnx</code>；或 Option 2 对 <code>Qwen2.5-VL-3B</code> 做 LoRA 蒸馏并导出 <code>~2.1 GB</code> INT4 量化权重），同时自动编写对齐的图像前后处理与 JSON 输出校验代码封入 Docker。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">3</div>
             <div class="step-body">
-              <h4>③ 蒸馏训练构建（训单个轻量模型 + 写前后处理代码）</h4>
-              <p>Agent 自动选配超参训练单个学生模型（Option 1 导出几十 MB 的 <code>.onnx</code>；Option 2 对 <code>Qwen2.5-VL-3B</code> 做 LoRA 蒸馏并导出 <code>~2.1 GB</code> INT4 量化权重），同时生成严格对齐的图像预处理与结构化输出校验代码封入 Docker。</p>
+              <h4>③ 定制评测方法与性能指标验分</h4>
+              <p>针对水果分拣“严禁把腐损烂果漏放进精品果”的业务特性，自动制定分级准确率、<code>Reject</code> 烂果召回率、严重漏检率（烂果误判为 <code>Extra</code>）以及目标硬件单次延迟与吞吐指标，在隔离沙箱中对独立测试集客观验分。</p>
             </div>
           </div>
           <div class="step-box">
             <div class="step-num">4</div>
             <div class="step-body">
-              <h4>④ 测试集评测</h4>
-              <p>在隔离沙箱中启动交付容器，在独立测试集上实测分级准确率、烂果（<code>Reject</code>）召回率、单次推理延迟与目标硬件吞吐开销。</p>
-            </div>
-          </div>
-          <div class="step-box">
-            <div class="step-num">5</div>
-            <div class="step-body">
-              <h4>⑤ 错题诊断迭代</h4>
-              <p>若测试集暴露“果面水滴高光易误判为轻微压伤”或运动模糊帧干扰，Agent 自动复盘错题图像根因并回退至第 ② 或 ③ 步——调高清晰度过滤阈值、针对性补洗高光反光负样本或调整训练分辨率/超参进入下一轮迭代，达标后输出 Docker 与验收单。</p>
+              <h4>④ 基于评测结果自主诊断与闭环迭代</h4>
+              <p>若评测暴露“果面水滴高光易误判为轻微压伤”或运动模糊帧干扰，Agent 自动定位短板并自主选择调整方案回退至第 ① 或 ② 步——补采反光难例调整数据分布、调高清晰度过滤阈值或调整模型分辨率/超参进入下一轮循环，达标后输出 Docker 与验收单。</p>
             </div>
           </div>
         </div>
