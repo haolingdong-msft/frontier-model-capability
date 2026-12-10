@@ -1665,31 +1665,41 @@
           <table>
             <thead>
               <tr>
-                <th style="min-width:175px;">闭环步骤 / 核心价值（图 1）</th>
-                <th style="min-width:185px;">🔧 Agent 可按需利用的内部工具</th>
-                <th>🤖 为什么必须有上层 Autonomous Agent（单靠底层工具做不到的事）</th>
+                <th style="min-width:145px;">闭环步骤 / 核心价值</th>
+                <th style="min-width:135px;">内部相关工具</th>
+                <th style="min-width:118px;">现有工具可用性</th>
+                <th>⚠ 现有工具的具体 Gap</th>
+                <th style="min-width:225px;">🤖 Autonomous Agent 的核心价值（含自写工具补位）</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>① / Value 1 · 数据集设计与构建</strong></td>
-                <td>Foundry 旗舰大模型 API、<code>Content Understanding</code>、<code>Data Gen</code></td>
-                <td>底层工具只能按给定 Schema 执行提取或从文档生题；<strong>只有 Agent 能根据业务目标设计标签体系（如水果分级标准）、规划训练数据类别分布、洗除脏伪标签并做好防泄漏切分</strong>。</td>
+                <td><strong>① / Value 1<br>数据集设计与构建</strong></td>
+                <td><code>Data Gen</code><br><code>Content Understanding</code><br>Foundry 大模型 API</td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅可借调底层 API）</span></td>
+                <td>• <strong>Data Gen</strong>：仅支持文本文档生题，<strong>不能给真实无标图/视频打标</strong>；<br>• <strong>Content Understanding</strong>：需手配 Schema、<strong>无检测框/分割掩码</strong>、视频强压 <code>1FPS / 512²</code>；<br>• 均<strong>无标签分布规划、脏伪标签去噪与防泄漏切分</strong>能力。</td>
+                <td>根据需求<strong>自主设计分级标签体系与训练集数据分布</strong>；按需调大模型打标+低温裁判去噪，并自写高清抽帧裁剪与防泄漏切分工具。</td>
               </tr>
               <tr>
-                <td><strong>② / Value 2 · 模型选型与蒸馏构建</strong></td>
-                <td><code>Azure ML</code> 训练算力 / <code>AutoML</code>、Foundry 微调服务、开源轻量模型库</td>
-                <td>训练服务只负责在指定模型和现成数据上跑一次训练任务；<strong>只有 Agent 能权衡精度与 Cost，自主决定选什么基座蒸馏、拆成几个小模型以及模型之间如何交互串联</strong>。</td>
+                <td><strong>② / Value 2<br>模型选型与蒸馏构建</strong></td>
+                <td><code>Foundry 微调</code><br><code>Azure ML AutoML</code><br><code>Agent Optimizer</code></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（Foundry 锁权重；AutoML 限老模板）</span></td>
+                <td>• <strong>Foundry 微调</strong>：主攻 20B–120B 大模型，不支持视觉小模型与开源 Small VLM，且<strong>权重锁死云端不可导出</strong>；<br>• <strong>AutoML</strong>：不支持现代开源 Small VLM / SLM 蒸馏；<br>• <strong>Agent Optimizer</strong>：只改静态 Prompt，<strong>不会选模型拆分或写交互 Harness 代码</strong>。</td>
+                <td>权衡效果与 Cost，<strong>自主决定选什么基座蒸馏、拆成几个小模型及模型间如何交互</strong>，并自写轻量模型蒸馏脚本、交互 Harness 与 Docker 封装。</td>
               </tr>
               <tr>
-                <td><strong>③ / Value 3 · 定制评测与指标验分</strong></td>
-                <td><code>Foundry Evaluators</code>、离线容器压测沙箱</td>
-                <td>内置评分器只提供固定通用指标；<strong>只有 Agent 能把用户的业务容忍度转化为场景专属的评测协议（如严控烂果漏检率 + P95 延迟预算 + 单次成本核算）</strong>。</td>
+                <td><strong>③ / Value 3<br>定制评测与指标验分</strong></td>
+                <td><code>Foundry Evaluators</code></td>
+                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅限通用文本指标）</span></td>
+                <td>仅面向云端对话/RAG 文本相关性打分，<strong>不支持视觉分类/检测指标、场景关键漏检率（如烂果误放）、本地容器毫秒级延迟与单位推理成本实测</strong>。</td>
+                <td>将用户业务容忍度转化为<strong>专属评测方法、关键业务指标门槛与延迟/Cost 压测协议</strong>，在独立测试集沙箱上客观验分。</td>
               </tr>
               <tr>
-                <td><strong>④ / Value 4 · 评测驱动自主迭代</strong></td>
-                <td>上述数据、训练与代码工具的组合重调</td>
-                <td>所有底层工具都是“单次执行即停”；<strong>只有 Autonomous Agent 能读懂评测短板与错题根因，自主决定回退改数据分布、换模型超参还是改交互代码，完成多轮闭环进化</strong>。</td>
+                <td><strong>④ / Value 4<br>评测驱动自主迭代</strong></td>
+                <td><span style="color:var(--text-muted);">无对应工具</span></td>
+                <td><strong style="color:var(--rose);">✗ 完全空白</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（无任何现成服务）</span></td>
+                <td>内部所有底层服务均为“单次被动执行即停”，<strong>完全不具备错题根因分析、跨环节方案选择与多轮闭环调度能力</strong>。</td>
+                <td>读懂评测短板与错题分布，<strong>自主决策下一步该改数据分布、换模型超参还是调整多模型交互方式</strong>，多轮迭代直至收敛。</td>
               </tr>
             </tbody>
           </table>
