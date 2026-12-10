@@ -1634,21 +1634,21 @@
           </svg>
         </figure>
 
-        <div class="term-axis-grid" style="margin-bottom:24px;">
+        <div class="term-axis-grid" id="core-difficulties-grid" style="margin-bottom:24px;">
           <div class="term-axis-card term-axis-weight">
             <div class="term-axis-tag">难点 1 · 数据集构建（打标去噪与防泄漏切分）</div>
             <h3 class="term-axis-title">避免“脏标签训歪”与“测试集虚高”</h3>
-            <p class="term-axis-desc">大模型自动打标签后引入低温裁判筛除模糊噪声样本；并在切分训练集与测试集时按视频批次或实体 ID 物理隔离，防止相邻帧混入测试集造成分数虚高。</p>
+            <p class="term-axis-desc">大模型初标不可避免带有幻觉与边界噪声，需引入低温裁判筛除脏样本；且切分训练/测试集时必须按视频批次或追踪实体物理隔离，防止相邻帧混入测试集造成虚假高分。</p>
           </div>
           <div class="term-axis-card term-axis-loop">
-            <div class="term-axis-tag">难点 2 · 借用底座与自写工具协同</div>
-            <h3 class="term-axis-title">现成服务不够用时，自主写代码补位</h3>
-            <p class="term-axis-desc">窄场景适配时直接借用内部服务；遇到精细抽帧、轻量开源视觉/SLM 蒸馏或多模型串联等不适配场景，Agent 在隔离沙箱中自主编写、单测并运行专属工具代码。</p>
+            <div class="term-axis-tag">难点 2 · 服务选型与「效果—Cost」全局寻优</div>
+            <h3 class="term-axis-title">写代码本身不难，难在选对方案让效果与成本双优</h3>
+            <p class="term-axis-desc">对如今的大模型而言生成一段训练或预处理代码并不难；真正难的是<strong>架构师级的权衡决策</strong>——何时直接借用已有服务、何时因采样/计费限制必须自建？选极轻视觉小模型、Small VLM 还是级联方案、配多大基座与分辨率，才能在<strong>守住准确率的同时把运行 Cost 与延迟压到最低</strong>？</p>
           </div>
           <div class="term-axis-card term-axis-harness">
-            <div class="term-axis-tag">难点 3 · 错题根因归因与跨层迭代</div>
-            <h3 class="term-axis-title">看懂为什么不准，精准回退修正</h3>
-            <p class="term-axis-desc">测试集评测未达标时，自动区分根因是“预处理把细节裁丢了”“伪标签有噪声”还是“单小模型容量见顶需调整架构或串联 Harness”，针对病灶开启下一轮实验。</p>
+            <div class="term-axis-tag">难点 3 · 多模型串联误差传递与跨层错题归因</div>
+            <h3 class="term-axis-title">解决“中间无标注、级联误差放大、出了错怪谁”</h3>
+            <p class="term-axis-desc">多模型串起来之所以难，不在写胶水代码，而在于：① 用户只给最终业务目标，<strong>中间子模型（如检测/追踪）没有现成监督标签</strong>；② <strong>上游漏检或切偏会逐级放大且下游无法挽回</strong>；③ 最终判错时难以定位<strong>究竟是上游裁剪丢了细节、伪标签脏，还是下游模型容量不足</strong>，必须靠跨层诊断精准回退。</p>
           </div>
         </div>
 
