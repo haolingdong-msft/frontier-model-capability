@@ -1038,7 +1038,7 @@
         <li><a href="#sec-executive" class="toc-link">0. 执行摘要</a></li>
         <li><a href="#sec-paradigm" class="toc-link">1. 我们想做什么（痛点与目标）</a></li>
         <li><a href="#sec-foundry" class="toc-link">2. 微软内部现状：Foundry 与 AutoML</a></li>
-        <li><a href="#sec-competitors" class="toc-link">3. 外部核心竞品对标（6 款）</a></li>
+        <li><a href="#sec-competitors" class="toc-link">3. 外部核心竞品对标（7 款）</a></li>
         <li><a href="#sec-our-product" class="toc-link">4. 我们的产品设计与边界思考</a></li>
         <li><a href="#sec-apple-walkthrough" class="toc-link">5. 实例与算账：视频苹果质检</a></li>
         <li><a href="#sec-moats" class="toc-link">6. 分阶段演进路线图</a></li>
@@ -1187,13 +1187,13 @@
 
       <!-- 3. External Competitors -->
       <section class="section-card" id="sec-competitors">
-        <h2 class="sec-heading">3. 外部核心竞品对标：6 款高相关度代表产品</h2>
-        <p class="sec-intro">聚焦与我们最接近的 6 款外部产品可以得出两个明确结论：<strong>第一，即便只看 V1「根据需求蒸馏单个小模型」，外部商业公司（如 Distil Labs、Databricks、AWS）已充分验证了企业付费意愿；第二，它们分别受限于纯文本数仓锁定、只给裸权重不写前后处理代码、或缺少多模型串联能力，留出了清晰的差异化窗口。</strong></p>
+        <h2 class="sec-heading">3. 外部核心竞品对标：7 款高相关度代表产品</h2>
+        <p class="sec-intro">聚焦与我们最接近的 7 款外部产品（含三大云与数据巨头）可以得出两个明确结论：<strong>第一，即便只看 V1「根据需求蒸馏单个小模型」，外部商业公司（如 Distil Labs、Databricks、AWS、Google Cloud）已充分验证了企业付费意愿；第二，云巨头蒸馏均仅限纯文本/生成式小语言模型（不支持紧凑视觉小模型蒸馏）且停留在单步训练 API，而垂直工具又缺代码合成或多轮自迭代，留出了清晰的差异化窗口。</strong></p>
 
         <div class="controls-bar">
           <div class="tabs-row" id="compTabs">
-            <button class="filter-tab active" data-cat="all" type="button">全部核心竞品 (6)</button>
-            <button class="filter-tab" data-cat="cloud" type="button">数据与云巨头 (2)</button>
+            <button class="filter-tab active" data-cat="all" type="button">全部核心竞品 (7)</button>
+            <button class="filter-tab" data-cat="cloud" type="button">数据与云巨头 (3)</button>
             <button class="filter-tab" data-cat="distill" type="button">专有小模型蒸馏与打包 (2)</button>
             <button class="filter-tab" data-cat="vision" type="button">视觉端到端 Agent (1)</button>
             <button class="filter-tab" data-cat="harness" type="button">开源进化框架 (1)</button>
@@ -1238,7 +1238,7 @@
                 <div class="comp-org">Distil Labs · 面向私有化交付的专有小模型蒸馏平台</div>
               </div>
             </div>
-            <p class="comp-mech">输入任务描述与少量种子样本/日志，由前沿 Teacher 自动扩增并过滤合成数据，30 分钟内微调出紧凑开源小模型（如 <code>Qwen3-1.7B</code>、<code>Llama3-3B</code> 或轻量视觉模型），在多项基准上追平甚至反超百亿级 Teacher，<strong>直接打包权重交由客户自托管运行</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-18">18</a>]</sup>。</p>
+            <p class="comp-mech">输入任务描述与少量种子样本/日志，由前沿 Teacher 自动扩增并过滤合成数据，30 分钟内微调出紧凑开源小模型（如 <code>Qwen3-1.7B</code>、<code>Llama3-3B</code>），<strong>导出 <code>model.tar</code> (LoRA) 或 <code>GGUF / safetensors</code> 裸权重交由客户自配 <code>vLLM / Ollama</code> 运行</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-18">18</a>]</sup>。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
@@ -1246,7 +1246,7 @@
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>只交付<strong>孤立的单个模型权重</strong>：不支持原始视频接入与预处理代码自动生成，更不支持 V2 的多模型串联与代码级 Harness 进化。</p>
+                <p><strong>只给裸权重文件（不交付现成 Docker 容器）</strong>：不支持原始视频接入与前后处理代码自动生成，更不支持 V2 的多模型串联与代码级 Harness 进化。</p>
               </div>
             </div>
             <details class="comp-details">
@@ -1263,15 +1263,15 @@
                 <div class="comp-org">Roboflow · 视觉自动标注训练与边缘 Docker 部署平台</div>
               </div>
             </div>
-            <p class="comp-mech">接收自然语言与图像/视频，可自动发起预标注、训练轻量检测与分类模型、用 Workflow Evals 评估精度与延迟预算，并组装含裁剪（Dynamic Crop）的视觉流水线导出为本地 Docker 容器 <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>。</p>
+            <p class="comp-mech">接收自然语言与图像/视频，在对话确认下发起预标注、训练轻量检测与分类模型、用 Workflow Evals 评估精度与延迟预算，并拼装视觉算子流水线，<strong>通过官方通用 <code>roboflow-inference-server</code> Docker 容器加载运行</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-19">19</a>]</sup>。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>打通了视觉任务的自然语言建流、模型训练与边缘容器交付，是视觉质检场景最直接的实测对照基线。</p>
+                <p>打通了视觉任务的对话式建流、模型训练与边缘容器运行，是视觉质检场景最直接的对照标杆。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>局限于固定视觉算子块，<strong>不支持通用文本/工具 SLM 蒸馏与代码级复核进化</strong>；零样本预标注在细微瑕疵上噪声较大，且离线容器受企业版租约限制。</p>
+                <p>本质是<strong>人机步步点确认的工作台助手</strong>（无多轮错题归因自迭代）；受限固定视觉积木块（不能自写任意代码或做通用 SLM 蒸馏）；且<strong>容器需传 <code>API_KEY</code> 拉取工作流，断网运行受企业版离线租约锁定</strong>。</p>
               </div>
             </div>
             <details class="comp-details">
@@ -1288,15 +1288,15 @@
                 <div class="comp-org">plexe-ai · Apache-2.0 开源 + 商业版</div>
               </div>
             </div>
-            <p class="comp-mech">输入一句自然语言意图与数据集，多智能体自动循环提出特征与模型假设、训练验证，最终输出包含<strong>权重、预处理管线与 <code>predictor</code> 入口</strong>的自包含可调用包 <sup class="cite-bracket">[<a class="cite-link" href="#ref-20">20</a>]</sup>。</p>
+            <p class="comp-mech">输入一句自然语言意图与数据集，多智能体自动循环提出特征与模型假设、训练验证，最终输出包含<strong>权重、预处理管线与 <code>predictor</code> 入口的 <code>model.tar.gz</code> Python 压缩包</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-20">20</a>]</sup>。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>“从一句意图直接产出带前后处理代码的可运行工程包”对工程团队体验极佳。</p>
+                <p>“从一句意图直接产出带前后处理代码的可调用工程包”对工程团队体验极佳。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>核心仅面向<strong>已有标签的结构化表格数据</strong>（XGBoost/LightGBM），不具备用多模态大模型给无标视频/文本做知识蒸馏的能力。</p>
+                <p>核心仅面向<strong>已有标签的结构化表格数据</strong>（XGBoost/LightGBM），无多模态大模型蒸馏能力，且仅产出 Python 归档包而非开箱即跑的 Docker 容器。</p>
               </div>
             </div>
             <details class="comp-details">
@@ -1308,12 +1308,12 @@
           <article class="comp-card" data-cat="cloud">
             <div class="comp-top">
               <div>
-                <span class="cat-badge cat-cloud">公有云同侪标杆</span>
+                <span class="cat-badge cat-cloud">公有云同侪标杆 · AWS</span>
                 <h3 class="comp-title">5. Amazon Bedrock Model Distillation (+ AgentCore)</h3>
-                <div class="comp-org">AWS · 公有云托管 Teacher→Student 蒸馏服务 (GA)</div>
+                <div class="comp-org">AWS · 公有云单步托管 Teacher→Student 蒸馏服务 (GA)</div>
               </div>
             </div>
-            <p class="comp-mech">给定提示词或调用日志，平台自动调大模型生成响应并微调同家族 1B/3B 小模型（官方公布<strong>提速最高 5 倍、降本最高 75%</strong>），近期又支持 Agent 轨迹蒸馏 <sup class="cite-bracket">[<a class="cite-link" href="#ref-21">21</a>]</sup>。</p>
+            <p class="comp-mech">用户上传纯文本 <code>prompts.jsonl</code>（或连 CloudWatch 历史调用日志）并在受限配对表中指定师生模型（如 <code>Nova Premier → Micro/Lite</code>、<code>Llama 70B → 1B/3B</code>），后台单次扩增合成回答并跑完 SFT 微调（官方公布<strong>提速最高 5 倍、降本最高 75%</strong>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-21">21</a>]</sup>。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
@@ -1321,12 +1321,37 @@
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>仅限受限模型对的<strong>单步纯文本蒸馏</strong>，不支持视觉小模型与前后处理代码生成，且蒸馏权重锁死在 AWS 云端无法导出 Docker 容器。</p>
+                <p>仅限同生态生成式语言模型配对的<strong>单步训练流水线，不支持紧凑视觉小模型（ResNet/ViT/YOLO）蒸馏</strong>；不写业务/Harness 代码、无错题自迭代，且<strong>权重锁死在 AWS 云端无法导出</strong>。</p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">仅适用于纯文本问答或函数调用降本，无法覆盖视频与边缘视觉场景。</div>
+              <div class="details-body">仅适用于云端生成式问答或函数调用降本，无法蒸馏端侧毫秒级视觉小模型或导出离线容器。</div>
+            </details>
+          </article>
+
+          <article class="comp-card" data-cat="cloud" id="comp-google-vertex">
+            <div class="comp-top">
+              <div>
+                <span class="cat-badge cat-cloud">公有云同侪标杆 · Google Cloud (2026.11 更新)</span>
+                <h3 class="comp-title">6. Google Cloud Vertex AI Distillation (+ Prompt Optimizer)</h3>
+                <div class="comp-org">Google Cloud · 开源小语言模型蒸馏 API / Gemini Distillation Service</div>
+              </div>
+            </div>
+            <p class="comp-mech">通过 <code>google-genai</code> SDK 提交纯文本 <code>prompts.jsonl</code>，后台调用 Teacher 生成推理回答并微调轻量开源小语言模型（如 <code>Gemma 3 1B/4B</code>、<code>Qwen 3 4B/8B</code>）或闭源 Gemini 小模型；开源模型训完可将 <code>.safetensors</code> 裸权重输出至客户 GCS 存储桶供下载自部署（另配独立改写静态提示词的 <code>Prompt Optimizer</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。</p>
+            <div class="comp-grid">
+              <div class="split-box split-good">
+                <div class="split-label">✓ 验证了什么</div>
+                <p>进一步印证云巨头均在押注“大模型向 1B–8B 轻量小模型迁移降本”，且 Google 允许导出开源 SLM 裸权重证明了私有化自托管是真实企业诉求。</p>
+              </div>
+              <div class="split-box split-gap">
+                <div class="split-label">⚠ 局限与我们的机会</div>
+                <p>官方文档明确限制<strong>蒸馏模式仅支持纯文本（不支持多模态图片，更不支持紧凑视觉小模型蒸馏），且验证集必须人工提前标好真值</strong>；本质仍是单次 SDK 训练接口，无脏数据去噪、无错题归因迭代，也不生成业务 Harness 或自包含 Docker 容器。</p>
+              </div>
+            </div>
+            <details class="comp-details">
+              <summary>查看「视频苹果质检」推演</summary>
+              <div class="details-body">蒸馏接口拒收图像与视频，无法训练紧凑视觉分类/分割模型，也无法自动编写视频抽帧追踪与容器服务代码。</div>
             </details>
           </article>
 
@@ -1334,7 +1359,7 @@
             <div class="comp-top">
               <div>
                 <span class="cat-badge cat-harness">开源算法底座标杆</span>
-                <h3 class="comp-title">6. Stanford DSPy (GEPA + BootstrapFinetune) &amp; AlphaEvolve / AFlow</h3>
+                <h3 class="comp-title">7. Stanford DSPy (GEPA + BootstrapFinetune) &amp; AlphaEvolve / AFlow</h3>
                 <div class="comp-org">Stanford NLP / Google DeepMind / 开源社区</div>
               </div>
             </div>
@@ -1359,7 +1384,7 @@
         <h3 class="sub-sec-heading" id="sec-matrix" style="margin-top:28px;">表 3-1：内外部核心方案能力对比总表</h3>
         <div class="matrix-toolbar">
           <div class="tabs-row" id="matrixFilters">
-            <button class="mfilter-btn active" data-mgroup="all" type="button">全部对标 (8)</button>
+            <button class="mfilter-btn active" data-mgroup="all" type="button">全部对标 (9)</button>
             <button class="mfilter-btn" data-mgroup="foundry" type="button">我们 vs 微软内部</button>
             <button class="mfilter-btn" data-mgroup="cloud" type="button">数据/云巨头</button>
             <button class="mfilter-btn" data-mgroup="distill" type="button">小模型蒸馏打包</button>
@@ -1367,65 +1392,70 @@
             <button class="mfilter-btn" data-mgroup="harness" type="button">开源框架</button>
           </div>
           <div class="legend-row">
-            <span class="cell-full">● 原生支持</span>
-            <span class="cell-partial">◐ 受限 / 半自动</span>
-            <span class="cell-none">○ 不支持</span>
+            <span class="cell-full">● 原生完整支持</span>
+            <span class="cell-partial">◐ 受限 / 带平台锁</span>
+            <span class="cell-none">○ 不支持（或仅给裸权重/代码包）</span>
           </div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" id="competitor-matrix-wrap">
           <table>
             <thead>
               <tr>
-                <th>方案名称</th>
-                <th>理解需求定方案</th>
-                <th>无标数据自动打标去噪</th>
-                <th>蒸馏轻量小模型</th>
-                <th>错题归因自迭代</th>
-                <th>合成前后处理/串联代码</th>
-                <th>导出零锁定 Docker 容器</th>
-                <th>一句话边界总结</th>
+                <th style="min-width:170px;">方案名称</th>
+                <th style="min-width:78px;">理解需求<br>定方案</th>
+                <th style="min-width:86px;">无标数据<br>打标去噪</th>
+                <th style="min-width:92px;">蒸馏小模型<br>(含视觉)</th>
+                <th style="min-width:78px;">错题归因<br>自迭代</th>
+                <th style="min-width:92px;">合成前后处理<br>/串联代码</th>
+                <th style="min-width:96px;">交付零锁定<br>Docker 容器</th>
+                <th style="min-width:230px;">一句话边界与交付形态总结</th>
               </tr>
             </thead>
             <tbody id="matrixBody">
               <tr class="matrix-row matrix-row-target" data-mgroup="target">
                 <td class="prod-cell">★ 我们的产品 (V1→V2)</td>
                 <td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td>
-                <td class="note-cell">V1 单小模型蒸馏 → V2 多模型代码串联，直接交付自包含 Docker 包</td>
+                <td class="note-cell">支持视觉小模型与 SLM 自治蒸馏迭代，连业务 Harness 直接打成零锁定自包含 Docker</td>
               </tr>
               <tr class="matrix-row matrix-row-foundry" data-mgroup="foundry">
                 <td class="prod-cell">微软内部：Foundry + AutoML</td>
-                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td>
-                <td class="note-cell">与我们做的不是同一件事：局部服务可重用，但多处不适配小模型蒸馏与代码串联</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">Foundry 锁云端不可导出；AutoML 仅给裸 <code>.onnx</code>（旧版 Custom Vision 容器定于 2028 退役）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="cloud">
                 <td class="prod-cell">1. Databricks Agent Bricks</td>
-                <td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td>
-                <td class="note-cell">文本域自动建评测+微调降本 10x，但仅限预设文本模板且锁死自家数仓</td>
+                <td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">文本域自动建评测+微调降本 10x，但仅限预设文本模板且锁死自家数仓（无导出）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="distill">
                 <td class="prod-cell">2. Distil Labs</td>
-                <td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-full">●</td>
-                <td class="note-cell">30 分钟蒸馏并导出单点小模型权重，但不收视频、不写前后处理与多模型代码</td>
+                <td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">仅导出 <code>model.tar</code> (LoRA) 或 GGUF 裸权重（无 Docker 容器，需客户自配 vLLM/Ollama）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="vision">
                 <td class="prod-cell">3. Roboflow Agent + Workflows</td>
-                <td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td>
-                <td class="note-cell">视觉流水线与边缘容器成熟，但受限固定视觉算子块，无通用 SLM 蒸馏与复核</td>
+                <td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td>
+                <td class="note-cell">唯一给推理 Docker 的竞品，但容器绑定自家运行时且需 API Key / 企业离线租约（非零锁定）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="distill">
                 <td class="prod-cell">4. Plexe AI</td>
-                <td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td>
-                <td class="note-cell">一句意图打包预测器体验好，但仅支持已标注表格数据，无多模态大模型蒸馏</td>
+                <td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">仅面向已标表格数据，交付 <code>model.tar.gz</code> Python 包（不直接交付 Docker 容器）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="cloud">
                 <td class="prod-cell">5. AWS Bedrock Distillation</td>
-                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
-                <td class="note-cell">纯文本单步托管蒸馏降本 75%，无多模态与代码合成，权重锁死云端</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">单步托管语言模型蒸馏（无紧凑视觉模型），无代码合成，权重锁死 AWS 云端</td>
+              </tr>
+              <tr class="matrix-row" data-mgroup="cloud">
+                <td class="prod-cell">6. Google Vertex AI Distillation</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">单步纯文本蒸馏（无视觉小模型），仅将 <code>.safetensors</code> 裸权重导出至 GCS（无 Docker）</td>
               </tr>
               <tr class="matrix-row" data-mgroup="harness">
-                <td class="prod-cell">6. DSPy / AlphaEvolve / AFlow</td>
-                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td>
-                <td class="note-cell">算法层证明轨迹蒸馏与代码搜索有效，但需算法工程师手写管线与评测集</td>
+                <td class="prod-cell">7. DSPy / AlphaEvolve / AFlow</td>
+                <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-full">●</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td>
+                <td class="note-cell">算法层证明轨迹蒸馏与代码搜索有效，但仅产出代码/参数，需人工封装服务与容器</td>
               </tr>
             </tbody>
           </table>
@@ -2086,8 +2116,9 @@ async def predict_apples(video_or_image: UploadFile):
           <li id="ref-18"><span class="ref-idx">[18]</span> <a href="https://www.distillabs.ai/blog/train-and-deploy-a-small-model-in-30-minutes/" target="_blank" rel="noopener noreferrer">Distil Labs Docs &amp; Benchmarks — Task-Specific Small Model Distillation</a></li>
           <li id="ref-19"><span class="ref-idx">[19]</span> <a href="https://docs.roboflow.com/agents/roboflow-agent" target="_blank" rel="noopener noreferrer">Roboflow Docs &amp; TOMRA — Roboflow Agent, Workflow Evals, Offline Containers &amp; Optical Grading</a></li>
           <li id="ref-20"><span class="ref-idx">[20]</span> <a href="https://github.com/plexe-ai/plexe" target="_blank" rel="noopener noreferrer">GitHub — plexe-ai/plexe: Natural-Language Intent to Self-Contained ML Package</a></li>
-          <li id="ref-21"><span class="ref-idx">[21]</span> <a href="https://aws.amazon.com/bedrock/model-distillation/" target="_blank" rel="noopener noreferrer">AWS Official — Amazon Bedrock Model Distillation &amp; AgentCore Trajectory Customization</a></li>
+          <li id="ref-21"><span class="ref-idx">[21]</span> <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html" target="_blank" rel="noopener noreferrer">AWS Official Docs — Amazon Bedrock Model Distillation &amp; Supported Teacher-Student Models</a></li>
           <li id="ref-22"><span class="ref-idx">[22]</span> <a href="https://github.com/stanfordnlp/dspy" target="_blank" rel="noopener noreferrer">GitHub — stanfordnlp/dspy (GEPA, BootstrapFinetune), AlphaEvolve &amp; FoundationAgents/AFlow</a></li>
+          <li id="ref-23"><span class="ref-idx">[23]</span> <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning" target="_blank" rel="noopener noreferrer">Google Cloud Docs — Open Model Distillation Tuning, Gemini Distillation Service &amp; Vertex Prompt Optimizer</a></li>
         </ol>
       </section>
 
