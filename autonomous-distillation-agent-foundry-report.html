@@ -1634,72 +1634,69 @@
           </svg>
         </figure>
 
-        <div class="term-axis-grid" id="core-difficulties-grid" style="margin-bottom:24px;">
-          <div class="term-axis-card term-axis-weight">
-            <div class="term-axis-tag">难点 1 · 数据集构建（打标去噪与防泄漏切分）</div>
-            <h3 class="term-axis-title">避免“脏标签训歪”与“测试集虚高”</h3>
-            <p class="term-axis-desc">大模型初标不可避免带有幻觉与边界噪声，需引入低温裁判筛除脏样本；且切分训练/测试集时必须按视频批次或追踪实体物理隔离，防止相邻帧混入测试集造成虚假高分。</p>
+        <h3 class="sub-sec-heading" id="core-values-heading" style="margin-top:20px;">我们的四个核心价值（Our Core Values）</h3>
+        <div class="moat-grid" id="core-values-grid" style="margin-bottom:26px;">
+          <div class="moat-card" style="border-top:3px solid var(--accent);">
+            <div class="moat-num" style="color:var(--accent);">Value 1 · 面向业务需求的数据集设计与构建</div>
+            <h3 class="moat-title">自动设计业务标签体系、训练数据分布与防泄漏切分</h3>
+            <p class="moat-desc">根据用户的自然语言需求从零构建高质量训练数据集——例如用户要“检查水果质量”，Agent 会自动设计水果质量分级标签与缺陷维度、规划训练数据中正负例与边界难例的数据集分布，并通过大模型打标、低温裁判去噪与防泄漏切分产出干净数据。</p>
           </div>
-          <div class="term-axis-card term-axis-loop">
-            <div class="term-axis-tag">难点 2 · 模型选型、拆分粒度与交互拓扑设计</div>
-            <h3 class="term-axis-title">选什么模型训、拆几个小模型、模型间怎么交互？</h3>
-            <p class="term-axis-desc">生成代码本身并不难，真正难的是在效果与 Cost 约束下做系统架构决策：① <strong>用什么模型来蒸馏</strong>（选哪款 Teacher，Student 基座用传统视觉小模型、Small VLM 还是 SLM）；② <strong>拆成几个专有小模型</strong>（单模型全包，还是按职责拆成检测、追踪、分类等多个小模型）；③ <strong>各个模型之间怎么交互</strong>（串行裁剪传递、并行投票，还是按置信度阈值快慢分流）。</p>
+
+          <div class="moat-card" style="border-top:3px solid var(--emerald);">
+            <div class="moat-num" style="color:var(--emerald);">Value 2 · 模型选型、拆分粒度与交互拓扑决策</div>
+            <h3 class="moat-title">根据需求决定选什么模型训、拆几个小模型、模型间怎么交互</h3>
+            <p class="moat-desc">在效果、延迟与 Cost 约束下替用户完成架构师级决策：① <strong>选什么模型来蒸馏</strong>（Teacher 与轻量 Student 基座选型）；② <strong>拆出几个专有小模型</strong>（单模型覆盖，还是按职责拆成检测、追踪、分类等多个小模型）；③ <strong>各个模型之间如何交互协同</strong>（串行裁剪传递、并行投票或置信度分流）。</p>
           </div>
-          <div class="term-axis-card term-axis-harness">
-            <div class="term-axis-tag">难点 3 · 基于测试结果的自迭代与调整方案决策</div>
-            <h3 class="term-axis-title">看懂测试集错在哪，选对下一步调整方向</h3>
-            <p class="term-axis-desc">首轮蒸馏往往难以一次达标，真正难的是<strong>根据测试集的评测结果与错题分布，自主决策下一步该改什么</strong>——是回去重洗脏数据与补采边界样本？调超参换更大基座？还是改写前后处理、把单模型拆成多模型交互？选对调整方案才能让多轮自迭代稳步收敛而非盲目试错。</p>
+
+          <div class="moat-card" style="border-top:3px solid var(--amber);">
+            <div class="moat-num" style="color:var(--amber);">Value 3 · 定制化评测方法与多维性能指标制定</div>
+            <h3 class="moat-title">把模糊业务诉求转化为可量化的评测方案与验收门槛</h3>
+            <p class="moat-desc">不同场景关注点截然不同（例如水果分拣中“烂果漏检为优等果”的代价远高于普通等级偏差）。Agent 根据用户需求自动制定专属评测方法、业务精度指标（如关键缺陷召回率、分级 F1）以及推理延迟、吞吐量与单位成本指标，在独立测试集上客观验分。</p>
+          </div>
+
+          <div class="moat-card" style="border-top:3px solid var(--violet);">
+            <div class="moat-num" style="color:var(--violet);">Value 4 · 基于评测结果的自主诊断与闭环迭代</div>
+            <h3 class="moat-title">看懂评测差距在哪，自主选择调整方案持续收敛</h3>
+            <p class="moat-desc">首轮训练很难一次完美达标。Agent 的核心价值在于能结合评测结果与错题分布，自主判断瓶颈并决定下一步调整方案——是调整数据分布与补洗边界标签、换基座调超参，还是调整前后处理与模型交互方式，自动推进多轮实验直至收敛。</p>
           </div>
         </div>
 
-        <h3 class="sub-sec-heading">4.3 逐项审视五步闭环：内部已有服务能不能直接拿来用？</h3>
-        <p style="margin:0 0 12px;color:var(--text-secondary);font-size:14px;">逐一对照图 1 的五个步骤可以得出一个非常明确的结论：<strong>没有任何一步能直接把内部现成功能当成开箱即用的模块顶上去</strong>——第 ①、⑤ 步内部完全空白；第 ②、③、④ 步即使在极窄子场景下能借调个别底层 API，主力也必须靠 Agent 自主编写工具才能跑通：</p>
+        <h3 class="sub-sec-heading">4.3 与内部现有服务的关系：工具（Tools） vs. 自治智能体（Autonomous Agent）</h3>
+        <div class="callout-box" style="margin-bottom:16px;border-left-color:var(--emerald);background:var(--emerald-soft);">
+          <strong>核心定位澄清：就算把现有底层工具的功能缺口全部补齐，依然替代不了这个项目</strong>
+          Foundry 与 Azure ML 现有的微调、数据合成、内容提取与评测服务，本质上都只是<strong>被动等待指令的单步底层工具（Tools）</strong>——它们不会自己理解业务目标，也不知道该设计什么样的标签分布、拆几个小模型、定什么评测标准或根据失败结果改方案。<br>
+          而我们要构建的是上层的 <strong>Autonomous Agent（相当于一位自主做实验决策的 AI 算法工程师）</strong>：<strong>内部现有服务只是这位 Agent 手边可以按需调用的工具箱；目前内部完全没有任何系统能利用这些工具（并在工具不够用时自己写代码补位），围绕用户的一句业务需求把“建集 → 选型蒸馏 → 定制评测 → 诊断迭代”自动跑通闭环。</strong>底层工具越完善，我们的 Agent 调用起来越顺手，两者是典型的<strong>「决策大脑 vs. 被调工具」</strong>互补关系。
+        </div>
+
         <div class="table-wrap" id="table-internal-relation">
           <table>
             <thead>
               <tr>
-                <th style="min-width:135px;">闭环步骤（图 1）</th>
-                <th style="min-width:140px;">内部名字相近的功能</th>
-                <th style="min-width:122px;">能否直接用？</th>
-                <th>⚠ 具体局限（为什么不能直接拿来用）</th>
-                <th style="min-width:215px;">🛠️ 我们的实际方案</th>
+                <th style="min-width:165px;">我们的核心价值维度</th>
+                <th style="min-width:185px;">🔧 Agent 可按需利用的内部工具</th>
+                <th>🤖 为什么必须有上层 Autonomous Agent（单靠底层工具做不到的事）</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>① 需求拆解规划</strong></td>
-                <td><span style="color:var(--text-muted);">无对应功能服务</span></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（完全空白）</span></td>
-                <td>内部没有任何服务能把一句模糊业务需求自动转化为打标规则、小模型选型、超参方案与单/多模型拓扑。</td>
-                <td>由 Agent 自主完成任务拆解、技术路线规划与拓扑设计。</td>
+                <td><strong>Value 1 · 需求驱动的数据集构建</strong></td>
+                <td>Foundry 旗舰大模型 API、<code>Content Understanding</code>、<code>Data Gen</code></td>
+                <td>底层工具只能按给定 Schema 执行提取或从文档生题；<strong>只有 Agent 能根据业务目标设计标签体系（如水果分级标准）、规划训练数据类别分布、洗除脏伪标签并做好防泄漏切分</strong>。</td>
               </tr>
               <tr>
-                <td><strong>② 数据集构建</strong><br><span style="font-size:12px;color:var(--text-muted);">（打标签 + 训练/测试集切分）</span></td>
-                <td><code>Foundry Data Gen</code><br><code>Content Understanding</code></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅窄场景可局部借调底层 API）</span></td>
-                <td>• <strong>Data Gen</strong>：只能从文本文档凭空生问答，<strong>根本不能给客户手里的真实无标数据打标</strong>；<br>• <strong>Content Understanding</strong>：需手配 Schema、<strong>无检测框/分割掩码</strong>、视频强压 <code>1FPS / 512²</code>，且<strong>完全不做脏标签清洗和训练/测试集防泄漏切分</strong>。</td>
-                <td>主力由 Agent <strong>自写视频抽帧裁剪、框/分割打标、低温裁判去噪与防泄漏切分工具</strong>（仅简单文档/单图提取可按需借调底层接口）。</td>
+                <td><strong>Value 2 · 模型选型、拆分与交互设计</strong></td>
+                <td><code>Azure ML</code> 训练算力 / <code>AutoML</code>、Foundry 微调服务、开源轻量模型库</td>
+                <td>训练服务只负责在指定模型和现成数据上跑一次训练任务；<strong>只有 Agent 能权衡精度与 Cost，自主决定选什么基座蒸馏、拆成几个小模型以及模型之间如何交互串联</strong>。</td>
               </tr>
               <tr>
-                <td><strong>③ 蒸馏训练构建</strong></td>
-                <td><code>Foundry 微调 / 编程训练</code><br><code>Azure ML AutoML</code><br><code>Agent Optimizer</code></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（Foundry 锁权重不可导出；AutoML 限窄模板）</span></td>
-                <td>• <strong>Foundry 微调/编程训练</strong>：主攻 20B–120B 大模型，不支持视觉小模型、Small VLM 与极轻 SLM，且<strong>微调权重锁死云端禁止导出</strong>；<br>• <strong>AutoML</strong>：黑盒老模板，<strong>不支持现代开源 Small VLM / SLM 蒸馏与软标签蒸馏损失</strong>；<br>• <strong>Agent Optimizer</strong>：<strong>只改静态 Prompt 文本</strong>，不会写前后处理或串联 Python 代码。</td>
-                <td>主力由 Agent <strong>自写开源轻量小模型蒸馏训练脚本、自动调参逻辑、前后处理与串联 Harness 及 Docker 打包器</strong>。</td>
+                <td><strong>Value 3 · 制定评测方法与性能指标</strong></td>
+                <td><code>Foundry Evaluators</code>、离线容器压测沙箱</td>
+                <td>内置评分器只提供固定通用指标；<strong>只有 Agent 能把用户的业务容忍度转化为场景专属的评测协议（如严控烂果漏检率 + P95 延迟预算 + 单次成本核算）</strong>。</td>
               </tr>
               <tr>
-                <td><strong>④ 测试集评测</strong></td>
-                <td><code>Foundry Evaluators</code></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（仅限纯文本对话指标）</span></td>
-                <td>仅面向云端大模型对话/RAG 文本打分（如相关性、流畅度），<strong>测不了视觉检测/分类指标、多模型精确率、本地容器毫秒级延迟与单次推理成本</strong>。</td>
-                <td>主力由 Agent <strong>自写面向具体业务指标、端到端延迟与推理成本的离线沙箱评测脚本</strong>（仅纯文本问答可参考内置评分器）。</td>
-              </tr>
-              <tr>
-                <td><strong>⑤ 错题诊断迭代</strong></td>
-                <td><span style="color:var(--text-muted);">无对应功能服务</span></td>
-                <td><strong style="color:var(--rose);">✗ 不能直接用</strong><br><span style="font-size:11.5px;color:var(--text-muted);">（完全空白）</span></td>
-                <td>内部所有模块均为“单向跑一次即停”，既不会分析测试集错题根因，更无法跨环节自动回退重洗数据、换模型或改代码。</td>
-                <td>完全自建<strong>错题根因归因与多轮迭代调度引擎</strong>，自动闭环推进直至达标。</td>
+                <td><strong>Value 4 · 根据评测结果自主迭代</strong></td>
+                <td>上述数据、训练与代码工具的组合重调</td>
+                <td>所有底层工具都是“单次执行即停”；<strong>只有 Autonomous Agent 能读懂评测短板与错题根因，自主决定回退改数据分布、换模型超参还是改交互代码，完成多轮闭环进化</strong>。</td>
               </tr>
             </tbody>
           </table>
