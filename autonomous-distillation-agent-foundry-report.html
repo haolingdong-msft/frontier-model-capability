@@ -1057,10 +1057,15 @@
         <div class="thesis-box" style="margin-top:20px;margin-bottom:20px;">
           <h3>核心立项结论（分清「终局 Product Vision」与「第一步 PoC」）</h3>
           <p>
-            <strong>1. 外部已验证商业刚需，我们 Foundry 内部恰有这一层空白：</strong>外部 <strong>Databricks Agent Bricks</strong>（自动建评测+微调降本最高 10 倍）、<strong>Distil Labs</strong> 与同侪云厂商（AWS Bedrock、Google Vertex AI）已充分验证企业愿为“大模型蒸馏小模型降本”买单；而我们 Foundry 与 Azure ML 现有模块多聚焦于“云端大模型托管微调或单步工具”，缺少从业务需求出发自动完成打标去噪、蒸馏训练与错题自迭代的构建态 Agent。<br>
+            <strong>1. Google 已有托管 Teacher → Student 蒸馏，这是需要正面对标的竞争能力：</strong>Google Cloud 官方已提供“仅交问题 → Teacher 生成答案 → Student 训练”的托管作业，并支持开放模型权重导出后在其他环境部署；不是只有普通 SFT，也不是 Google AI Studio 的一键按钮。Databricks Agent Bricks、Distil Labs 与 AWS 也有相关产品。<strong>这些能力证明同类路线已有产品供给，但不等于已证明我们的客户付费意愿或效果收益。</strong>我们的差异化应落在从业务需求出发的四步自治闭环，而不是重复包装一次微调接口。<br>
             <strong>2. 终局产品愿景（Product Vision，见第 1、4 章）：</strong>打造一个内置<strong>四步 Autonomous Development Loop</strong> 的自治任务蒸馏 Agent——围绕用户的一句业务场景需求与原始无标数据，自动完成<strong>① 数据集设计与构建 → ② 模型选型、蒸馏与交互构建 → ③ 定制评测方法与指标验分 → ④ 基于评测结果自主迭代</strong>（既可按需利用内部工具，也可自主写代码补位），产出单个专有小模型或多模型协同 Harness。<br>
             <strong>3. 第一步 PoC 范围（独立见第 5、6 章）：</strong>首期 PoC 先收敛聚焦在<strong>视觉业务场景下的「单模型自动蒸馏」</strong>，重点实测权衡两条路线——<strong>Option 1（交付单个传统视觉小模型）</strong>优势是纯 CPU 可跑、成本极致压缩，但解决不了需“检测+追踪+分类”多模型配合的实时视频流（Video Live）；<strong>Option 2（交付单个开源 Small VLM）</strong>优势是有望靠一个模型直接 Cover，代价是需要 GPU 算力、运行成本相对更贵。
           </p>
+        </div>
+
+        <div class="callout-box callout-emerald" style="margin-bottom:20px;">
+          <strong>2026-12-23 核实重点：Google 已经做了托管蒸馏，不能因 Foundry 旧 Distill 退役就否定这一方向。</strong>
+          当前 Google Cloud 文档明确支持指定 <code>GLM 5.2 MaaS</code> 为 Teacher、<code>Qwen 3 / Gemma 3</code> 为 Student，通过 SDK 提交 <code>method="DISTILLATION"</code>，平台生成监督答案并训练，产出带标数据与 <code>.safetensors</code> 权重 <sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。<strong>这条蒸馏路径目前仅支持文本，不等于苹果图像/视频自动蒸馏已被覆盖。</strong>Google AI Studio 当前没有可用的微调模型 <sup class="cite-bracket">[<a class="cite-link" href="#ref-24">24</a>]</sup>；具体项目可用性、模型许可与配额仍需确认，本文未实际提交 Google 训练作业。<a href="#sec-google-distill-comparison">查看与 Foundry 旧 Distill 的逐项对比 ↓</a>
         </div>
 
         <div class="kpi-grid">
@@ -1176,7 +1181,7 @@
 
         <div class="callout-box callout-amber" style="margin-bottom:14px;">
           <strong>常见疑问澄清：旧版 Foundry 里的「一键 Distill（Stored Completions）」在 2026.10 下线，是不是说明蒸馏没价值？</strong>
-          恰恰相反。它下线的原因有两个：① <strong>底层日志架构升级</strong>——旧功能绑死在老版 <code>Chat Completions</code> 的 30 天服务端缓存上，官方已将其迁移至客户自有的 <code>Responses API + Agent Traces</code> <sup class="cite-bracket">[<a class="cite-link" href="#ref-1">1</a>]</sup>，并在 2026 年新推了 <code>Programmed Training KL 蒸馏</code> 与 Build 2026 <code>AgentTracesDistillation</code> 示例 <sup class="cite-bracket">[<a class="cite-link" href="#ref-11">11</a>, <a class="cite-link" href="#ref-15">15</a>]</sup>；② <strong>“脏日志盲训按钮”本身效果差</strong>——旧模式逼用户先花高价把大模型跑上线攒够日志，再把充满幻觉的原始日志不经去噪直接微调一次，既无法冷启动也保不住精度。旧按钮退场，恰恰说明<strong>蒸馏不能靠简单的日志转存，必须靠带去噪、验分与错题归因的自迭代闭环</strong>。
+          <strong>不能这样推断，也不能把退役反过来当作本项目必然成功的证据。</strong>官方确认 Stored Completions UI/API 于 <strong>2026-10-15</strong> 退役，推荐新工作流改用 Responses API 或 Agent Traces，但<strong>未披露实际决策原因，既有 Stored Completions 也不能直接导出或迁移</strong> <sup class="cite-bracket">[<a class="cite-link" href="#ref-1">1</a>]</sup>。此前将“日志架构升级”或“脏日志盲训效果差”写成退役原因，证据不足，现撤回。当前 Foundry 训练总览仍支持 Teacher 生成数据做 SFT 蒸馏 <sup class="cite-bracket">[<a class="cite-link" href="#ref-2">2</a>]</sup>，Google Cloud 也已有托管蒸馏 <sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。是否值得立项，仍应以业务效果、全流程成本、人工介入量和许可边界验证。
         </div>
 
         <div class="msr-box" id="msr-marla-box" style="margin-top:0;">
@@ -1188,7 +1193,7 @@
       <!-- 3. External Competitors -->
       <section class="section-card" id="sec-competitors">
         <h2 class="sec-heading">3. 外部核心竞品对标：7 款高相关度代表产品</h2>
-        <p class="sec-intro">对照我们的 Product Vision 审视外部最接近的 7 款代表产品（含同侪云厂商与数据巨头）可以得出两点结论：<strong>第一，即便只蒸馏单个专有小模型，外部商业公司（Databricks、Distil Labs、AWS、Google Cloud）已充分验证了企业付费意愿；第二，云厂商托管蒸馏全部局限于纯文本单步训练接口（不支持视觉小模型蒸馏或代码级 Harness 生成），而视觉平台 Roboflow 又停留在人工步步点确认与固定积木块，尚无打通多模态自治闭环的产品。</strong></p>
+        <p class="sec-intro">对照 7 款代表产品，需要先承认：<strong>Google Cloud 已把 Teacher 造数与 Student 训练集成为托管蒸馏作业，并支持开放模型导出；不能把“可训练小模型”本身当成我们的独占能力。</strong>当前核实的 Google 蒸馏路径仅支持文本，但这不代表 Google 的所有训练产品都不支持图像。我们的待验证机会是：把需求驱动的数据设计、模型与交互选择、业务评测和结果驱动迭代整合为可验收的自治闭环，而非仅补一个 Distill 按钮。</p>
 
         <div class="controls-bar">
           <div class="tabs-row" id="compTabs">
@@ -1333,26 +1338,41 @@
           <article class="comp-card" data-cat="cloud" id="comp-google-vertex">
             <div class="comp-top">
               <div>
-                <span class="cat-badge cat-cloud">同侪云巨头标杆 · Google Cloud (2026.11 更新)</span>
-                <h3 class="comp-title">6. Google Cloud Vertex AI Distillation (+ Prompt Optimizer)</h3>
-                <div class="comp-org">Google Cloud · 开源小语言模型蒸馏 API / Gemini Distillation Service</div>
+                <span class="cat-badge cat-cloud">重点竞争事实 · Google 已有托管蒸馏 · 2026-12-23 核实</span>
+                <h3 class="comp-title">6. Google Cloud：托管 Teacher → Student 蒸馏</h3>
+                <div class="comp-org">Google Cloud 托管开放模型训练 · 非 Google AI Studio 功能</div>
               </div>
             </div>
-            <p class="comp-mech">通过 <code>google-genai</code> SDK 提交纯文本 <code>prompts.jsonl</code>，后台调用 Teacher 生成推理回答并微调轻量开源小语言模型（如 <code>Gemma 3 1B/4B</code>、<code>Qwen 3 4B/8B</code>）或闭源 Gemini 小模型；开源模型训完可将 <code>.safetensors</code> 裸权重输出至客户 GCS 存储桶供下载或一键部署至官方预置推理端点（另配独立改写静态提示词的 <code>Prompt Optimizer</code>）<sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。</p>
+            <p class="comp-mech"><strong>已经提供，不是仅有概念或需要用户手工串起两段脚本：</strong>通过 <code>google-genai</code> SDK 指定 <code>method="DISTILLATION"</code>、Teacher 与 Student，训练集可只含问题，平台完成 Teacher 生成答案与 Student 训练。当前文档列出的 Teacher 为 <code>GLM 5.2 MaaS</code>，Student 为 <code>Qwen 3（4B/8B/14B/32B）</code>、<code>Gemma 3（1B/4B/12B/27B）</code>。生成的 <code>distillation_labelled_dataset.jsonl</code> 和训练检查点 <code>.safetensors</code> 保存在客户 GCS；官方明确支持导出后在其他环境部署 <sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。<strong>入口是 Google Cloud 的 SDK 托管训练，不是 AI Studio 的 Teacher/Student 选择页面</strong>；AI Studio 当前无支持微调的可用模型 <sup class="cite-bracket">[<a class="cite-link" href="#ref-24">24</a>]</sup>。本节不把历史闭源 Gemini 蒸馏预览与当前开放模型支持范围混为一谈。</p>
             <div class="comp-grid">
               <div class="split-box split-good">
                 <div class="split-label">✓ 验证了什么</div>
-                <p>印证同侪云巨头均在押注“大模型向 1B–8B 轻量小模型蒸馏”，且 Google 同时提供“官方预置端点托管 + GCS 裸权重导出”双轨模式值得我们 Foundry 借鉴。</p>
+                <p><strong>Google 已把“Teacher 造数 + Student 训练 + 权重交付”做成托管能力</strong>，并明确支持云端部署或导出权重。这是应正面对标的产品供给，说明不能因 Foundry 旧入口退役就否定同类方向；但不证明我们的方案已经有效、客户愿意付费，或 Google 的模型许可自动适用于 Microsoft。</p>
               </div>
               <div class="split-box split-gap">
                 <div class="split-label">⚠ 局限与我们的机会</div>
-                <p>官方文档明确限制<strong>蒸馏模式仅支持纯文本（不支持多模态图片与视觉小模型蒸馏），且验证集必须人工提前标好真值</strong>；本质仍是单次 SDK 训练接口，无脏数据去噪、无错题归因迭代，也不生成业务 Harness 或自包含 Docker 容器。</p>
+                <p><strong>该蒸馏路径仅支持文本；若提供验证集，须包含问题和真值答案</strong>，不要求训练集预先有答案，也不能将“有真值”一概等同于必须人工手标。文档未提供从原始苹果图像/视频自动设计标签分布、选择多模型拓扑、制定业务验收并跨实验迭代的完整流程，也未提供业务 Harness/Docker 自动打包。<strong>能导出权重不等于自动交付业务容器；文本蒸馏的限制也不等于 Google 不支持其他图像 SFT。</strong></p>
               </div>
             </div>
             <details class="comp-details">
               <summary>查看「视频苹果质检」推演</summary>
-              <div class="details-body">蒸馏接口拒收图像与视频，无法训练视觉模型，也无法自动编写视频抽帧追踪与容器服务代码。</div>
+              <div class="details-body">当前核实的托管蒸馏接口不能直接接苹果图像/视频。原始视频处理、质量分级标签与样本分布、视觉模型训练方案和业务验收仍需另行设计；不能仅凭该文本蒸馏接口推断 Google 全平台没有视觉训练能力。</div>
             </details>
+            <h4 class="sub-sec-heading" id="sec-google-distill-comparison">与 Foundry 原先「一键 Distill」是同一件事吗？</h4>
+            <p class="comp-mech"><strong>核心都是用 Teacher 输出监督训练 Student，但托管范围和交付形态不同。</strong>Google 这条开放模型路径把 Teacher 生成也纳入作业，不能简单等同于旧按钮换个名字。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>维度</th><th>Foundry 旧 Stored Completions → Distill</th><th>Google 当前托管开放模型蒸馏</th></tr></thead>
+                <tbody>
+                  <tr><td>起点</td><td>先调用 Teacher 并用 <code>store=true</code> 保存问答，再人工筛选记录</td><td>可只交问题 JSONL，不必先生成答案</td></tr>
+                  <tr><td>Teacher 如何确定</td><td>由被选记录的生成模型确定；Distill 向导选择要微调的 Student</td><td>SDK 显式指定 <code>base_teacher_model</code> 与 Student <code>base_model</code></td></tr>
+                  <tr><td>平台串起什么</td><td>记录转 JSONL → 普通 SFT 微调向导；不是点击后自动完成全部研发</td><td>同一托管作业内完成 Teacher 生成答案 → Student 训练</td></tr>
+                  <tr><td>数据与模型出口</td><td>旧文档明确生成的训练文件不可直接下载；不提供开放权重交付流程</td><td>带标数据与 <code>.safetensors</code> 检查点存入 GCS，可导出模型到其他环境部署</td></tr>
+                  <tr><td>产品边界</td><td>已于 2026-10-15 随 Stored Completions 退役；真实决策原因未披露</td><td>当前文档支持的文本蒸馏路径；不是 AI Studio 入口，也不是完整业务自治 Agent</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="comp-mech">对比依据：Foundry 旧版操作文档 <sup class="cite-bracket">[<a class="cite-link" href="#ref-25">25</a>]</sup>、退役说明 <sup class="cite-bracket">[<a class="cite-link" href="#ref-1">1</a>]</sup> 与 Google 当前官方托管训练文档 <sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。Google 文档提供了能力和调用方式，但本文未验证某个具体项目的开通状态。</p>
           </article>
 
           <article class="comp-card" data-cat="harness">
@@ -1448,9 +1468,9 @@
                 <td class="note-cell">单步托管语言模型蒸馏（无视觉小模型），无代码合成，权重锁死 AWS 云端</td>
               </tr>
               <tr class="matrix-row" data-mgroup="cloud">
-                <td class="prod-cell">6. Google Vertex AI Distillation</td>
+                <td class="prod-cell">6. Google Cloud 托管蒸馏（已有）</td>
                 <td class="score-cell cell-none">○</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-partial">◐</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td><td class="score-cell cell-none">○</td>
-                <td class="note-cell">单步纯文本蒸馏（无视觉小模型），仅将 <code>.safetensors</code> 裸权重导出至 GCS（无业务 Docker）</td>
+                <td class="note-cell"><strong>已有 Teacher 造数 + Student 训练托管作业</strong>；GLM 5.2 → Qwen 3/Gemma 3，带标数据与权重可导出、模型可外部署；本路径仅文本，未提供业务 Docker 自动打包</td>
               </tr>
               <tr class="matrix-row" data-mgroup="harness">
                 <td class="prod-cell">7. DSPy / AlphaEvolve / AFlow</td>
@@ -1709,7 +1729,7 @@
       <!-- 5. Standalone First-Step PoC Section -->
       <section class="section-card" id="sec-poc">
         <h2 class="sec-heading">5. 第一步 PoC 设计：聚焦视觉单模型蒸馏与两个 Option 权衡</h2>
-        <p class="sec-intro">终局 Product Vision 覆盖多模态与多模型协同，但第一步 PoC 必须高度收敛——<strong>我们先聚焦同侪云厂商完全空白的「视觉业务场景」，且限制在自动蒸馏交付「单个模型」（采用路径 C 交付自包含 Docker + 白盒源码，零平台底座改造即可跑通四步闭环）</strong>。围绕这个单模型形态，目前有两个核心技术方案（Option）需要权衡：</p>
+        <p class="sec-intro">终局 Product Vision 覆盖多模态与多模型协同，但第一步 PoC 必须高度收敛——<strong>我们先聚焦当前核实的 Google 文本托管蒸馏路径尚未直接覆盖的「视觉业务场景」，且限制在自动蒸馏交付「单个模型」（采用路径 C 交付自包含 Docker + 白盒源码）</strong>。这不代表所有竞品的视觉能力都为空白，也不代表离线交付已获得模型许可；需先确认 Teacher 输出训练用途、Student 许可和分发条件。围绕这个单模型形态，目前有两个核心技术方案（Option）需要权衡：</p>
 
         <div class="moat-grid" style="margin-bottom:22px;">
           <div class="moat-card" style="border-top:3px solid var(--emerald);">
@@ -2146,11 +2166,13 @@ async def predict_apple(image: UploadFile):
           <li id="ref-20"><span class="ref-idx">[20]</span> <a href="https://github.com/plexe-ai/plexe" target="_blank" rel="noopener noreferrer">GitHub — plexe-ai/plexe: Natural-Language Intent to Self-Contained ML Package</a></li>
           <li id="ref-21"><span class="ref-idx">[21]</span> <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-distillation.html" target="_blank" rel="noopener noreferrer">AWS Official Docs — Amazon Bedrock Model Distillation &amp; Supported Teacher-Student Models</a></li>
           <li id="ref-22"><span class="ref-idx">[22]</span> <a href="https://github.com/stanfordnlp/dspy" target="_blank" rel="noopener noreferrer">GitHub — stanfordnlp/dspy (GEPA, BootstrapFinetune), AlphaEvolve &amp; FoundationAgents/AFlow</a></li>
-          <li id="ref-23"><span class="ref-idx">[23]</span> <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning" target="_blank" rel="noopener noreferrer">Google Cloud Docs — Open Model Distillation Tuning, Gemini Distillation Service &amp; Vertex Prompt Optimizer</a></li>
+          <li id="ref-23"><span class="ref-idx">[23]</span> <a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/open-model-tuning" target="_blank" rel="noopener noreferrer">Google Cloud Docs — Supervised and Distillation Fine-Tuning for Open Models（Teacher/Student、仅问题训练集、SDK 托管作业、权重导出与外部部署；2026-12-23 核实）</a></li>
+          <li id="ref-24"><span class="ref-idx">[24]</span> <a href="https://aistudio.google.com/docs/model-tuning" target="_blank" rel="noopener noreferrer">Google AI Studio Docs — Fine-Tuning with the Gemini API（当前 AI Studio 无可用微调模型；与 Google Cloud 区分）</a></li>
+          <li id="ref-25"><span class="ref-idx">[25]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/stored-completions#distillation" target="_blank" rel="noopener noreferrer">Microsoft Learn — Stored Completions &amp; Distillation（历史工作流：筛选记录、选择 Student、生成 JSONL、进入 SFT）</a></li>
         </ol>
       </section>
 
-      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent（Product Vision 与首期 PoC 设计报告 · 2026年12月10日）</footer>
+      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent（Product Vision 与首期 PoC 设计报告 · Google 托管蒸馏对标更新：2026年12月23日）</footer>
     </main>
   </div>
 
