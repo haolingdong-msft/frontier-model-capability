@@ -354,6 +354,14 @@
           <a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/open-model-tuning" target="_blank" rel="noopener noreferrer">官方 SDK</a>支持 <code>method="DISTILLATION"</code>，指定 Teacher 与 Student，由平台完成造数和训练，产出带标数据及 <code>.safetensors</code> 权重。<strong>这是 Google Cloud 能力，不是 AI Studio 的一键按钮；目前这条蒸馏路径仅支持文本。</strong>2026-12-23 按官方文档核实，未实际提交训练作业。<a href="#sec-google-distill-comparison">与 Foundry 旧 Distill 有什么不同？↓</a>
         </div>
 
+        <div class="thesis-box" id="sec-plugin-first" style="margin:20px 0;scroll-margin-top:90px;">
+          <h3>为什么先用 Copilot plugin：最低成本验证业务闭环</h3>
+          <p><strong>1. 不先造算力平台：</strong>Foundry 已支持 GPT-4o / GPT-4.1 图片 SFT，但当前官方列表未覆盖本 PoC 的紧凑视觉模型／Small VLM 训练组合，需衔接 Azure ML 等 CPU/GPU 作业；这不等于自己重建 GPU 管理系统。</p>
+          <p><strong>2. 复用 coding 能力：</strong>复用 Copilot 的<strong>交互入口、Agent 执行循环、文件操作、Shell、skills 和工具扩展</strong>，生成、执行并修复预处理、训练与测试代码，交付开发者能审查和复现的项目。</p>
+          <p><strong>3. 优先跑通和效果：</strong>先在既有已授权环境验证业务收益、全流程成本与人工介入量，不先产品化多租户 Auth/RBAC、训练算力 CRUD、Quota &amp; Availability 和完整干预 UI；<strong>授权、最小权限、预算审批、暂停／取消与独立验收不能省略</strong>。</p>
+          <p><strong>演进建议：</strong>默认 plugin + Foundry SDK/API；有共享执行、无人值守或非开发者自助需求后，再按需增加 Hosted Agent / Portal。<strong>调用服务、托管 Agent、成为 Foundry 原生功能是不同决策，不预设必须迁入 Portal。</strong></p>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-metric">90% – 99%</div>
@@ -865,6 +873,8 @@
           <summary>📚 展开查看官方文档与研究参考来源（含 Google 与旧 Distill 对比依据）</summary>
           <ol class="ref-list">
             <li><a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Foundry Managed vs. Programmed Training &amp; Vision Fine-Tuning Constraints</a></li>
+            <li><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/fine-tuning-vision" target="_blank" rel="noopener noreferrer">Microsoft Learn — Vision Fine-Tuning（GPT-4o / GPT-4.1 图片 SFT 支持范围；2026-12-24 核实）</a></li>
+            <li><a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview" target="_blank" rel="noopener noreferrer">GitHub Docs — Copilot CLI 宿主与 plugins、skills、hooks、custom agents、MCP 扩展（2026-12-24 核实）</a></li>
             <li><a href="https://learn.microsoft.com/en-us/azure/foundry/fine-tuning/data-generation" target="_blank" rel="noopener noreferrer">Microsoft Learn — Foundry Synthetic Data Generation &amp; Evaluators</a></li>
             <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-understanding/video/overview" target="_blank" rel="noopener noreferrer">Microsoft Learn — Azure Content Understanding (~1 FPS / 512×512 Video Sampling)</a></li>
             <li><a href="https://learn.microsoft.com/en-us/azure/machine-learning/how-to-auto-train-image-models?view=azureml-api-2" target="_blank" rel="noopener noreferrer">Microsoft Learn — Azure ML AutoML (ONNX) &amp; Custom Vision Sept 2028 Retirement</a></li>
@@ -883,7 +893,7 @@
         </details>
       </section>
 
-      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent 立项精简版报告 · Google 托管蒸馏对标更新：2026年12月23日</footer>
+      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent 立项精简版报告 · Google 托管蒸馏对标：2026年12月23日 · Plugin 优先策略更新：2026年12月24日</footer>
     </main>
   </div>
 

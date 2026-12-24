@@ -1068,6 +1068,14 @@
           当前 Google Cloud 文档明确支持指定 <code>GLM 5.2 MaaS</code> 为 Teacher、<code>Qwen 3 / Gemma 3</code> 为 Student，通过 SDK 提交 <code>method="DISTILLATION"</code>，平台生成监督答案并训练，产出带标数据与 <code>.safetensors</code> 权重 <sup class="cite-bracket">[<a class="cite-link" href="#ref-23">23</a>]</sup>。<strong>这条蒸馏路径目前仅支持文本，不等于苹果图像/视频自动蒸馏已被覆盖。</strong>Google AI Studio 当前没有可用的微调模型 <sup class="cite-bracket">[<a class="cite-link" href="#ref-24">24</a>]</sup>；具体项目可用性、模型许可与配额仍需确认，本文未实际提交 Google 训练作业。<a href="#sec-google-distill-comparison">查看与 Foundry 旧 Distill 的逐项对比 ↓</a>
         </div>
 
+        <div class="thesis-box" id="sec-plugin-first" style="margin:20px 0;scroll-margin-top:90px;">
+          <h3>实施策略：先用 Copilot plugin，以最低全流程成本验证业务闭环</h3>
+          <p><strong>1. 不为当前模型支持缺口先造平台：</strong>Foundry 已支持 GPT-4o / GPT-4.1 图片 SFT，但当前官方列表未覆盖本 PoC 的紧凑视觉模型与 Small VLM 训练组合；自定义训练需衔接 Azure ML 等 CPU/GPU 作业，而不是先自建 GPU 管理系统。受支持的 Foundry Managed / Programmed Training 则由服务管理训练算力 <sup class="cite-bracket">[<a class="cite-link" href="#ref-2">2</a>, <a class="cite-link" href="#ref-6">6</a>]</sup>。</p>
+          <p><strong>2. 复用已有代码 Agent：</strong>复用 GitHub Copilot 的<strong>交互入口、Agent 执行循环、文件操作、Shell、skills 和工具扩展能力</strong>，生成、运行并修复预处理代码、训练提交／自定义训练代码及测试代码，把可审查、可复现的产物留在开发者项目中，而非重建一套 coding harness <sup class="cite-bracket">[<a class="cite-link" href="#ref-26">26</a>]</sup>。</p>
+          <p><strong>3. 首期聚焦跑通与效果：</strong>在既有已授权环境内，先验证数据 → 训练 → 评测 → 迭代的业务收益、全流程成本与人工介入量，不先产品化多租户 Auth/RBAC、训练算力 CRUD、Quota &amp; Availability 和完整用户干预 UI；<strong>必要的授权、最小权限、预算审批、暂停／取消与独立验收仍不能省略</strong>。</p>
+          <p><strong>后续建议：</strong>默认保留 plugin 作为开发者入口，通过 SDK/API 调用 Foundry 服务；有共享执行、无人值守或非开发者自助需求的证据后，再按需增加 Hosted Agent / Portal。<strong>调用 Foundry 服务、托管 Agent、成为 Foundry 原生功能是三个独立决策</strong>，产品愿景不预设必须从插件迁入 Portal。</p>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-card">
             <div class="kpi-metric">90% – 99%</div>
@@ -2169,10 +2177,11 @@ async def predict_apple(image: UploadFile):
           <li id="ref-23"><span class="ref-idx">[23]</span> <a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/tuning/open-model-tuning" target="_blank" rel="noopener noreferrer">Google Cloud Docs — Supervised and Distillation Fine-Tuning for Open Models（Teacher/Student、仅问题训练集、SDK 托管作业、权重导出与外部部署；2026-12-23 核实）</a></li>
           <li id="ref-24"><span class="ref-idx">[24]</span> <a href="https://aistudio.google.com/docs/model-tuning" target="_blank" rel="noopener noreferrer">Google AI Studio Docs — Fine-Tuning with the Gemini API（当前 AI Studio 无可用微调模型；与 Google Cloud 区分）</a></li>
           <li id="ref-25"><span class="ref-idx">[25]</span> <a href="https://learn.microsoft.com/en-us/azure/foundry-classic/openai/how-to/stored-completions#distillation" target="_blank" rel="noopener noreferrer">Microsoft Learn — Stored Completions &amp; Distillation（历史工作流：筛选记录、选择 Student、生成 JSONL、进入 SFT）</a></li>
+          <li id="ref-26"><span class="ref-idx">[26]</span> <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/overview" target="_blank" rel="noopener noreferrer">GitHub Docs — Customizing Copilot CLI（宿主能力与 plugins、skills、hooks、custom agents、MCP 扩展；2026-12-24 核实）</a></li>
         </ol>
       </section>
 
-      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent（Product Vision 与首期 PoC 设计报告 · Google 托管蒸馏对标更新：2026年12月23日）</footer>
+      <footer class="footer">Microsoft Foundry · 自治任务蒸馏构建 Agent（Product Vision 与首期 PoC 设计报告 · Google 托管蒸馏对标：2026年12月23日 · Plugin 优先策略更新：2026年12月24日）</footer>
     </main>
   </div>
 
